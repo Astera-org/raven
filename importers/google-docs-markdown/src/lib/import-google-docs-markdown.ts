@@ -1851,7 +1851,7 @@ function processCardCalloutEtc({
   node.attributes = node.attributes || {};
 
   const { attrs, node: nodeMinusAttrs } = extractAttrsFromNode(node);
-  const { parentAttrs } = attrsToParentAndChildAttrs(attrs);
+  const { childAttrs, parentAttrs } = attrsToParentAndChildAttrs(attrs);
   node.children = nodeMinusAttrs.children;
 
   if (parentAttrs["data-internal"])
@@ -1862,7 +1862,13 @@ function processCardCalloutEtc({
       node.attributes.class = "bordered lead";
       break;
     case "callout":
-      node.attributes.class = "info-box";
+      // `:kind: secondary` tints the box; any other kind (or none) is the
+      // default, primary look. Matches thestacks.org's importer and exporter.
+      node.attributes.class =
+        typeof childAttrs.kind === "string" &&
+        childAttrs.kind.trim().toLowerCase() === "secondary"
+          ? "info-box callout-secondary"
+          : "info-box";
       break;
     case "card":
       node.attributes.class = "card-modern card-wide mb-8";

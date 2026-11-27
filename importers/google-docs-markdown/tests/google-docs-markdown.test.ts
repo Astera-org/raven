@@ -884,6 +884,41 @@ describe("formatting classes", () => {
   });
 });
 
+describe("callout kinds", () => {
+  const importCallout = async (...attrLines: string[]) =>
+    (
+      await importHtml(
+        docWithBody(
+          paragraphs(":::callout", ...attrLines, "Callout text", ":::")
+        )
+      )
+    ).version.body;
+
+  it("imports a callout without :kind: as the primary look", async () => {
+    const body = await importCallout();
+    expect(body).toMatch(/^:+div\{\.info-box\}$/m);
+    expect(body).toContain("Callout text");
+  });
+
+  it("imports :kind: primary as the primary look", async () => {
+    const body = await importCallout(":kind: primary");
+    expect(body).toMatch(/^:+div\{\.info-box\}$/m);
+    expect(body).not.toContain(":kind:");
+  });
+
+  it("imports :kind: secondary as callout-secondary", async () => {
+    const body = await importCallout(":kind: Secondary ");
+    expect(body).toMatch(/^:+div\{\.info-box\.callout-secondary\}$/m);
+    expect(body).not.toContain(":kind:");
+    expect(body).toContain("Callout text");
+  });
+
+  it("imports an unknown kind as the primary look", async () => {
+    const body = await importCallout(":kind: tertiary");
+    expect(body).toMatch(/^:+div\{\.info-box\}$/m);
+  });
+});
+
 describe("images", () => {
   it("leaves out an image with no src and reports it", async () => {
     const result = await importHtml(
