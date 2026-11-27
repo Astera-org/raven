@@ -19,10 +19,15 @@ export const getDoiEligibilityRoute = createAuthedRoute({
   stability: "stable",
   tags: ["publications"],
   summary: "Get DOI minting eligibility",
-  description: "Checks whether a pub can have a DOI minted or self-minted.",
+  description:
+    "Deprecated: use `GET /publications/{idOrSlug}/doi?expand=eligibility`, " +
+    "which also returns the DataCite prefix and only reports `minting` when " +
+    "this server can mint. Checks whether a pub can have a DOI minted or " +
+    "self-minted.",
   request: {
     params: z.object({ id: ulidSchema({ fieldName: "id" }) }),
   },
+  deprecated: true,
   responses: {
     200: {
       description: "Response of DOI eligibility.",

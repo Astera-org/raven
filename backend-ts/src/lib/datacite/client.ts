@@ -944,9 +944,17 @@ async function getWriteToCanonicalDoiStatus(
   return getDataCiteAccessDoiStatus(canonicalDoi);
 }
 
-function getConfiguredDataCitePrefix(prefix: string): string | null {
+/** The DOI prefix to mint under, or null when it's blank and minting is skipped. */
+export function getConfiguredDataCitePrefix(prefix: string): string | null {
   const p = prefix.trim();
   return p || null;
+}
+
+/** Whether DataCite can be called at all; minting is skipped without both. */
+export function hasDataCiteCredentials(
+  cfg: Pick<Config, "DATACITE_NAME" | "DATACITE_PASSWORD">
+): boolean {
+  return Boolean(cfg.DATACITE_NAME && cfg.DATACITE_PASSWORD);
 }
 
 // A PUT leaves omitted attributes unchanged; null or [] clears one.

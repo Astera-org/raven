@@ -30,14 +30,14 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `GET`    | `/api/v1/publications/id/{id}/doi`                       | Get DOI metadata                                      |
 | `PUT`    | `/api/v1/publications/id/{id}/doi`                       | Record an external DOI                                |
 | `POST`   | `/api/v1/publications/id/{id}/doi`                       | Mint or update draft DOI metadata                     |
-| `GET`    | `/api/v1/publications/id/{id}/doi/eligibility`           | Get DOI minting eligibility                           |
+| `GET`    | `/api/v1/publications/id/{id}/doi/eligibility`           | Get DOI minting eligibility (deprecated)              |
 | `POST`   | `/api/v1/publications/p/{slug}/draft`                    | Create a new draft by slug                            |
 | `GET`    | `/api/v1/publications/p/{slug}/versions/{versionNumber}` | Get a publication version by slug                     |
 | `GET`    | `/api/v1/users`                                          | List or search users                                  |
 | `POST`   | `/api/v1/imports`                                        | Import a publication                                  |
 | `GET`    | `/api/v1/imports/{id}`                                   | Get import status                                     |
 
-### Alpha (51)
+### Alpha (52)
 
 | Method   | Path                                                             | Summary                                                          |
 | -------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -64,6 +64,7 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `POST`   | `/api/v1/publications/id/{id}/versions`                          | Publish a publication's draft as a new version                   |
 | `GET`    | `/api/v1/publications/id/{id}/versions/{versionNumber}`          | Get a publication version by ID                                  |
 | `GET`    | `/api/v1/publications/p/{slug}`                                  | Get a publication by slug                                        |
+| `GET`    | `/api/v1/publications/{idOrSlug}/doi`                            | Get a publication's DOI                                          |
 | `GET`    | `/api/v1/users/me`                                               | Get the current user                                             |
 | `GET`    | `/api/v1/users/me/publications`                                  | List the caller's own publications                               |
 | `GET`    | `/api/v1/users/me/sessions`                                      | List the current user's active sessions (elevated auth required) |

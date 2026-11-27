@@ -2,6 +2,7 @@ import { getConfig } from "#src/config.js";
 import { apiDocs } from "#src/lib/api-docs.js";
 import { createFilesRouter } from "#src/lib/shared-routes/files.js";
 import type { AppEnv } from "#src/types/hono.js";
+import { apiOrigin } from "#v1/lib/api-origin.js";
 import { applicationError } from "#v1/lib/route-responses/error-content.js";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { HTTPException } from "hono/http-exception";
@@ -75,12 +76,6 @@ export function createV1App() {
     scheme: "bearer",
   });
 
-  // BASE_URL_API is documented as configurable either with or without the
-  // `/api` suffix (see raven.example.toml). Routes are always mounted at
-  // `/api/v1` (see app.ts), so normalize to the origin first and always
-  // append `/api/v1` rather than trusting the configured suffix.
-  const apiOrigin = config.BASE_URL_API.replace(/\/api$/, "");
-
   // The following routes are not documented by OpenAPI
   routesV1.get("/openapi.json", (c) =>
     c.json(
@@ -95,7 +90,7 @@ export function createV1App() {
             "a version bump; breaking changes are a v2 conversation. See " +
             "`/api/v0` for the frozen, pre-versioning API.",
         },
-        servers: [{ url: `${apiOrigin}/api/v1` }],
+        servers: [{ url: `${apiOrigin(config)}/api/v1` }],
       })
     )
   );

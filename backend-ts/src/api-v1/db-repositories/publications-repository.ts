@@ -141,6 +141,25 @@ export class PublicationsRepository extends BaseRepository {
     });
   }
 
+  /** An id match wins over a slug match, as in `findAdministered`. */
+  async findByIdOrSlug(
+    idOrSlug: string,
+    { includeDeleted = true }: FindPublicationOptions = {}
+  ): Promise<Publication | null> {
+    const [row] = await this.db
+      .select()
+      .from(publications)
+      .where(
+        and(
+          or(eq(publications.id, idOrSlug), eq(publications.slug, idOrSlug)),
+          includeDeleted ? undefined : not(eq(publications.state, "DELETED"))
+        )
+      )
+      .orderBy(desc(eq(publications.id, idOrSlug)))
+      .limit(1);
+    return row ?? null;
+  }
+
   async findForUpdate(publicationId: string): Promise<Publication | undefined> {
     const [row] = await this.db
       .select()

@@ -4704,7 +4704,8 @@
       "get": {
         "tags": ["publications"],
         "summary": "Get DOI minting eligibility",
-        "description": "Checks whether a pub can have a DOI minted or self-minted.",
+        "description": "Deprecated: use `GET /publications/{idOrSlug}/doi?expand=eligibility`, which also returns the DataCite prefix and only reports `minting` when this server can mint. Checks whether a pub can have a DOI minted or self-minted.",
+        "deprecated": true,
         "security": [{ "bearerAuth": [] }],
         "x-stability-level": "stable",
         "parameters": [

@@ -33,6 +33,10 @@ import {
   getPublicationBySlugRoute,
 } from "./get-publication-by-slug.js";
 import {
+  getPublicationDoiHandler,
+  getPublicationDoiRoute,
+} from "./get-publication-doi.js";
+import {
   getPublicationVersionByIdHandler,
   getPublicationVersionByIdRoute,
 } from "./get-publication-version-by-id.js";
@@ -140,9 +144,14 @@ const publicationsRouter = app
   // POST /p/{slug}/draft
   .openapi(postDraftBySlugRoute, postDraftBySlugHandler)
   // GET /p/{slug}/versions/{versionId}
-  .openapi(
-    getPublicationVersionBySlugRoute,
-    getPublicationVersionBySlugHandler
-  );
+  .openapi(getPublicationVersionBySlugRoute, getPublicationVersionBySlugHandler)
+
+  /**
+   * Existing publication by ID or slug. Registered last so `GET /id/doi` and
+   * `GET /p/doi` keep reaching the routes above.
+   */
+
+  // GET /{idOrSlug}/doi
+  .openapi(getPublicationDoiRoute, getPublicationDoiHandler);
 
 export default publicationsRouter;
