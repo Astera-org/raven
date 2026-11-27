@@ -149,6 +149,50 @@ export const DEFAULT_DOI_METADATA: DoiMetadata = {
   },
 };
 
+const WebSessionUserAgentMetadataSchema = z.object({
+  variant: z.literal("web"),
+  browser: z.string().optional(),
+  os: z.string().optional(),
+  /** "mobile", "tablet", "desktop", etc. */
+  deviceType: z.string().optional(),
+  deviceModel: z.string().optional(),
+});
+
+/** The other fields are missing when the CLI's User-Agent format isn't recognized. */
+const CliSessionUserAgentMetadataSchema = z.object({
+  variant: z.literal("cli"),
+  os: z.string().optional(),
+  /** The kernel version (Darwin's, not macOS's). */
+  osVersion: z.string().optional(),
+  arch: z.string().optional(),
+  hostname: z.string().nullable().optional(),
+  cliVersion: z.string().optional(),
+  nodeVersion: z.string().optional(),
+  /** The ULID the CLI stores for the profile that signed in. */
+  id: z.string().nullable().optional(),
+  /** The name of the CLI profile that signed in. */
+  profile: z.string().nullable().optional(),
+});
+
+const SessionLocationFields = {
+  city: z.string().optional(),
+  country: z.string().optional(),
+};
+
+/** What `sessions.metadata` stores for a browser session. */
+export const WebSessionMetadataSchema =
+  WebSessionUserAgentMetadataSchema.extend(SessionLocationFields);
+/** What `sessions.metadata` stores for a CLI session. */
+export const CliSessionMetadataSchema =
+  CliSessionUserAgentMetadataSchema.extend(SessionLocationFields);
+
+export type SessionUserAgentMetadata =
+  | z.infer<typeof WebSessionUserAgentMetadataSchema>
+  | z.infer<typeof CliSessionUserAgentMetadataSchema>;
+export type SessionMetadata =
+  | z.infer<typeof WebSessionMetadataSchema>
+  | z.infer<typeof CliSessionMetadataSchema>;
+
 const mysqlSet = <T extends string>(name: string, values: readonly T[]) =>
   customType<{ data: T[]; driverData: string }>({
     dataType() {
@@ -170,6 +214,23 @@ const customMediumBlob = customType<{ data: Buffer }>({
     if (value instanceof Buffer) return value;
     if (typeof value === "string") return Buffer.from(value);
     return value as Buffer;
+  },
+});
+
+/**
+ * BetterAuth's Drizzle adapter stringifies `json` fields on MySQL, and Drizzle's
+ * `json()` would stringify again, storing a JSON string instead of an object.
+ */
+const sessionMetadataJson = customType<{
+  data: SessionMetadata;
+  driverData: string;
+}>({
+  dataType() {
+    return "json";
+  },
+  // better-auth has already stringified it; a direct Drizzle write hasn't.
+  toDriver(value) {
+    return typeof value === "string" ? value : JSON.stringify(value);
   },
 });
 
@@ -244,6 +305,7 @@ export const sessions = mysqlTable(
     userId: varchar("user_id", { length: 26 })
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    metadata: sessionMetadataJson("metadata"),
   },
   (table) => [index("session_userId_idx").on(table.userId)]
 );

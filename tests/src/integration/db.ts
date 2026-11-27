@@ -111,12 +111,13 @@ export async function seedVerifiedUser(user: {
  * stay unset.
  */
 export async function seedSession(
-  userId: string
+  userId: string,
+  userMetadata: object = { variant: "web", deviceType: "desktop" }
 ): Promise<{ id: string; token: string }> {
   const token = randomBytes(24).toString("hex");
   await execute(`
-    INSERT INTO sessions (id, token, user_id, expires_at, created_at, updated_at)
-    VALUES (ULID(), ${escape(token)}, ${escape(userId)}, UTC_TIMESTAMP(3) + INTERVAL 7 DAY, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))
+    INSERT INTO sessions (id, token, user_id, expires_at, created_at, updated_at, metadata)
+    VALUES (ULID(), ${escape(token)}, ${escape(userId)}, UTC_TIMESTAMP(3) + INTERVAL 7 DAY, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3), ${escape(JSON.stringify(userMetadata))})
   `);
   const [row] = await query<{ id: string }>(
     `SELECT id FROM sessions WHERE token = ${escape(token)}`

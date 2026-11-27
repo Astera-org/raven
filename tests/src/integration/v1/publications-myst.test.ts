@@ -992,6 +992,7 @@ describe("PUT /api/v1/publications/id/{id}/draft/content", () => {
       firstName: "Other",
       lastName: "User",
       name: "Other User",
+      metadata: {},
     });
     await other.login(otherUser.username, otherUser.password);
     expect(
@@ -1163,6 +1164,7 @@ describe("GET /api/v1/publications/id/{id}/draft/content", () => {
       firstName: "Reader",
       lastName: "User",
       name: "Reader User",
+      metadata: {},
     });
     await other.login(otherUser.username, otherUser.password);
     expect((await getSource(other, publicationId)).status).toBe(403);
@@ -1685,6 +1687,7 @@ describe("the MyST AST of a draft", () => {
       firstName: "Reader",
       lastName: "User",
       name: "Reader User",
+      metadata: {},
     });
     await other.login(otherUser.username, otherUser.password);
 

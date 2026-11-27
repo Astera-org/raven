@@ -31,6 +31,7 @@ import { eq, sql } from "drizzle-orm";
 import { ulid } from "ulid";
 import { resolveAdminUiPermissions } from "./admin-ui-session.js";
 import { sendResetPasswordEmail, sendVerificationEmail } from "./mail.js";
+import { getSessionMetadata } from "./parse-session-user-agent.js";
 import { sessionElevation } from "./session-elevation.js";
 
 export type AuthInstance = ReturnType<typeof generateAuth>;
@@ -389,9 +390,30 @@ function buildAuthOptions(
         allowDifferentEmails: true,
       },
     },
+
+    session: {
+      additionalFields: {
+        metadata: {
+          type: "json",
+          required: false,
+        },
+      },
+    },
+
     databaseHooks: {
       session: {
         create: {
+          before: async (session, ctx) => {
+            const headers = ctx?.headers;
+            if (!headers) return { data: session };
+
+            return {
+              data: {
+                ...session,
+                metadata: getSessionMetadata(headers),
+              },
+            };
+          },
           after: async (session) => {
             await getDb()
               .update(schema.users)
@@ -413,5 +435,15 @@ function buildAuthOptions(
         },
       },
     },
+
+    // Raven has its own session management that requires session elevation and
+    // does not expose tokesn for other sessions.
+    // See /api/v1/users/me/sessions
+    disabledPaths: [
+      "/list-sessions",
+      "/revoke-session",
+      "/revoke-sessions",
+      "/revoke-other-sessions",
+    ],
   } satisfies BetterAuthOptions;
 }

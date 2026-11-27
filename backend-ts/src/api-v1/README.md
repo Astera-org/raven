@@ -37,59 +37,61 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `POST`   | `/api/v1/imports`                                        | Import a publication                                  |
 | `GET`    | `/api/v1/imports/{id}`                                   | Get import status                                     |
 
-### Alpha (49)
+### Alpha (51)
 
-| Method   | Path                                                             | Summary                                               |
-| -------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
-| `GET`    | `/api/v1/orgs`                                                   | List organizations                                    |
-| `POST`   | `/api/v1/orgs`                                                   | Create an organization                                |
-| `GET`    | `/api/v1/orgs/{idOrSlug}`                                        | Get an organization                                   |
-| `PATCH`  | `/api/v1/orgs/{idOrSlug}`                                        | Update an organization                                |
-| `DELETE` | `/api/v1/orgs/{idOrSlug}`                                        | Delete an organization                                |
-| `PUT`    | `/api/v1/orgs/{idOrSlug}/avatar`                                 | Replace an organization's avatar                      |
-| `GET`    | `/api/v1/orgs/{idOrSlug}/members`                                | List an organization's members                        |
-| `GET`    | `/api/v1/orgs/{idOrSlug}/publications`                           | List an organization's publications                   |
-| `GET`    | `/api/v1/health`                                                 | Liveness check                                        |
-| `GET`    | `/api/v1/publications`                                           | List published publications                           |
-| `POST`   | `/api/v1/publications`                                           | Create a publication draft                            |
-| `GET`    | `/api/v1/publications/id/{id}`                                   | Get a publication by ID                               |
-| `DELETE` | `/api/v1/publications/id/{id}`                                   | Delete a publication                                  |
-| `PATCH`  | `/api/v1/publications/id/{id}/draft`                             | Patch a publication's draft                           |
-| `POST`   | `/api/v1/publications/id/{id}/draft`                             | Create a new draft by ID                              |
-| `GET`    | `/api/v1/publications/id/{id}/draft/content`                     | Get the draft's MyST content                          |
-| `PUT`    | `/api/v1/publications/id/{id}/draft/content`                     | Replace the draft's MyST content                      |
-| `GET`    | `/api/v1/publications/id/{id}/draft/bibliography`                | Get the draft's bibliography                          |
-| `PUT`    | `/api/v1/publications/id/{id}/draft/bibliography`                | Replace the draft's bibliography                      |
-| `POST`   | `/api/v1/publications/id/{id}/draft/media-assets`                | Upload a file for the draft                           |
-| `POST`   | `/api/v1/publications/id/{id}/versions`                          | Publish a publication's draft as a new version        |
-| `GET`    | `/api/v1/publications/id/{id}/versions/{versionNumber}`          | Get a publication version by ID                       |
-| `GET`    | `/api/v1/publications/p/{slug}`                                  | Get a publication by slug                             |
-| `GET`    | `/api/v1/users/me`                                               | Get the current user                                  |
-| `GET`    | `/api/v1/users/me/publications`                                  | List the caller's own publications                    |
-| `POST`   | `/api/v1/admin/doi-audits`                                       | Start a DOI metadata audit                            |
-| `GET`    | `/api/v1/admin/doi-audits/{jobId}`                               | Get a DOI metadata audit                              |
-| `GET`    | `/api/v1/admin/doi-comparisons`                                  | Compare a DOI with its DataCite record                |
-| `POST`   | `/api/v1/admin/doi-pushes`                                       | Push a DOI's differing fields to DataCite             |
-| `GET`    | `/api/v1/admin/org-slug-availability`                            | Check whether an organization slug is available       |
-| `GET`    | `/api/v1/admin/orgs`                                             | List organizations that one administers               |
-| `POST`   | `/api/v1/admin/orgs`                                             | Create an organization                                |
-| `GET`    | `/api/v1/admin/orgs/{idOrSlug}`                                  | Get an organization                                   |
-| `PATCH`  | `/api/v1/admin/orgs/{idOrSlug}`                                  | Update an organization                                |
-| `GET`    | `/api/v1/admin/orgs/{idOrSlug}/members`                          | List an organization's members                        |
-| `POST`   | `/api/v1/admin/orgs/{idOrSlug}/members`                          | Add a member to an organization                       |
-| `PATCH`  | `/api/v1/admin/orgs/{idOrSlug}/members/{memberId}`               | Update an organization's member                       |
-| `DELETE` | `/api/v1/admin/orgs/{idOrSlug}/members/{memberId}`               | Remove a member from an organization                  |
-| `GET`    | `/api/v1/admin/orgs/{idOrSlug}/publications`                     | List an organization's publications                   |
-| `GET`    | `/api/v1/admin/publications`                                     | List publications the caller administers              |
-| `GET`    | `/api/v1/admin/publications/{idOrSlug}`                          | Get a publication the caller administers              |
-| `PATCH`  | `/api/v1/admin/publications/{idOrSlug}`                          | Update a publication the caller administers           |
-| `GET`    | `/api/v1/admin/publications/{idOrSlug}/versions/{versionNumber}` | Get a version of a publication the caller administers |
-| `GET`    | `/api/v1/admin/users`                                            | List users                                            |
-| `GET`    | `/api/v1/admin/users/{id}`                                       | Get a user                                            |
-| `PATCH`  | `/api/v1/admin/users/{id}`                                       | Update a user                                         |
-| `GET`    | `/api/v1/admin/users/{id}/publications`                          | List a user's publications                            |
-| `GET`    | `/api/v1/admin/users/{id}/comments`                              | List a user's comments                                |
-| `GET`    | `/api/v1/admin/users/{id}/orgs`                                  | List a user's organizations                           |
+| Method   | Path                                                             | Summary                                                          |
+| -------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET`    | `/api/v1/orgs`                                                   | List organizations                                               |
+| `POST`   | `/api/v1/orgs`                                                   | Create an organization                                           |
+| `GET`    | `/api/v1/orgs/{idOrSlug}`                                        | Get an organization                                              |
+| `PATCH`  | `/api/v1/orgs/{idOrSlug}`                                        | Update an organization                                           |
+| `DELETE` | `/api/v1/orgs/{idOrSlug}`                                        | Delete an organization                                           |
+| `PUT`    | `/api/v1/orgs/{idOrSlug}/avatar`                                 | Replace an organization's avatar                                 |
+| `GET`    | `/api/v1/orgs/{idOrSlug}/members`                                | List an organization's members                                   |
+| `GET`    | `/api/v1/orgs/{idOrSlug}/publications`                           | List an organization's publications                              |
+| `GET`    | `/api/v1/health`                                                 | Liveness check                                                   |
+| `GET`    | `/api/v1/publications`                                           | List published publications                                      |
+| `POST`   | `/api/v1/publications`                                           | Create a publication draft                                       |
+| `GET`    | `/api/v1/publications/id/{id}`                                   | Get a publication by ID                                          |
+| `DELETE` | `/api/v1/publications/id/{id}`                                   | Delete a publication                                             |
+| `PATCH`  | `/api/v1/publications/id/{id}/draft`                             | Patch a publication's draft                                      |
+| `POST`   | `/api/v1/publications/id/{id}/draft`                             | Create a new draft by ID                                         |
+| `GET`    | `/api/v1/publications/id/{id}/draft/content`                     | Get the draft's MyST content                                     |
+| `PUT`    | `/api/v1/publications/id/{id}/draft/content`                     | Replace the draft's MyST content                                 |
+| `GET`    | `/api/v1/publications/id/{id}/draft/bibliography`                | Get the draft's bibliography                                     |
+| `PUT`    | `/api/v1/publications/id/{id}/draft/bibliography`                | Replace the draft's bibliography                                 |
+| `POST`   | `/api/v1/publications/id/{id}/draft/media-assets`                | Upload a file for the draft                                      |
+| `POST`   | `/api/v1/publications/id/{id}/versions`                          | Publish a publication's draft as a new version                   |
+| `GET`    | `/api/v1/publications/id/{id}/versions/{versionNumber}`          | Get a publication version by ID                                  |
+| `GET`    | `/api/v1/publications/p/{slug}`                                  | Get a publication by slug                                        |
+| `GET`    | `/api/v1/users/me`                                               | Get the current user                                             |
+| `GET`    | `/api/v1/users/me/publications`                                  | List the caller's own publications                               |
+| `GET`    | `/api/v1/users/me/sessions`                                      | List the current user's active sessions (elevated auth required) |
+| `DELETE` | `/api/v1/users/me/sessions/{id}`                                 | Revoke an authentication session                                 |
+| `POST`   | `/api/v1/admin/doi-audits`                                       | Start a DOI metadata audit                                       |
+| `GET`    | `/api/v1/admin/doi-audits/{jobId}`                               | Get a DOI metadata audit                                         |
+| `GET`    | `/api/v1/admin/doi-comparisons`                                  | Compare a DOI with its DataCite record                           |
+| `POST`   | `/api/v1/admin/doi-pushes`                                       | Push a DOI's differing fields to DataCite                        |
+| `GET`    | `/api/v1/admin/org-slug-availability`                            | Check whether an organization slug is available                  |
+| `GET`    | `/api/v1/admin/orgs`                                             | List organizations that one administers                          |
+| `POST`   | `/api/v1/admin/orgs`                                             | Create an organization                                           |
+| `GET`    | `/api/v1/admin/orgs/{idOrSlug}`                                  | Get an organization                                              |
+| `PATCH`  | `/api/v1/admin/orgs/{idOrSlug}`                                  | Update an organization                                           |
+| `GET`    | `/api/v1/admin/orgs/{idOrSlug}/members`                          | List an organization's members                                   |
+| `POST`   | `/api/v1/admin/orgs/{idOrSlug}/members`                          | Add a member to an organization                                  |
+| `PATCH`  | `/api/v1/admin/orgs/{idOrSlug}/members/{memberId}`               | Update an organization's member                                  |
+| `DELETE` | `/api/v1/admin/orgs/{idOrSlug}/members/{memberId}`               | Remove a member from an organization                             |
+| `GET`    | `/api/v1/admin/orgs/{idOrSlug}/publications`                     | List an organization's publications                              |
+| `GET`    | `/api/v1/admin/publications`                                     | List publications the caller administers                         |
+| `GET`    | `/api/v1/admin/publications/{idOrSlug}`                          | Get a publication the caller administers                         |
+| `PATCH`  | `/api/v1/admin/publications/{idOrSlug}`                          | Update a publication the caller administers                      |
+| `GET`    | `/api/v1/admin/publications/{idOrSlug}/versions/{versionNumber}` | Get a version of a publication the caller administers            |
+| `GET`    | `/api/v1/admin/users`                                            | List users                                                       |
+| `GET`    | `/api/v1/admin/users/{id}`                                       | Get a user                                                       |
+| `PATCH`  | `/api/v1/admin/users/{id}`                                       | Update a user                                                    |
+| `GET`    | `/api/v1/admin/users/{id}/publications`                          | List a user's publications                                       |
+| `GET`    | `/api/v1/admin/users/{id}/comments`                              | List a user's comments                                           |
+| `GET`    | `/api/v1/admin/users/{id}/orgs`                                  | List a user's organizations                                      |
 
 <!-- v1-endpoints:end -->
 

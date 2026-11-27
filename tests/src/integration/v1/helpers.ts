@@ -10,13 +10,24 @@ const SERVER_URL = process.env.SERVER_URL ?? "http://localhost:5555";
 const DATACITE_MOCK_URL =
   process.env.DATACITE_MOCK_URL ?? "http://localhost:4321";
 
-export const DEFAULT_USER = {
+type User = {
+  username: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  name: string;
+  metadata: object;
+};
+
+export const DEFAULT_USER: User = {
   username: "testuser",
   email: "test@example.com",
   password: "password123",
   firstName: "Test",
   lastName: "User",
   name: "Test User",
+  metadata: { variant: "web", deviceType: "desktop" },
 };
 
 export function api() {
@@ -71,6 +82,21 @@ export class TestApiClient {
     return resp.body;
   }
 
+  async registerWithSlowHash(user: User) {
+    this.sessionToken = null;
+    const resp = await this.post("/api/auth2/sign-up/email").send({
+      ...user,
+    });
+    expect(resp.status).toBe(200);
+    return resp.body;
+  }
+
+  async markEmailVerified(email: string): Promise<void> {
+    await execute(
+      `UPDATE users SET email_verified = TRUE WHERE email = ${escape(email)}`
+    );
+  }
+
   async logout() {
     const resp = await this.post("/api/auth2/sign-out").send({});
     expect(resp.status).toBe(200);
@@ -107,6 +133,7 @@ export function makeUser(
     firstName,
     lastName: "User",
     name: `${firstName} User`,
+    metadata: { variant: "web", deviceType: "desktop" },
     ...overrides,
   };
 }
@@ -137,10 +164,18 @@ type RegisterResp = {
  */
 export async function registerUser(
   client = new TestApiClient(),
-  user = DEFAULT_USER
+  user = DEFAULT_USER,
+  options: { registerWithSlowHash: boolean } = { registerWithSlowHash: false }
 ): Promise<RegisterResp> {
+  if (options.registerWithSlowHash) {
+    await client.registerWithSlowHash(user);
+    await client.markEmailVerified(user.email);
+    const loginBody = await client.login(user.username, user.password);
+    client.useSession(loginBody.token);
+    return { ...user, ...loginBody.user };
+  }
   const seeded = await seedVerifiedUser(user);
-  client.useSession((await seedSession(seeded.id)).token);
+  client.useSession((await seedSession(seeded.id, user.metadata)).token);
   return { ...user, ...seeded };
 }
 
@@ -150,9 +185,12 @@ export async function authClient() {
   return { client, user };
 }
 
-export async function registerUserWithId(user = DEFAULT_USER) {
+export async function registerUserWithId(
+  user = DEFAULT_USER,
+  options: { registerWithSlowHash: boolean } = { registerWithSlowHash: false }
+) {
   const client = new TestApiClient();
-  const registered = await registerUser(client, user);
+  const registered = await registerUser(client, user, options);
   const userIds = await getUserIds(registered.username);
   return { client, user: registered, userId: userIds.id_int, userIds };
 }
@@ -164,7 +202,7 @@ export async function registerUserWithId(user = DEFAULT_USER) {
 export function makeAuth2User(
   username: string,
   overrides: Record<string, unknown> = {}
-) {
+): User {
   const displayName = username[0]!.toUpperCase() + username.slice(1);
   return {
     name: `${displayName} User`,
@@ -173,6 +211,7 @@ export function makeAuth2User(
     username,
     firstName: displayName,
     lastName: "User",
+    metadata: { variant: "web", deviceType: "desktop" },
     ...overrides,
   };
 }
@@ -183,7 +222,7 @@ export async function registerAuth2User(
   user = makeAuth2User("authtwouser")
 ) {
   const seeded = await seedVerifiedUser(user);
-  client.useSession((await seedSession(seeded.id)).token);
+  client.useSession((await seedSession(seeded.id, user.metadata)).token);
   return { ...user, ...seeded };
 }
 

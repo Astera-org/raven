@@ -260,6 +260,13 @@
       "when": 1794613249250,
       "tag": "0036_session_elevations",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "5",
+      "when": 1794865685687,
+      "tag": "0037_session_metadata",
+      "breakpoints": true
     }
   ]
 }
