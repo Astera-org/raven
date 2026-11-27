@@ -106,6 +106,10 @@ export const getPublicationBySlugHandler: RouteHandler<
       404
     );
   }
+  // A never-published publication still points at its discarded first draft.
+  if (versionRow.state === "DELETED") c.header("Cache-Control", "no-store");
+  if (versionRow.state === "DRAFT")
+    c.header("Cache-Control", "private, no-cache");
 
   if (
     (pubRow["state"] === "DRAFT" || versionRow.state === "DRAFT") &&

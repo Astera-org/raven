@@ -4,6 +4,7 @@ import { createV1Route } from "#v1/lib/create-v1-route.js";
 import { PaginationQueryRequestSchema } from "#v1/lib/route-requests/pagination.js";
 import {
   getMyPublicationListRoute,
+  MY_PUBLICATION_LIST_CACHE_CONTROL,
   toMyPublicationListResponse,
 } from "#v1/routes/users/get-my-publication-list.js";
 import { type RouteHandler } from "@hono/zod-openapi";
@@ -26,6 +27,7 @@ export const getDraftsHandler: RouteHandler<
   typeof getDraftsRoute,
   AuthEnv
 > = async (c) => {
+  c.header("Cache-Control", MY_PUBLICATION_LIST_CACHE_CONTROL);
   const user = c.var.user;
   const result = await makeRepositories().publications.listForOwner(user.id, {
     state: "draft",

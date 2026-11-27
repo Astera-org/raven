@@ -145,6 +145,17 @@ export const getPublicationVersionBySlugHandler: RouteHandler<
       404
     );
   }
+  // A discarded draft keeps its version number; only anonymous readers are
+  // refused it, and no cache may keep any response about it, errors included.
+  const isDiscarded = version.state === "DELETED";
+  if (isDiscarded) c.header("Cache-Control", "no-store");
+  if (version.state === "DRAFT") c.header("Cache-Control", "private, no-cache");
+  if (isDiscarded && !user) {
+    return c.json(
+      applicationError({ version: { message: "Version not found" } }),
+      404
+    );
+  }
 
   if (
     (publication.state === "DRAFT" || version.state === "DRAFT") &&
@@ -179,6 +190,7 @@ export const getPublicationVersionBySlugHandler: RouteHandler<
     const response = await prepareMdastResponse({
       content: version,
       isDraft: version.state === "DRAFT",
+      noStore: isDiscarded,
       schema: mdast.schema,
       version: mdast.version,
       ifNoneMatch: c.req.header("If-None-Match"),

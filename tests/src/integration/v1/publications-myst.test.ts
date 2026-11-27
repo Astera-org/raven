@@ -1753,6 +1753,26 @@ describe.each([
     expect(payload).not.toHaveProperty("messages");
   });
 
+  it("never lets a cache keep a discarded draft's AST", async () => {
+    const { client } = await adminClient();
+    const pub = await published(client);
+    const draftUrl = `/api/v1/publications/id/${pub.publicationId}/draft`;
+    expect((await client.post(draftUrl)).status).toBe(201);
+    expect((await client.delete(draftUrl)).status).toBe(204);
+
+    const signedIn = await client
+      .get(`${path(pub)}/versions/v2`)
+      .set("Accept", MDAST);
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.headers["cache-control"]).toBe("no-store");
+
+    const anon = await new TestApiClient()
+      .get(`${path(pub)}/versions/v2`)
+      .set("Accept", MDAST);
+    expect(anon.status).toBe(404);
+    expect(anon.headers["cache-control"]).toBe("no-store");
+  });
+
   it("lets a suffix win over Accept and keeps JSON as the default", async () => {
     const { client } = await adminClient();
     const pub = await published(client);

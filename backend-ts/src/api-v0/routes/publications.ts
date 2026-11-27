@@ -467,6 +467,7 @@ function triggerPdfGeneration(slug: string, versionNumber: number): void {
 // ---------------------------------------------------------------------------
 
 app.get("/my/drafts", async (c) => {
+  c.header("Cache-Control", "private, no-cache");
   const userId = await getSessionUserId(c);
   if (!userId) return c.json({ error: "Authentication required" }, 401);
   const query = Object.fromEntries(new URL(c.req.url).searchParams);
@@ -912,6 +913,7 @@ app.get("/:slug/user_perms", async (c) => {
 });
 
 app.get("/:slug/draft", async (c) => {
+  c.header("Cache-Control", "private, no-cache");
   const slug = c.req.param("slug");
   const userId = await getSessionUserId(c);
   const pubRow = await getPublicationBySlug(slug);
@@ -1679,6 +1681,12 @@ app.put("/:slug", async (c) => {
   return c.json({ publication: "ok" });
 });
 
+function markdownCacheControl(versionState: unknown): string {
+  if (versionState === "DRAFT") return "private, no-cache";
+  if (versionState === "DELETED") return "no-store";
+  return "public, max-age=3600";
+}
+
 /**
  * Get publication details. If version_number is provided, returns that version (if user
  * has access). Otherwise returns latest published version (if user has access).
@@ -1714,9 +1722,17 @@ async function getVersion(
     sql`SELECT ${VERSION_RESPONSE_COLUMNS} FROM versions WHERE publication_id_int = ${publicationId} AND version_number = ${selectedVersionNumber} LIMIT 1`,
     getDb()
   );
-  if (versionRows.length === 0)
+  const versionRow = versionRows[0];
+  if (!versionRow)
     return c.json({ error: `Version ${selectedVersionNumber} not found` }, 404);
-  const versionRow = versionRows[0]!;
+  // A discarded draft keeps its version number; only anonymous readers are
+  // refused it, and no cache may keep any response about it, errors included.
+  const isDiscarded = versionRow["state"] === "DELETED";
+  if (isDiscarded) c.header("Cache-Control", "no-store");
+  if (versionRow["state"] === "DRAFT")
+    c.header("Cache-Control", "private, no-cache");
+  if (isDiscarded && !userId)
+    return c.json({ error: `Version ${selectedVersionNumber} not found` }, 404);
 
   if (
     (pubRow["state"] === "DRAFT" || versionRow["state"] === "DRAFT") &&
@@ -1738,7 +1754,7 @@ async function getVersion(
   ) {
     return c.text(await publicationToAgentMarkdown(publication), 200, {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": markdownCacheControl(versionRow["state"]),
       ...varyHeader,
     });
   }
@@ -1790,6 +1806,10 @@ async function getPub(
   if (versionRows.length === 0)
     return c.json({ error: "Version not found" }, 404);
   const versionRow = versionRows[0]!;
+  // A never-published publication still points at its discarded first draft.
+  if (versionRow["state"] === "DELETED") c.header("Cache-Control", "no-store");
+  if (versionRow["state"] === "DRAFT")
+    c.header("Cache-Control", "private, no-cache");
 
   if (
     (pubRow["state"] === "DRAFT" || versionRow["state"] === "DRAFT") &&
@@ -1811,7 +1831,7 @@ async function getPub(
   ) {
     return c.text(await publicationToAgentMarkdown(publication), 200, {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": markdownCacheControl(versionRow["state"]),
       ...varyHeader,
     });
   }

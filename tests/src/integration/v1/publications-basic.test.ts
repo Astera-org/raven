@@ -280,6 +280,102 @@ describe("/api/v1/publications", () => {
     }
   });
 
+  it("hides a discarded draft from anonymous readers only", async () => {
+    const { client, userId } = await registerUserWithId();
+    const { pubIdUlid } = await seedPublishedV1({
+      slug: "discarded-draft",
+      ownerId: userId,
+    });
+    const draftUrl = `/api/v1/publications/id/${pubIdUlid}/draft`;
+    expect((await client.post(draftUrl)).status).toBe(201);
+    expect((await client.delete(draftUrl)).status).toBe(204);
+
+    const anonClient = new TestApiClient();
+    for (const base of [
+      "/api/v1/publications/p/discarded-draft/versions/v2",
+      `/api/v1/publications/id/${pubIdUlid}/versions/v2`,
+    ]) {
+      for (const path of [base, `${base}.json`, `${base}.md`]) {
+        const anon = await anonClient.get(path);
+        expect(anon.status, path).toBe(404);
+        expect(anon.headers["cache-control"], path).toBe("no-store");
+        const signedIn = await client.get(path);
+        expect(signedIn.status, path).toBe(200);
+        expect(signedIn.headers["cache-control"], path).toBe("no-store");
+      }
+    }
+    expect(
+      (
+        await anonClient.get(
+          "/api/v1/publications/p/discarded-draft/versions/v1"
+        )
+      ).status
+    ).toBe(200);
+
+    const notAst = await client
+      .get(`/api/v1/publications/id/${pubIdUlid}/versions/v2`)
+      .set("Accept", "application/vnd.thestacks.mdast+json");
+    expect(notAst.status).toBe(406);
+    expect(notAst.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("keeps a never-published publication's discarded draft out of caches", async () => {
+    const { client, userId } = await registerUserWithId();
+    const { id } = await seedPublication({
+      slug: "discarded-only-draft",
+      ownerId: userId,
+    });
+    expect(
+      (await client.delete(`/api/v1/publications/id/${id}/draft`)).status
+    ).toBe(204);
+
+    for (const path of [
+      "/api/v1/publications/p/discarded-only-draft",
+      `/api/v1/publications/id/${id}`,
+    ]) {
+      const resp = await client.get(path);
+      expect(resp.status, path).toBe(200);
+      expect(resp.headers["cache-control"], path).toBe("no-store");
+    }
+  });
+
+  it("keeps every draft response out of shared caches", async () => {
+    const { client, userId } = await registerUserWithId();
+    const { id } = await seedPublication({
+      slug: "private-draft",
+      ownerId: userId,
+    });
+
+    for (const path of [
+      "/api/v1/publications/p/private-draft",
+      "/api/v1/publications/p/private-draft.md",
+      `/api/v1/publications/id/${id}`,
+      "/api/v1/publications/p/private-draft/versions/v1",
+      `/api/v1/publications/id/${id}/versions/v1.md`,
+      `/api/v1/publications/id/${id}/draft`,
+      `/api/v1/publications/id/${id}/draft/bibliography`,
+      "/api/v1/publications/drafts",
+    ]) {
+      const resp = await client.get(path);
+      expect(resp.status, path).toBe(200);
+      expect(resp.headers["cache-control"], path).toBe("private, no-cache");
+    }
+
+    // A draft with no imported source has no content, but even the 404 is
+    // private.
+    const content = await client.get(
+      `/api/v1/publications/id/${id}/draft/content`
+    );
+    expect(content.status).toBe(404);
+    expect(content.headers["cache-control"]).toBe("private, no-cache");
+
+    const anon = await new TestApiClient().get(
+      "/api/v1/publications/p/private-draft"
+    );
+    expect(anon.status).toBe(403);
+    expect(anon.headers["cache-control"]).toBe("private, no-cache");
+  });
+
   it("creates publications for site admins and Arcadia members", async () => {
     const {
       client: adminClient,
@@ -2729,6 +2825,7 @@ describe("GET /api/v1/users/me/publications", () => {
     const list = async (qs: string) => {
       const resp = await client.get(`/api/v1/users/me/publications${qs}`);
       expect(resp.status).toBe(200);
+      expect(resp.headers["cache-control"], qs).toBe("private, no-cache");
       return resp.body;
     };
     const all = await list("");

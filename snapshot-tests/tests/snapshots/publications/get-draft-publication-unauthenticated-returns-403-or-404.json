@@ -4,6 +4,7 @@
   },
   "bodyKind": "json",
   "headers": {
+    "cache-control": "private, no-cache",
     "content-type": "application/json"
   },
   "status": 403

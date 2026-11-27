@@ -162,6 +162,92 @@ describe("/api/publications", () => {
     }
   });
 
+  it("hides a discarded draft from anonymous readers only", async () => {
+    const { client, user, userId } = await registerUserWithId();
+    await seedPublishedV1({ slug: "discarded-draft", ownerId: userId });
+    await client.login(user.username, user.password);
+    const draftUrl = "/api/publications/discarded-draft/draft";
+    expect((await client.post(draftUrl)).status).toBe(201);
+    expect((await client.delete(draftUrl)).status).toBe(204);
+
+    const anonClient = new TestApiClient();
+    const base = "/api/publications/discarded-draft/v2";
+    for (const path of [base, `${base}.json`, `${base}.md`]) {
+      const anon = await anonClient.get(path);
+      expect(anon.status, path).toBe(404);
+      expect(anon.headers["cache-control"], path).toBe("no-store");
+      const signedIn = await client.get(path);
+      expect(signedIn.status, path).toBe(200);
+      expect(signedIn.headers["cache-control"], path).toBe("no-store");
+    }
+    expect(
+      (await anonClient.get("/api/publications/discarded-draft/v1")).status
+    ).toBe(200);
+  });
+
+  it("keeps a never-published publication's discarded draft out of caches", async () => {
+    const { client, user, userId } = await registerUserWithId();
+    await seedPublication({ slug: "discarded-only-draft", ownerId: userId });
+    await client.login(user.username, user.password);
+    expect(
+      (await client.delete("/api/publications/discarded-only-draft/draft"))
+        .status
+    ).toBe(204);
+
+    const resp = await client.get("/api/publications/discarded-only-draft");
+    expect(resp.status).toBe(200);
+    expect(resp.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("keeps draft Markdown out of shared caches", async () => {
+    const { client, user, userId } = await registerUserWithId();
+    await seedPublication({ slug: "draft-markdown", ownerId: userId });
+    await seedPublishedV1({ slug: "published-markdown", ownerId: userId });
+    await client.login(user.username, user.password);
+
+    for (const path of [
+      "/api/publications/draft-markdown.md",
+      "/api/publications/draft-markdown/v1.md",
+    ]) {
+      const resp = await client.get(path);
+      expect(resp.status, path).toBe(200);
+      expect(resp.headers["cache-control"], path).toBe("private, no-cache");
+    }
+    for (const path of [
+      "/api/publications/published-markdown.md",
+      "/api/publications/published-markdown/v1.md",
+    ]) {
+      const resp = await client.get(path);
+      expect(resp.status, path).toBe(200);
+      expect(resp.headers["cache-control"], path).toBe("public, max-age=3600");
+    }
+  });
+
+  it("keeps every draft response out of shared caches", async () => {
+    const { client, user, userId } = await registerUserWithId();
+    await seedPublication({ slug: "private-draft", ownerId: userId });
+    await client.login(user.username, user.password);
+
+    for (const path of [
+      "/api/publications/private-draft",
+      "/api/publications/private-draft.json",
+      "/api/publications/private-draft/v1",
+      "/api/publications/private-draft/v1.json",
+      "/api/publications/private-draft/draft",
+      "/api/publications/my/drafts",
+    ]) {
+      const resp = await client.get(path);
+      expect(resp.status, path).toBe(200);
+      expect(resp.headers["cache-control"], path).toBe("private, no-cache");
+    }
+
+    const anon = await new TestApiClient().get(
+      "/api/publications/private-draft"
+    );
+    expect(anon.status).toBe(403);
+    expect(anon.headers["cache-control"]).toBe("private, no-cache");
+  });
+
   it("creates publications for site admins and Arcadia members", async () => {
     const {
       client: adminClient,

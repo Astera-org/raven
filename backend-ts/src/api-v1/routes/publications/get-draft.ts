@@ -117,6 +117,7 @@ export const getDraftRoute = createAuthedRoute({
 export async function getDraftHandler(
   c: HandlerContext<typeof getDraftRoute>
 ): HandlerReturnType<typeof getDraftRoute> {
+  c.header("Cache-Control", "private, no-cache");
   const user = c.var.user;
   const id = c.req.valid("param").id;
   const repos = new Repositories();

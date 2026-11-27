@@ -20,17 +20,20 @@ export type MdastResponse =
 /**
  * The MyST AST representation of a version (see the contract in the
  * `initial-myst-support` skill). Drafts carry `messages` and are private;
- * published versions are cacheable for five minutes.
+ * published versions are cacheable for five minutes. A discarded draft is
+ * served only to signed-in readers, so no cache may keep it (`noStore`).
  */
 export async function prepareMdastResponse({
   content,
   isDraft,
+  noStore = false,
   schema,
   version,
   ifNoneMatch,
 }: {
   content: PublicationContent;
   isDraft: boolean;
+  noStore?: boolean;
   schema: number;
   version: number | undefined;
   ifNoneMatch: string | undefined;
@@ -48,7 +51,11 @@ export async function prepareMdastResponse({
   const headers = {
     ETag: etag,
     Vary: "Accept",
-    "Cache-Control": isDraft ? "private, no-cache" : "public, max-age=300",
+    "Cache-Control": noStore
+      ? "no-store"
+      : isDraft
+        ? "private, no-cache"
+        : "public, max-age=300",
   };
 
   if (etagMatches(ifNoneMatch, etag)) return { status: 304, headers };

@@ -18,9 +18,10 @@ function yamlString(value: string): string {
 export function agentMarkdownCacheControl(
   publication: PublicationResponse
 ): string {
-  return publication.versionState === "DRAFT"
-    ? "private, no-cache"
-    : "public, max-age=3600";
+  if (publication.versionState === "DRAFT") return "private, no-cache";
+  // Only signed-in readers get a discarded draft, so no cache may keep it.
+  if (publication.versionState === "DELETED") return "no-store";
+  return "public, max-age=3600";
 }
 
 /**

@@ -68,6 +68,7 @@ export const getDraftContentRoute = createAuthedRoute({
 export async function getDraftContentHandler(
   c: HandlerContext<typeof getDraftContentRoute>
 ): HandlerReturnType<typeof getDraftContentRoute> {
+  c.header("Cache-Control", "private, no-cache");
   const user = c.var.user;
 
   const { id } = c.req.valid("param");

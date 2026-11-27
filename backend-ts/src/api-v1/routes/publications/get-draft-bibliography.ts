@@ -54,6 +54,7 @@ export const getDraftBibliographyRoute = createAuthedRoute({
 export async function getDraftBibliographyHandler(
   c: HandlerContext<typeof getDraftBibliographyRoute>
 ): HandlerReturnType<typeof getDraftBibliographyRoute> {
+  c.header("Cache-Control", "private, no-cache");
   const user = c.var.user;
   const { id } = c.req.valid("param");
   const repos = makeRepositories();

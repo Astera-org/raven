@@ -10,6 +10,9 @@ import {
 import { GetMyPublicationListQuerySchema } from "./route-requests/get-my-publication-list.js";
 import { MyPublicationListResponseSchema } from "./route-responses/my-publication-list.js";
 
+// The list depends on the caller, and holds their drafts.
+export const MY_PUBLICATION_LIST_CACHE_CONTROL = "private, no-cache";
+
 export function toMyPublicationListResponse(
   result: PaginatedResponseV1<OwnedPublicationListItemRow>
 ) {
@@ -49,6 +52,7 @@ export const getMyPublicationListRoute = createAuthedRoute({
 export async function getMyPublicationListHandler(
   c: HandlerContext<typeof getMyPublicationListRoute>
 ): HandlerReturnType<typeof getMyPublicationListRoute> {
+  c.header("Cache-Control", MY_PUBLICATION_LIST_CACHE_CONTROL);
   const user = c.var.user;
   const { state, ...pagination } = c.req.valid("query");
   const result = await makeRepositories().publications.listForOwner(user.id, {
