@@ -67,6 +67,28 @@ describe("findLocalFiles", () => {
     ]);
   });
 
+  it("finds iframe directives, and leaves iframe URLs alone", () => {
+    const source = [
+      ":::{iframe} figures/scrolly.html",
+      ":label: fig-scrolly",
+      "",
+      "A caption.",
+      ":::",
+      "",
+      ":::{iframe} https://example.com/embed",
+      ":::",
+    ].join("\n");
+
+    expect(findLocalFiles(source).media).toEqual([
+      {
+        target: "figures/scrolly.html",
+        references: [{ line: 1, target: "figures/scrolly.html" }],
+        lines: [1],
+        iframe: true,
+      },
+    ]);
+  });
+
   it("finds images in the directives the server's extensions add", () => {
     const source = [
       "::::{tab-set}",
@@ -222,6 +244,7 @@ describe("findLocalFiles", () => {
 
     expect(findLocalFiles(source)).toEqual({
       media: [],
+      unclearIframes: [],
       unsupported: [
         { line: 1, target: "other.md" },
         { line: 4, target: "code/example.py" },
@@ -554,6 +577,90 @@ describe("rewriteMedia", () => {
       ["::: {figure} https://s3/a", ":::", "", '<IMG SRC="https://s3/b">'].join(
         "\n"
       )
+    );
+  });
+
+  it("replaces iframe directive arguments, but not the caption", () => {
+    const source = [
+      ":::{iframe} scrolly.html",
+      "scrolly.html is the caption.",
+      ":::",
+    ].join("\n");
+
+    expect(rewrite(source, { "scrolly.html": "https://s3/scrolly" })).toBe(
+      [
+        ":::{iframe} https://s3/scrolly",
+        "scrolly.html is the caption.",
+        ":::",
+      ].join("\n")
+    );
+  });
+
+  it("replaces only an iframe's argument, not the same text in its options or caption", () => {
+    const source = [
+      ":::{iframe} page.html",
+      ":title: Embed with :::{iframe} page.html",
+      "---",
+      "alt: |",
+      "  :::{iframe} page.html",
+      "  [Preview]: page.html",
+      "---",
+      "Write :::{iframe} page.html to embed it.",
+      ":::",
+    ].join("\n");
+
+    expect(rewrite(source, { "page.html": "https://s3/page" })).toBe(
+      source.replace(":::{iframe} page.html", ":::{iframe} https://s3/page")
+    );
+  });
+
+  it("replaces a nested iframe's argument whole, not a prefix of it", () => {
+    const source = [
+      "::::{iframe} page.html",
+      ":::{iframe} page.html copy.html",
+      ":::",
+      "::::",
+    ].join("\n");
+
+    expect(
+      rewrite(source, {
+        "page.html": "https://s3/page",
+        "page.html copy.html": "https://s3/copy",
+      })
+    ).toBe(
+      [
+        "::::{iframe} https://s3/page",
+        ":::{iframe} https://s3/copy",
+        ":::",
+        "::::",
+      ].join("\n")
+    );
+  });
+
+  it("replaces iframe arguments after quote, list and definition markers, and footnote labels", () => {
+    const source = [
+      "> :::{iframe} a.html",
+      "> :::",
+      "",
+      "- ```{iframe} b.html",
+      "  ```",
+      "",
+      "Term",
+      ": :::{iframe} c.html",
+      "  :::",
+      "",
+      "Text[^note].",
+      "",
+      "[^note]:",
+      "    :::{iframe} d.html",
+      "    :::",
+    ].join("\n");
+    const urls = Object.fromEntries(
+      ["a", "b", "c", "d"].map((name) => [`${name}.html`, `https://s3/${name}`])
+    );
+
+    expect(rewrite(source, urls)).toBe(
+      source.replace(/\{iframe\} (\w)\.html/g, "{iframe} https://s3/$1")
     );
   });
 

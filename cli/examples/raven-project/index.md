@@ -21,6 +21,17 @@ in the Stacks way [](https://doi.org/10.1126/science.aam8138).
 A sketch of a raven, uploaded from a local SVG file.
 ```
 
+Ravens cache food and come back for it later. {numref}`fig-scrolly` walks
+through that in four steps; scroll inside it to move between them.
+
+:::{iframe} scrolly/index.html
+:label: fig-scrolly
+:width: 100%
+
+Caching and retrieval, step by step, uploaded from a local HTML file. Scroll
+inside the figure to advance.
+:::
+
 :::{note}
 This is test content for exercising `raven pubs push`; the findings are
 summarised loosely.

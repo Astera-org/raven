@@ -23,13 +23,23 @@ export interface LocalMedia {
   references: LocalReference[];
   /** The 1-based lines that hold the path, where it gets rewritten. */
   lines: number[];
+  /**
+   * Whether the path is an `{iframe}`'s argument, rewritten only as the rest
+   * of the directive's opening line.
+   */
+  iframe?: true;
 }
 
 export interface LocalFiles {
-  /** Images to upload, one entry per distinct target. */
+  /** Images and iframe pages to upload, one entry per distinct target. */
   media: LocalMedia[];
   /** Files raven can't upload, such as `{include}` arguments. */
   unsupported: LocalReference[];
+  /**
+   * Local `{iframe}` paths raven couldn't find written as the rest of the
+   * directive's opening line, so it doesn't upload or rewrite them.
+   */
+  unclearIframes: LocalReference[];
 }
 
 /** Directives whose argument is a file that isn't uploaded. */
@@ -38,8 +48,12 @@ const INCLUDE_DIRECTIVES = new Set(["include", "literalinclude"]);
 /**
  * Finds local files a MyST document references, from its AST: Markdown
  * images (inline and reference-style), HTML `<img>`, `<video>` and
- * `<audio>`, the `{image}` and `{figure}` directives, and the `{include}` and
- * `{literalinclude}` directives. Code is never looked into.
+ * `<audio>`, the `{image}`, `{figure}` and `{iframe}` directives, and the
+ * `{include}` and `{literalinclude}` directives. Code is never looked into.
+ *
+ * An `{iframe}` is only handled in the simple case, where its argument is
+ * written as the rest of its opening line; anything else is left as written
+ * and reported in `unclearIframes`.
  *
  * `mystParse` only records lines, so each image keeps the lines its path can
  * be on: the node's own, and for a reference-style image, its definition's.
@@ -51,7 +65,10 @@ export function findLocalFiles(source: string): LocalFiles {
   const maskedLines = withoutInlineCode(source, tree);
   const images: { target: string; lines: [number, number] }[] = [];
   const unsupported: LocalReference[] = [];
+  const iframes = new Map<string, LocalMedia>();
+  const unclearIframes: LocalReference[] = [];
   const codeLines = new Set<number>();
+  const sourceLines = source.split("\n");
 
   visit(tree, undefined, (node, lines, parent) => {
     if (!lines) return;
@@ -59,6 +76,22 @@ export function findLocalFiles(source: string): LocalFiles {
       for (const line of range(lines)) codeLines.add(line);
     } else if (node.type === "image" && node.url && isLocal(node.url)) {
       images.push({ target: node.url, lines });
+    } else if (node.type === "iframe" && node.src && isLocal(node.src)) {
+      const [line] = lines;
+      const reference = { line, target: node.src };
+      if (iframeArgument(sourceLines[line - 1] ?? "") !== node.src) {
+        unclearIframes.push(reference);
+        return;
+      }
+      const entry = iframes.get(node.src) ?? {
+        target: node.src,
+        references: [],
+        lines: [],
+        iframe: true,
+      };
+      entry.references.push(reference);
+      entry.lines.push(line);
+      iframes.set(node.src, entry);
     } else if (node.type === "html") {
       for (const target of htmlMediaTargets(htmlFragment(node, parent))) {
         if (isLocal(target)) images.push({ target, lines });
@@ -102,7 +135,11 @@ export function findLocalFiles(source: string): LocalFiles {
       .filter((line) => !codeLines.has(line))
       .sort((a, b) => a - b);
   }
-  return { media: [...media.values()], unsupported };
+  return {
+    media: [...media.values(), ...iframes.values()],
+    unsupported,
+    unclearIframes,
+  };
 }
 
 /**
@@ -119,6 +156,16 @@ export function rewriteMedia(
   for (const entry of media) {
     const url = urls.get(entry.target);
     if (url === undefined) continue;
+    if (entry.iframe) {
+      for (const line of entry.lines) {
+        lines[line - 1] = replaceIframeArgument(lines[line - 1] ?? "", url);
+        maskedLines[line - 1] = replaceIframeArgument(
+          maskedLines[line - 1] ?? "",
+          url
+        );
+      }
+      continue;
+    }
     const pattern = targetPattern(entry.target);
     const destinationPattern = targetPattern(entry.target, DESTINATION_CONTEXT);
     for (const line of entry.lines) {
@@ -172,6 +219,26 @@ function findOccurrences(
         ...(maskedLines[line - 1] ?? "").matchAll(pattern),
       ])
       .map(() => line)
+  );
+}
+
+/**
+ * An `{iframe}` opening line: whatever precedes the fence (indentation, a
+ * list, quote, footnote or definition marker), the fence, and the argument,
+ * which runs to the end of the line.
+ */
+const IFRAME_OPENING = /^(.*(?:`{3,}|~{3,}|:{3,})\s*\{iframe\}\s+)(.*?)(\s*)$/;
+
+/** The argument written on an `{iframe}` opening line, if it is one. */
+function iframeArgument(line: string): string | undefined {
+  return IFRAME_OPENING.exec(line)?.[2];
+}
+
+function replaceIframeArgument(line: string, url: string): string {
+  return line.replace(
+    IFRAME_OPENING,
+    (_, opening: string, _argument: string, end: string) =>
+      `${opening}${url}${end}`
   );
 }
 

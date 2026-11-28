@@ -88,7 +88,9 @@ export const pubsPushCommand: CommandSpec = {
             runtime
           );
           const profile = await resolveProfile(global, runtime);
-          input.warnings.forEach((warning) => output.warn(warning));
+          [...input.warnings, ...local.warnings].forEach((warning) =>
+            output.warn(warning)
+          );
           const link = links.get(profile.apiUrl, input.linkPath);
           const plan = {
             dryRun: true,
@@ -128,7 +130,9 @@ export const pubsPushCommand: CommandSpec = {
           pubsPushCommand.authLevel,
           runtime
         );
-        input.warnings.forEach((warning) => output.warn(warning));
+        [...input.warnings, ...local.warnings].forEach((warning) =>
+          output.warn(warning)
+        );
         const link = links.get(profile.apiUrl, input.linkPath);
         const target = options.slug
           ? await findBySlug(api, profile.apiUrl, options.slug, link)

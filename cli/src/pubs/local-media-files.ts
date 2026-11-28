@@ -1,4 +1,5 @@
 import { CliError, ExitCode } from "#src/errors.js";
+import { extname } from "node:path";
 import {
   findLocalFiles,
   findUnrewritable,
@@ -10,6 +11,7 @@ import { formatLines, type MediaFile, readMediaFiles } from "./upload-media.js";
 export interface LocalMediaFiles {
   media: LocalMedia[];
   files: MediaFile[];
+  warnings: string[];
 }
 
 /**
@@ -20,7 +22,7 @@ export interface LocalMediaFiles {
 export async function readLocalMediaFiles(
   input: PublicationInput
 ): Promise<LocalMediaFiles> {
-  const { media, unsupported } = findLocalFiles(input.source);
+  const { media, unsupported, unclearIframes } = findLocalFiles(input.source);
   if (unsupported.length > 0) {
     throw new CliError(
       [
@@ -48,7 +50,28 @@ export async function readLocalMediaFiles(
     root: input.linkRoot,
     file: input.linkPath,
   });
-  return { media, files };
+  return {
+    media,
+    files,
+    warnings: [
+      ...unclearIframes.map(
+        ({ line, target }) =>
+          `${input.linkPath} line ${line}: found an {iframe} for ${target}, but couldn't tell whether it's a local file to upload, so it's sent as written`
+      ),
+      ...files.flatMap(htmlWarning),
+    ],
+  };
+}
+
+/**
+ * Only an `{iframe}`'s HTML file is uploaded, not what it loads. Finding what
+ * an HTML document loads is too involved to get right, so raven warns instead.
+ */
+function htmlWarning({ display }: MediaFile): string[] {
+  if (extname(display).toLowerCase() !== ".html") return [];
+  return [
+    `${display} is uploaded without the files it depends on, so it must be self-contained: inline its scripts, styles and images, or load them from URLs on the internet`,
+  ];
 }
 
 /** Lines for a `--dry-run` report of the files that would be uploaded. */

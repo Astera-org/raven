@@ -11,6 +11,7 @@ export interface MystNode {
   name?: string;
   args?: string;
   url?: string;
+  src?: string;
   value?: string;
   position?: { start: { line: number }; end: { line: number } };
   children?: MystNode[];

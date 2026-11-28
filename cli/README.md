@@ -193,12 +193,18 @@ published. A file that doesn't parse, and a key defined twice, are
 reported as warnings; the files are stored either way.
 
 Local images, in Markdown and HTML images and the `{image}` and `{figure}`
-directives, are uploaded to the draft first, and their paths are replaced
+directives, and local HTML files in `{iframe}` directives, are uploaded to the draft first, and their paths are replaced
 with the uploaded URLs in what's sent; the file itself isn't changed. Paths
 are relative to the page, and name the file exactly: a `?query` or
 `#fragment` isn't supported on a local path (`plot.svg#panel` looks for a
 file called `plot.svg#panel`). A missing file, or a local `{include}` or
 `{literalinclude}`, stops the command before anything is sent (exit code 5).
+Only an `{iframe}`'s HTML file itself is uploaded, so it must be
+self-contained: inline its scripts, styles and images, or load them from
+URLs on the internet. raven doesn't check this; it warns about each HTML
+file it uploads. An `{iframe}` path is only replaced where it's written as the
+rest of the directive's opening line; if raven can't find it there, it warns
+and sends the path as written.
 If an upload fails, the draft isn't changed; with `create`, the publication
 is still created and linked, so run `raven pubs push` to finish.
 `--dry-run` lists the files it would upload.

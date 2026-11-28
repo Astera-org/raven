@@ -92,7 +92,9 @@ export const pubsCreateCommand: CommandSpec = {
 
         if (options.dryRun) {
           const { output } = createLocalContext(command, runtime);
-          input.warnings.forEach((warning) => output.warn(warning));
+          [...input.warnings, ...local.warnings].forEach((warning) =>
+            output.warn(warning)
+          );
           const plan = {
             dryRun: true,
             file: input.linkPath,
@@ -126,7 +128,9 @@ export const pubsCreateCommand: CommandSpec = {
           pubsCreateCommand.authLevel,
           runtime
         );
-        input.warnings.forEach((warning) => output.warn(warning));
+        [...input.warnings, ...local.warnings].forEach((warning) =>
+          output.warn(warning)
+        );
         const links = await LinkFile.read(input.linkRoot);
         const existing = links.get(profile.apiUrl, input.linkPath);
         if (existing) {

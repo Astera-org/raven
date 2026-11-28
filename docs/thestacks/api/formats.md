@@ -118,13 +118,14 @@ for url in urls[:3]:
 ```
 
 (api:rss-feed)=
+
 ## Subscribe to an organization's RSS feed
 
 Each organization has an RSS feed of its publications that you can add to any feed reader.
 Access each feed at:
 
 ```
-api.thestacks.org/api/publications/rss/<organization>`
+api.thestacks.org/api/publications/rss/<organization>
 ```
 
 Where `<organization>` is the organization's name with hyphens for spaces.
