@@ -15,6 +15,7 @@ import {
 } from "#v1/types/handler.js";
 import { z } from "@hono/zod-openapi";
 import { draftEtag } from "./helpers/draft-etag.js";
+import { draftLinks } from "./helpers/draft-links.js";
 import { getPublicationResponseAndReadiness } from "./helpers/get-readiness.js";
 import {
   isMystPreference,
@@ -236,6 +237,7 @@ export async function getDraftHandler(
     {
       publication: pub,
       validationErrors: readiness.success ? undefined : readiness.error.issues,
+      links: draftLinks(publication.id),
     },
     200,
     { ETag: etag, Vary: "Accept" }

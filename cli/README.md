@@ -42,8 +42,8 @@ pnpm --filter @raven/cli build && node cli/dist/index.mjs version
 | `raven orgs list [--page <n>] [--per-page <n>] [--all]`                                                                                              | List organizations; site admins also see unlisted ones                          |
 | `raven orgs get <org-slug \| org-id>`                                                                                                                | Show an organization; logged-in users also see whether they can edit it         |
 | `raven pubs create <path> [--slug <slug>] [--org <org>]... [--page <file>] [--dry-run]`                                                              | Create a draft from a MyST file or project and link the file to it              |
-| `raven pubs push <path> [--slug <slug>] [--page <file>] [--force] [--dry-run]`                                                                       | Replace the linked draft; refuses if it changed on the server, unless `--force` |
-| `raven pubs publish [<path>] [--slug <slug>] [--page <file>] [--note <text>] [--add-me-to-byline] [--authors-consented] [--yes] [--dry-run]`         | Publish the draft as a new version, after a confirmation                        |
+| `raven pubs push <path> [--slug <slug>] [--page <file>] [--force] [--new-version] [--dry-run]`                                                       | Replace the linked draft; refuses if it changed on the server, unless `--force` |
+| `raven pubs publish [<path>] [--slug <slug>] [--page <file>] [--note <text>] [--dry-run]`                                                            | For now, print the web UI page to publish the draft from                        |
 | `raven pubs get [<path>] [--slug <slug>] [--page <file>] [--version-number <n>] [--draft [--rebuild]] [--bibliography [<file>]] [--format md\|json]` | Print a published version as Markdown, or the draft as MyST                     |
 
 Global options, accepted by every command:
@@ -140,15 +140,16 @@ With no profile, the CLI uses `https://api.thestacks.org` anonymously.
    raven pubs push paper.md
    ```
 
-5. Publish the draft as version 1. It becomes public and gets a DOI, so
-   `publish` asks for confirmation:
+5. Publish the draft as version 1. Publishing from the CLI isn't available
+   yet, so `publish` prints the web UI page to publish it from:
 
    ```sh
    raven pubs publish paper.md
    ```
 
-   For later versions, `push` your changes and publish again with a note:
-   `raven pubs publish paper.md --note "Added the 2026 field data"`.
+   For later versions, open a new draft with
+   `raven pubs push paper.md --new-version`, then publish it from the web UI
+   again.
 
 For a MyST project (a directory with `myst.yml`), pass the directory instead
 of the file, and `--page <file>` if it has several pages. See
@@ -169,7 +170,9 @@ Both commands record the link between the file and its publication in
 `.raven/publications.json`, next to the file or in the project root, per
 server. It also stores the draft's ETag, which `push` uses to refuse
 overwriting edits made on the server since the file's last push (exit code 8;
-`--force` overwrites them).
+`--force` overwrites them). Once the publication is published, `push` refuses
+(exit code 2) until you pass `--new-version`, which opens a new draft for the
+next version.
 
 Whether to commit `.raven/` is up to you:
 
@@ -213,7 +216,10 @@ Raven doesn't run `myst build`, so some MyST features aren't supported yet
 (see
 [MyST publications](../docs/raven/developers/myst-publications.md)).
 
-`raven pubs publish` publishes the draft on the server as a new version, so
+Publishing from the CLI isn't available yet: `raven pubs publish` prints the
+web UI page to publish the draft from (with `--json`, `published: false` and
+the draft's `links`), and the rest of this paragraph describes what it will
+do. `raven pubs publish` publishes the draft on the server as a new version, so
 push your changes first. It makes the version public, registers its DOIs and
 notifies followers, so it asks for confirmation (`--yes` skips it, and is
 required without a terminal). It also asks you to confirm that all byline

@@ -1652,6 +1652,7 @@
       "get": {
         "tags": ["orgs"],
         "summary": "List organizations",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -1804,6 +1805,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "requestBody": {
           "required": true,
           "content": {
@@ -2013,6 +2015,7 @@
       "get": {
         "tags": ["orgs"],
         "summary": "Get an organization",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -2081,6 +2084,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -2306,6 +2310,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -2434,6 +2439,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -2696,6 +2702,7 @@
       "get": {
         "tags": ["orgs"],
         "summary": "List an organization's members",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -2883,6 +2890,7 @@
       "get": {
         "tags": ["orgs"],
         "summary": "List an organization's publications",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -3063,6 +3071,7 @@
       "get": {
         "tags": ["system"],
         "summary": "Liveness check",
+        "x-stability-level": "alpha",
         "responses": {
           "200": {
             "description": "The API is up.",
@@ -3082,6 +3091,7 @@
         "tags": ["publications"],
         "summary": "List published publications",
         "description": "Lists publicly published publications, most recent first. Supports full-text search via `q` and filtering to a single tag via `tag`. Never includes drafts or deleted publications.",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -3349,6 +3359,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "requestBody": {
           "required": true,
           "content": {
@@ -3830,6 +3841,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "deprecated": true,
         "parameters": [
           {
@@ -4038,6 +4050,7 @@
         "tags": ["publications"],
         "summary": "Get a publication by ID",
         "description": "Returns the latest published version of a publication, identified by id. A deleted publication that once had a DOI-bearing version still resolves here, always to that last published version, so the DOI keeps working. Responds with JSON by default; append `.md` to `id` (e.g. `foo-bar.md`) or send `Accept: text/markdown` for a clean Markdown rendering intended for AI agents/crawlers. An explicit `.md`/`.json` suffix always wins over the `Accept` header.",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -4721,6 +4734,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "deprecated": true,
         "parameters": [
           {
@@ -6716,6 +6730,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -6957,6 +6972,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -7639,9 +7655,16 @@
                         },
                         "required": ["path", "message"]
                       }
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Link"
+                      },
+                      "description": "`edit`: where to edit and publish the draft in the web UI."
                     }
                   },
-                  "required": ["publication"]
+                  "required": ["publication", "links"]
                 }
               },
               "text/markdown; variant=myst": {
@@ -8031,6 +8054,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -10025,6 +10049,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -10279,6 +10304,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -10495,6 +10521,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -10760,6 +10787,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -11330,6 +11358,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -11582,6 +11611,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -12162,6 +12192,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -12484,6 +12515,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "deprecated": true,
         "parameters": [
           {
@@ -12787,6 +12819,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -13038,6 +13071,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -14399,6 +14433,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -14664,6 +14699,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -14977,6 +15013,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -15201,6 +15238,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -15508,6 +15546,7 @@
         "tags": ["publications"],
         "summary": "Get a publication version by ID",
         "description": "Returns the given version of a publication, identified by id, if the caller has access to it (published versions are public; draft versions require view/edit permission). A deleted publication that once had a DOI-bearing version always returns that last published version instead, regardless of the version requested, so the DOI keeps resolving. Responds with JSON by default; append `.md` or `.json` to `versionNumber` (e.g. `v3.md`) or send `Accept: text/markdown` for a clean Markdown rendering intended for AI agents/crawlers. An explicit suffix always wins over the `Accept` header. With `Accept: application/vnd.thestacks.mdast+json; schema=1; version=3`, a MyST version comes back as its MyST AST, for rendering. `schema` and `version` are optional (default: the latest) and must come before any `q`; an older `version` is migrated down, a newer one gets the latest. The AST is only sent when its type is named explicitly and preferred over the other types offered. Its `ETag` is for `If-None-Match`, not `If-Match`. A draft version's AST carries `messages` and is private.",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -16428,6 +16467,7 @@
         "tags": ["publications"],
         "summary": "Get a publication by slug",
         "description": "Returns the latest published version of a publication, identified by slug. A deleted publication that once had a DOI-bearing version still resolves here, always to that last published version, so the DOI keeps working. Responds with JSON by default; append `.md` to `slug` (e.g. `foo-bar.md`) or send `Accept: text/markdown` for a clean Markdown rendering intended for AI agents/crawlers. An explicit `.md`/`.json` suffix always wins over the `Accept` header.",
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -17113,6 +17153,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -17285,6 +17326,7 @@
         "tags": ["publications"],
         "summary": "Get a publication version by slug",
         "description": "Returns the given version of a publication, identified by slug, if the caller has access to it (published versions are public; draft versions require view/edit permission). A deleted publication that once had a DOI-bearing version always returns that last published version instead, regardless of the version requested, so the DOI keeps resolving. Responds with JSON by default; append `.md` or `.json` to `versionNumber` (e.g. `v3.md`) or send `Accept: text/markdown` for a clean Markdown rendering intended for AI agents/crawlers. An explicit suffix always wins over the `Accept` header. With `Accept: application/vnd.thestacks.mdast+json; schema=1; version=3`, a MyST version comes back as its MyST AST, for rendering. `schema` and `version` are optional (default: the latest) and must come before any `q`; an older `version` is migrated down, a newer one gets the latest. The AST is only sent when its type is named explicitly and preferred over the other types offered. Its `ETag` is for `If-None-Match`, not `If-Match`. A draft version's AST carries `messages` and is private.",
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -18205,6 +18247,7 @@
         "tags": ["users"],
         "summary": "List or search users",
         "description": "Without `q`: a paginated list of all active users, newest first. With `q`: up to 20 users ranked by relevance to the query (username, ORCID, email, or name); `page`/`perPage` are ignored in this mode. Combines v0's `GET /users/` and `GET /users/search`.",
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {
@@ -18396,6 +18439,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "responses": {
           "200": {
             "description": "The current user.",
@@ -18453,6 +18497,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -18677,6 +18722,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "responses": {
           "202": {
             "description": "The newly started audit, or the caller's audit that was already running.",
@@ -18767,6 +18813,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -18985,6 +19032,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -19256,6 +19304,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "requestBody": {
           "required": true,
           "content": {
@@ -19595,6 +19644,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -19782,6 +19832,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -20022,6 +20073,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "requestBody": {
           "required": true,
           "content": {
@@ -20236,6 +20288,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -20370,6 +20423,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -20597,6 +20651,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -20846,6 +20901,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -21114,6 +21170,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -21356,6 +21413,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -21582,6 +21640,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -21939,6 +21998,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -22276,6 +22336,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -23054,6 +23115,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -23926,6 +23988,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -24808,6 +24871,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -25042,6 +25106,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -25255,6 +25320,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -25513,6 +25579,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -25867,6 +25934,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -26116,6 +26184,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "alpha",
         "parameters": [
           {
             "schema": {
@@ -26365,6 +26434,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "requestBody": {
           "required": true,
           "content": {
@@ -26704,6 +26774,7 @@
             "bearerAuth": []
           }
         ],
+        "x-stability-level": "stable",
         "parameters": [
           {
             "schema": {

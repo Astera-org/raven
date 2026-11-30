@@ -254,6 +254,25 @@ describe("importMystmd", () => {
     expect(() => importMystmd("---\ntitle: [\n---\nx")).toThrow(ImporterError);
   });
 
+  it("accepts a corresponding author without an email", () => {
+    const source = [
+      "---",
+      "authors:",
+      "  - name: Ada Lovelace",
+      "    orcid: 0000-0002-1825-0097",
+      "    corresponding: true",
+      "---",
+      "x",
+    ].join("\n");
+    expect(importMystmd(source).contributors).toEqual([
+      {
+        user: [{ by: "orcid", value: "0000-0002-1825-0097" }],
+        displayName: "Ada Lovelace",
+        roles: [],
+      },
+    ]);
+  });
+
   it("rejects an invalid DOI", () => {
     expect(() => importMystmd("---\ndoi: nope\n---\nx")).toThrow(/valid DOI/);
   });

@@ -2305,6 +2305,8 @@ export interface paths {
                   endColumn: number;
                 };
               }[];
+              /** @description `edit`: where to edit and publish the draft in the web UI. */
+              links: components["schemas"]["Link"][];
             };
             "text/markdown; variant=myst": string;
             "application/vnd.thestacks.mdast+json": {

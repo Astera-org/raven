@@ -100,6 +100,7 @@ describe("POST /api/v1/publications with myst", () => {
       license: "CC0",
       contributors: [],
     });
+    expect(draft.body.links).toEqual(res.body.links);
     expect([...draft.body.publication.tags].sort()).toEqual([
       "cognition",
       "corvids",

@@ -1,4 +1,4 @@
-import type { ApiClient } from "#src/api/client.js";
+import { type ApiClient, unwrap } from "#src/api/client.js";
 import type { CommandSpec } from "#src/commands/command-spec.js";
 import { resolveProfile } from "#src/config/profiles.js";
 import { createContext, createLocalContext } from "#src/context.js";
@@ -18,6 +18,7 @@ import {
   readLocalMediaFiles,
 } from "#src/pubs/local-media-files.js";
 import { rewriteMedia } from "#src/pubs/local-media/index.js";
+import { isNoDraftError } from "#src/pubs/no-draft.js";
 import { putDraftBibliography } from "#src/pubs/put-draft-bibliography.js";
 import { putDraftContent } from "#src/pubs/put-draft-content.js";
 import { readPublicationInput } from "#src/pubs/read-input.js";
@@ -28,6 +29,7 @@ import {
   type ValidationIssue,
   warningIssues,
 } from "#src/pubs/validation-errors.js";
+import { versionNoteAdvice } from "#src/pubs/version-note-advice.js";
 
 export const pubsPushCommand: CommandSpec = {
   name: "push",
@@ -35,6 +37,7 @@ export const pubsPushCommand: CommandSpec = {
   authLevel: "required",
   routes: [
     { method: "get", path: "/publications/p/{slug}" },
+    { method: "get", path: "/publications/id/{id}/draft" },
     { method: "post", path: "/publications/id/{id}/draft/media-assets" },
     { method: "put", path: "/publications/id/{id}/draft/bibliography" },
     { method: "put", path: "/publications/id/{id}/draft/content" },
@@ -56,14 +59,19 @@ export const pubsPushCommand: CommandSpec = {
         "--force",
         "Replace the draft even if it changed on the server since the last push"
       )
+      .option(
+        "--new-version",
+        "Open a new draft if the publication's latest version is published"
+      )
       .option("--dry-run", "Check the document without sending it")
       .addHelpText(
         "after",
         [
           "",
           "Pushes to the publication the document is linked to (see",
-          "`raven pubs create`), opening a new draft if the last one was",
-          "published. If the draft was edited on the server since this file's",
+          "`raven pubs create`). If its latest version is published, push",
+          "refuses unless --new-version is passed, which opens a new draft for",
+          "the next version. If the draft was edited on the server since this file's",
           "last push, nothing is changed: merge the server's edits with",
           "`raven pubs get --draft --rebuild`, or overwrite them with --force.",
           "",
@@ -73,6 +81,7 @@ export const pubsPushCommand: CommandSpec = {
           "Examples:",
           "  raven pubs push paper.md",
           "  raven pubs push . --page paper.md",
+          "  raven pubs push paper.md --new-version",
           "  raven pubs push paper.md --slug corvid-cognition --force",
         ].join("\n")
       )
@@ -148,6 +157,9 @@ export const pubsPushCommand: CommandSpec = {
             `${input.linkPath} hasn't been pushed to ${target.slug} before, so its draft would be replaced without checking for edits; pass --force to do that`,
             ExitCode.Usage
           );
+        }
+        if (!options.newVersion) {
+          await requireOpenDraft(api, profile.apiUrl, target);
         }
 
         const uploaded = await uploadMediaFiles({
@@ -253,14 +265,37 @@ async function findBySlug(
   };
 }
 
-/** The version description the server asks for is `publish --note`. */
+/**
+ * Fails when the publication's latest version is published: writing to it
+ * would open a new draft, which takes `--new-version`.
+ */
+async function requireOpenDraft(
+  api: ApiClient,
+  apiUrl: string,
+  target: PushTarget
+): Promise<void> {
+  await unwrap(apiUrl, () =>
+    api.GET("/publications/id/{id}/draft", {
+      params: { path: { id: target.id } },
+      headers: { Accept: "application/json" },
+    })
+  ).catch((error: unknown) => {
+    if (!isNoDraftError(error)) throw error;
+    throw new CliError(
+      `${target.slug} has been published, so it has no draft to push to; pass --new-version to open a new draft for its next version`,
+      ExitCode.Usage,
+      error.details
+    );
+  });
+}
+
+/** The version description the server asks for, which `publish` takes. */
 function noteIssue(issue: ValidationIssue): ValidationIssue {
   if (issue.path[0] !== "versionDesc") return issue;
   return {
     ...issue,
     path: ["note"],
-    message:
-      "pass --note to `raven pubs publish` to describe what changed in this version",
+    message: versionNoteAdvice("`raven pubs publish`"),
   };
 }
 

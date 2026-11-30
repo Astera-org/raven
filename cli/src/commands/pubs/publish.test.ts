@@ -16,10 +16,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const flags = vi.hoisted(() => ({ publishFromCli: true }));
+vi.mock("#src/pubs/publish-from-cli.js", () => ({
+  get PUBLISH_FROM_CLI() {
+    return flags.publishFromCli;
+  },
+}));
+
 const LOCAL = "http://localhost:7001";
 const PUB_ID = "01KX0000000000000000000PUB";
 const SLUG = "ravens-01kx0000000000000000000pub";
 const ETAG = '"etag-1"';
+const EDIT_URL = `http://localhost:3000/publications/${PUB_ID}/edit`;
 
 const published = {
   publicationId: PUB_ID,
@@ -73,6 +81,7 @@ describe("raven pubs publish", () => {
   }
 
   beforeEach(async () => {
+    flags.publishFromCli = true;
     auth = new FakeAuthServer();
     draft = {
       versionNumber: 2,
@@ -103,6 +112,7 @@ describe("raven pubs publish", () => {
             versionDesc: draft.versionDesc,
           },
           validationErrors: draft.validationErrors,
+          links: [{ rel: "edit", href: EDIT_URL }],
         });
         response.headers.set("ETag", draft.etag);
         return Promise.resolve(response);
@@ -414,7 +424,7 @@ describe("raven pubs publish", () => {
       )
     ).toBe(ExitCode.NotFound);
     expect(runtime.stderr.text).toBe(
-      `Error: nothing to publish: the latest version of ${SLUG} is already published; push changes with \`raven pubs push\` to open a new draft\n`
+      `Error: nothing to publish: the latest version of ${SLUG} is already published; push changes with \`raven pubs push --new-version\` to open a new draft\n`
     );
     expect(posts()).toEqual([]);
   });
@@ -494,6 +504,118 @@ describe("raven pubs publish", () => {
     expect(requests()[1]?.url).toContain(
       "/publications/id/01KXOTHER00000000000000PUB/draft"
     );
+  });
+
+  describe("while publishing from the CLI is switched off", () => {
+    beforeEach(() => {
+      flags.publishFromCli = false;
+    });
+
+    it("points to the web UI instead of publishing", async () => {
+      expect(
+        await runCli(
+          ["pubs", "publish", paper, "--authors-consented", "--yes"],
+          runtime
+        )
+      ).toBe(ExitCode.Success);
+
+      expect(requests().map((request) => request.method)).toEqual(["GET"]);
+      expect(runtime.stdout.text).toBe(
+        [
+          `Publishing from the CLI isn't available yet. Publish version 2 of ${SLUG} from the web UI:`,
+          `  ${EDIT_URL}`,
+          "",
+        ].join("\n")
+      );
+    });
+
+    it("leaves the publish-only options out of its help", async () => {
+      await runCli(["pubs", "publish", "--help"], runtime);
+
+      expect(runtime.stdout.text).toContain(
+        "Print the web UI link to publish a publication's draft"
+      );
+      for (const flag of [
+        "--add-me-to-byline",
+        "--authors-consented",
+        "--yes",
+      ]) {
+        expect(runtime.stdout.text).not.toContain(flag);
+      }
+      expect(runtime.stdout.text).toContain(
+        "With --dry-run, check the draft as if published with this note"
+      );
+    });
+
+    it("points to the web UI for the version description with --dry-run", async () => {
+      await runCli(["pubs", "publish", paper, "--dry-run"], runtime);
+
+      expect(runtime.stdout.text).toContain(
+        "  note: describe what changed in this version when you publish it from the web UI"
+      );
+    });
+
+    it("points to the web UI for an empty byline with --dry-run", async () => {
+      draft.validationErrors = [
+        {
+          path: ["contributors"],
+          message: "At least one contributor must be in the byline",
+        },
+      ];
+
+      await runCli(["pubs", "publish", paper, "--dry-run"], runtime);
+
+      expect(runtime.stdout.text).toContain(
+        "Publish it from the web UI, where you can add yourself to the byline."
+      );
+      expect(runtime.stdout.text).not.toContain("--add-me-to-byline");
+    });
+
+    it("explains a missing link from a server that doesn't send links", async () => {
+      fetchMock.mockImplementationOnce(() =>
+        Promise.resolve(
+          jsonResponse({
+            publication: {
+              id: PUB_ID,
+              slug: SLUG,
+              title: "Ravens",
+              versionNumber: 2,
+              versionDesc: null,
+            },
+          })
+        )
+      );
+
+      expect(await runCli(["pubs", "publish", paper], runtime)).toBe(
+        ExitCode.Server
+      );
+      expect(runtime.stderr.text).toBe(
+        `Error: publishing from the CLI isn't available yet; open the draft of ${SLUG} in the web UI to publish it (this server doesn't send its link; upgrading the server fixes that)\n`
+      );
+      expect(posts()).toEqual([]);
+    });
+
+    it("doesn't prompt on a terminal", async () => {
+      const prompter = new ScriptedPrompter([]);
+      await useRuntime(interactive(prompter));
+
+      expect(await runCli(["pubs", "publish", paper], runtime)).toBe(
+        ExitCode.Success
+      );
+      expect(prompter.asked).toEqual([]);
+      expect(posts()).toEqual([]);
+    });
+
+    it("prints the link with --json", async () => {
+      await runCli(["pubs", "publish", paper, "--json"], runtime);
+
+      expect(JSON.parse(runtime.stdout.text)).toEqual({
+        publicationId: PUB_ID,
+        slug: SLUG,
+        published: false,
+        links: [{ rel: "edit", href: EDIT_URL }],
+      });
+    });
   });
 
   it("needs a path or --slug", async () => {

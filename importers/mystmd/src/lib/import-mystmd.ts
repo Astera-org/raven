@@ -71,7 +71,9 @@ export function importMystmd(
     validationOptions
   );
   issues.push(
-    ...(validationOptions.messages.errors ?? []).map((error) => error.message)
+    ...(validationOptions.messages.errors ?? [])
+      .filter((error) => !IGNORED_FRONTMATTER_ERRORS.has(error.property))
+      .map((error) => error.message)
   );
   if (issues.length > 0) {
     throw validationError(
@@ -150,6 +152,12 @@ export function importMystmd(
       })),
   };
 }
+
+/**
+ * Errors in frontmatter The Stacks doesn't use, so they shouldn't block an
+ * import. mystmd drops an author's `corresponding` when they have no email.
+ */
+const IGNORED_FRONTMATTER_ERRORS = new Set(["corresponding"]);
 
 type PageFrontmatter = ReturnType<typeof validatePageFrontmatter>;
 

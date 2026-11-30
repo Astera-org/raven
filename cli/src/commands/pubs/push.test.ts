@@ -40,9 +40,26 @@ describe("raven pubs push", () => {
   let paper: string;
   let putResponse: () => Response;
   let uploadResponse: (file: File) => Response;
+  let draftOpen: boolean;
 
+  function isDraftCheck(request: Request): boolean {
+    return (
+      request.method === "GET" &&
+      new URL(request.url).pathname.endsWith("/draft")
+    );
+  }
+
+  /** The requests after the check for an open draft. */
   function requests(): Request[] {
-    return fetchMock.mock.calls.map(([input]) => input as Request);
+    return fetchMock.mock.calls
+      .map(([input]) => input as Request)
+      .filter((request) => !isDraftCheck(request));
+  }
+
+  function draftChecks(): Request[] {
+    return fetchMock.mock.calls
+      .map(([input]) => input as Request)
+      .filter(isDraftCheck);
   }
 
   function putReturns(status: number, body: unknown = pushed): void {
@@ -63,6 +80,7 @@ describe("raven pubs push", () => {
   beforeEach(async () => {
     auth = new FakeAuthServer();
     putReturns(200);
+    draftOpen = true;
     uploadResponse = (file) =>
       jsonResponse({
         url: `https://s3.test/${file.name}`,
@@ -72,6 +90,17 @@ describe("raven pubs push", () => {
     fetchMock = vi.fn<typeof fetch>(async (input) => {
       const request = input as Request;
       const { pathname } = new URL(request.url);
+      if (isDraftCheck(request)) {
+        return draftOpen
+          ? jsonResponse({ publication: { id: PUB_ID, slug: SLUG } })
+          : jsonResponse(
+              {
+                type: "application_error",
+                errors: { draft: { message: "No draft found" } },
+              },
+              404
+            );
+      }
       if (pathname.endsWith("/draft/media-assets")) {
         const file = (await request.clone().formData()).get("file") as File;
         return uploadResponse(file);
@@ -158,14 +187,46 @@ describe("raven pubs push", () => {
     );
   });
 
-  it("says when the push opened a new draft", async () => {
-    putReturns(201);
-
+  it("checks that the publication has an open draft before writing", async () => {
     await runCli(["pubs", "push", paper], runtime);
 
-    expect(runtime.stdout.text).toContain(
-      `Pushed paper.md to ${SLUG}, in a new draft.`
+    const [check, ...rest] = fetchMock.mock.calls.map(
+      ([input]) => input as Request
     );
+    expect(check?.method).toBe("GET");
+    expect(check?.url).toBe(`${LOCAL}/api/v1/publications/id/${PUB_ID}/draft`);
+    expect(rest.map((request) => request.method)).toEqual(["PUT", "PUT"]);
+  });
+
+  describe("when the latest version is published", () => {
+    beforeEach(() => {
+      draftOpen = false;
+    });
+
+    it("refuses without --new-version and changes nothing", async () => {
+      expect(await runCli(["pubs", "push", paper], runtime)).toBe(
+        ExitCode.Usage
+      );
+
+      expect(requests()).toEqual([]);
+      expect(runtime.stderr.text).toBe(
+        `Error: ${SLUG} has been published, so it has no draft to push to; pass --new-version to open a new draft for its next version\n`
+      );
+      expect(await link()).toEqual({ id: PUB_ID, slug: SLUG, etag: OLD_ETAG });
+    });
+
+    it("opens a new draft with --new-version", async () => {
+      putReturns(201);
+
+      expect(
+        await runCli(["pubs", "push", paper, "--new-version"], runtime)
+      ).toBe(ExitCode.Success);
+
+      expect(draftChecks()).toEqual([]);
+      expect(runtime.stdout.text).toContain(
+        `Pushed paper.md to ${SLUG}, in a new draft.`
+      );
+    });
   });
 
   it("prints the server's warnings apart from what stops publishing", async () => {
@@ -188,7 +249,7 @@ describe("raven pubs push", () => {
     expect(runtime.stdout.text).toContain("Ready to publish.");
   });
 
-  it("names publish --note for the version description the server asks for", async () => {
+  it("points to the web UI for the version description the server asks for", async () => {
     putReturns(200, {
       ...pushed,
       validationErrors: [
@@ -205,7 +266,7 @@ describe("raven pubs push", () => {
     expect(runtime.stdout.text).toContain(
       [
         "Not ready to publish yet:",
-        "  note: pass --note to `raven pubs publish` to describe what changed in this version",
+        "  note: describe what changed in this version when you publish it from the web UI",
       ].join("\n")
     );
   });
@@ -238,6 +299,11 @@ describe("raven pubs push", () => {
     beforeEach(() => {
       fetchMock.mockImplementation((input) => {
         const request = input as Request;
+        if (isDraftCheck(request)) {
+          return Promise.resolve(
+            jsonResponse({ publication: { id: PUB_ID, slug: SLUG } })
+          );
+        }
         if (new URL(request.url).pathname.endsWith("/draft/bibliography")) {
           return Promise.resolve(
             new Response(JSON.stringify(pushed), {

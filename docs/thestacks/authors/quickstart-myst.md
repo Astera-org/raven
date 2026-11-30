@@ -30,7 +30,7 @@ macOS blocks executables downloaded with a browser until they are notarized. Dow
 
 ## Step 1: Write the document
 
-We first need some content to publish. In this quickstart, you write the content in MyST. If you are unfamiliar with it, the [MyST quickstart](https://mystmd.org/guide/quickstart-myst-documents) gives you a brief introduction. You do not need to build the project with `myst`: The Stacks renders the document itself.
+We first need some content to publish. In this quickstart, you write the content in MyST. If you are unfamiliar with it, the [MyST quickstart](https://mystmd.org/guide/quickstart-myst-documents) gives you a brief introduction. You do not need to build the project with `myst`: The Stacks renders the document itself. If you wish, you can build it with `myst` to see how it renders, but you should make sure to preview on The Stacks, since there can be differences in how the result will render.
 
 :::{tip}
 Do you have a LaTeX source you would like to publish on The Stacks? `raven` only reads MyST (`.md`) files, but an LLM can convert LaTeX to MyST. Check the result, especially citations (see [](#authors:cite-myst) for declaring your `.bib` files), figure paths, and custom macros. Use `--dry-run` ([Step 3](#quickstart-myst:create)) to check local file paths, then review the warnings and rendered draft after creating it: the dry run does not validate citation resolution or rendering.
@@ -165,4 +165,4 @@ Check the slug to make sure it is what you want, confirm that the byline authors
 Once released, the publication is publicly accessible, and the license, slug, and DOI become fixed.
 :::
 
-Your publication is now live on The Stacks. To change it later, edit `paper.md`, run `raven pubs push paper.md`, and release a new version from the draft page; see [](./publishing-in-depth/versions-and-dois.md).
+Your publication is now live on The Stacks. To change it later, edit `paper.md`, run `raven pubs push paper.md --new-version` to open a draft for the next version, and release the new version from the draft page; see [](./publishing-in-depth/versions-and-dois.md).

@@ -70,6 +70,17 @@
         },
         "default": { "type": "new" }
       },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "rel": { "type": "string", "example": "edit" },
+          "href": {
+            "type": "string",
+            "example": "https://thestacks.org/publications/01KX2C5W4Q8T3VZ9M6N7P1R0BD/edit"
+          }
+        },
+        "required": ["rel", "href"]
+      },
       "MediaUploadBytesSource": {
         "type": "object",
         "properties": {
@@ -2361,9 +2372,14 @@
                         },
                         "required": ["path", "message"]
                       }
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Link" },
+                      "description": "`edit`: where to edit and publish the draft in the web UI."
                     }
                   },
-                  "required": ["publication"]
+                  "required": ["publication", "links"]
                 }
               },
               "text/markdown; variant=myst": {

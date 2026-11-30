@@ -8,12 +8,16 @@ import {
   type PublicationRef,
   resolvePublication,
 } from "#src/pubs/find-publication.js";
+import { isNoDraftError } from "#src/pubs/no-draft.js";
+import { PUBLISH_FROM_CLI } from "#src/pubs/publish-from-cli.js";
 import {
   formatIssues,
   formatValidationErrors,
   type ValidationIssue,
 } from "#src/pubs/validation-errors.js";
+import { versionNoteAdvice } from "#src/pubs/version-note-advice.js";
 import { isInteractive, type Runtime } from "#src/runtime.js";
+import { Option } from "@commander-js/extra-typings";
 
 export const pubsPublishCommand: CommandSpec = {
   name: "publish",
@@ -28,7 +32,11 @@ export const pubsPublishCommand: CommandSpec = {
   register(parent, runtime) {
     parent
       .command("publish")
-      .description("Publish a publication's draft as a new version")
+      .description(
+        PUBLISH_FROM_CLI
+          ? "Publish a publication's draft as a new version"
+          : "Print the web UI link to publish a publication's draft"
+      )
       .argument("[path]", "A linked .md file or MyST project directory")
       .option("--slug <slug>", "Publish this publication instead")
       .option(
@@ -37,42 +45,34 @@ export const pubsPublishCommand: CommandSpec = {
       )
       .option(
         "--note <text>",
-        "What changed in this version; required after the first version"
+        PUBLISH_FROM_CLI
+          ? "What changed in this version; required after the first version"
+          : "With --dry-run, check the draft as if published with this note"
       )
-      .option(
-        "--add-me-to-byline",
-        `Add yourself to an empty byline, as ${BYLINE_ROLE}, without asking`
+      .addOption(
+        new Option(
+          "--add-me-to-byline",
+          `Add yourself to an empty byline, as ${BYLINE_ROLE}, without asking`
+        ).hideHelp(!PUBLISH_FROM_CLI)
       )
-      .option(
-        "--authors-consented",
-        `Confirm without a prompt: "${AUTHORS_CONSENT}"`
+      .addOption(
+        new Option(
+          "--authors-consented",
+          `Confirm without a prompt: "${AUTHORS_CONSENT}"`
+        ).hideHelp(!PUBLISH_FROM_CLI)
       )
-      .option("-y, --yes", "Don't ask for confirmation")
+      .addOption(
+        new Option("-y, --yes", "Don't ask for confirmation").hideHelp(
+          !PUBLISH_FROM_CLI
+        )
+      )
       .option(
         "--dry-run",
         "Check that the draft can be published, without publishing it"
       )
       .addHelpText(
         "after",
-        [
-          "",
-          "Publishes the draft on the server, so push your latest changes first.",
-          "Publishing makes the version public, registers its DOIs and notifies",
-          "followers, so it asks for confirmation; pass --yes when there is no",
-          "terminal. It also asks you to confirm that all byline authors have",
-          "consented to the release, which --yes doesn't cover; pass",
-          "--authors-consented when there is no terminal.",
-          "",
-          "A publication needs someone in its byline: authors in the document's",
-          "frontmatter who are Stacks users are added on push, and when nobody",
-          "is, publish offers to add you (--add-me-to-byline).",
-          "",
-          "Examples:",
-          "  raven pubs publish paper.md",
-          '  raven pubs publish paper.md --note "Added the 2026 field data"',
-          "  raven pubs publish paper.md --authors-consented --yes",
-          "  raven pubs publish --slug corvid-cognition --dry-run",
-        ].join("\n")
+        (PUBLISH_FROM_CLI ? PUBLISH_HELP : WEB_UI_HELP).join("\n")
       )
       .action(async (path, options, command) => {
         const { output, profile, api } = await createContext(
@@ -122,8 +122,34 @@ export const pubsPublishCommand: CommandSpec = {
                 ["Note", plan.note ?? "-"],
               ]),
               formatValidationErrors(issues),
-              ...(issues.some(isBylineIssue) ? [BYLINE_HINT] : []),
+              ...(issues.some(isBylineIssue)
+                ? [PUBLISH_FROM_CLI ? BYLINE_HINT : WEB_UI_BYLINE_HINT]
+                : []),
             ].join("\n")
+          );
+          return;
+        }
+
+        if (!PUBLISH_FROM_CLI) {
+          const edit = draft.links.find((link) => link.rel === "edit");
+          if (edit === undefined) {
+            throw new CliError(
+              `publishing from the CLI isn't available yet; open the draft of ${draft.slug} in the web UI to publish it (this server doesn't send its link; upgrading the server fixes that)`,
+              ExitCode.Server
+            );
+          }
+          output.data(
+            {
+              publicationId: publication.id,
+              slug: draft.slug,
+              published: false,
+              links: draft.links,
+            },
+            () =>
+              [
+                `Publishing from the CLI isn't available yet. Publish version ${draft.versionNumber} of ${draft.slug} from the web UI:`,
+                `  ${edit.href}`,
+              ].join("\n")
           );
           return;
         }
@@ -219,8 +245,41 @@ export const pubsPublishCommand: CommandSpec = {
 const BYLINE_ROLE = "Writing";
 const AUTHORS_CONSENT =
   "I confirm that all byline authors have consented to this release.";
+const PUBLISH_HELP = [
+  "",
+  "Publishes the draft on the server, so push your latest changes first.",
+  "Publishing makes the version public, registers its DOIs and notifies",
+  "followers, so it asks for confirmation; pass --yes when there is no",
+  "terminal. It also asks you to confirm that all byline authors have",
+  "consented to the release, which --yes doesn't cover; pass",
+  "--authors-consented when there is no terminal.",
+  "",
+  "A publication needs someone in its byline: authors in the document's",
+  "frontmatter who are Stacks users are added on push, and when nobody",
+  "is, publish offers to add you (--add-me-to-byline).",
+  "",
+  "Examples:",
+  "  raven pubs publish paper.md",
+  '  raven pubs publish paper.md --note "Added the 2026 field data"',
+  "  raven pubs publish paper.md --authors-consented --yes",
+  "  raven pubs publish --slug corvid-cognition --dry-run",
+];
+const WEB_UI_HELP = [
+  "",
+  "Publishing from the CLI isn't available yet: this prints the web UI",
+  "page to publish the draft from instead. Push your latest changes first.",
+  "",
+  "--dry-run checks whether the draft can be published, and names what",
+  "still blocks it.",
+  "",
+  "Examples:",
+  "  raven pubs publish paper.md",
+  "  raven pubs publish --slug corvid-cognition --dry-run",
+];
 const BYLINE_HINT =
   "Add yourself with --add-me-to-byline, or list yourself in the document's `authors` (with your ORCID iD or email) and push.";
+const WEB_UI_BYLINE_HINT =
+  "Publish it from the web UI, where you can add yourself to the byline.";
 
 type Contributor = {
   userId: string;
@@ -237,6 +296,7 @@ interface DraftSummary {
   validationErrors: ValidationIssue[];
   etag: string | undefined;
   contributors: Contributor[];
+  links: Array<{ rel: string; href: string }>;
 }
 
 async function readDraft(
@@ -276,6 +336,8 @@ async function readDraft(
         (affiliation) => affiliation.orgId
       ),
     })),
+    // Servers from before `links` was added to the draft don't send it.
+    links: data.links ?? [],
   };
 }
 
@@ -345,14 +407,9 @@ function withSelfInByline(
 
 /** With no open draft, the latest version is already published. */
 function explainNoDraft(error: unknown, slug: string): unknown {
-  if (!(error instanceof CliError)) return error;
-  const { status, body } = (error.details ?? {}) as {
-    status?: number;
-    body?: { errors?: { draft?: unknown } };
-  };
-  if (status !== 404 || body?.errors?.draft === undefined) return error;
+  if (!isNoDraftError(error)) return error;
   return new CliError(
-    `nothing to publish: the latest version of ${slug} is already published; push changes with \`raven pubs push\` to open a new draft`,
+    `nothing to publish: the latest version of ${slug} is already published; push changes with \`raven pubs push --new-version\` to open a new draft`,
     ExitCode.NotFound,
     error.details
   );
@@ -371,7 +428,7 @@ function noteIssues(
   return [
     {
       path: ["note"],
-      message: "pass --note to describe what changed in this version",
+      message: versionNoteAdvice(),
     },
   ];
 }
