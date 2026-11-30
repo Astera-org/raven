@@ -13,6 +13,7 @@ import EditUserPanel from "~/components/EditUserPanel";
 import SiteAdminOnly from "~/components/SiteAdminOnly";
 import Avatar from "~/components/stacks-ui/Avatar";
 import Badge from "~/components/stacks-ui/Badge";
+import CopyButton from "~/components/stacks-ui/CopyButton";
 import DataTableHeader from "~/components/stacks-ui/DataTableHeader";
 import DataTableRow from "~/components/stacks-ui/DataTableRow";
 import PublicationStatusBadge from "~/components/stacks-ui/PublicationStatusBadge";
@@ -95,6 +96,33 @@ export async function clientLoader({
 
 // -- UserHeader --
 
+function CopyableValue({
+  value,
+  label,
+  copyLabel,
+}: {
+  value: string;
+  label: string;
+  copyLabel: string;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1 wrap-anywhere">
+      {label}
+      <CopyButton
+        text={value}
+        size="sm"
+        intent="secondary"
+        pill={false}
+        className="size-6 shrink-0 border-transparent px-0 text-carbon-400 hover:bg-carbon-100 hover:text-foreground"
+        aria-label={copyLabel}
+        title={copyLabel}
+      >
+        {null}
+      </CopyButton>
+    </span>
+  );
+}
+
 function UserHeader({
   user,
   onEdit,
@@ -127,11 +155,33 @@ function UserHeader({
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-caption-20 font-mono text-carbon-400">
-                @{user.username}
-                {user.email ? ` · ${user.email}` : ""}
-                {user.orcid ? ` · ORCID ${user.orcid}` : ""}
-              </p>
+              <div className="text-caption-20 flex flex-wrap items-center gap-x-2 font-mono text-carbon-400">
+                <CopyableValue
+                  value={user.username}
+                  label={`@${user.username}`}
+                  copyLabel="Copy username"
+                />
+                {user.email && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <CopyableValue
+                      value={user.email}
+                      label={user.email}
+                      copyLabel="Copy email"
+                    />
+                  </>
+                )}
+                {user.orcid && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <CopyableValue
+                      value={user.orcid}
+                      label={`ORCID ${user.orcid}`}
+                      copyLabel="Copy ORCID iD"
+                    />
+                  </>
+                )}
+              </div>
               {user.emailVerified ? (
                 <Badge variant="success">Email verified</Badge>
               ) : (

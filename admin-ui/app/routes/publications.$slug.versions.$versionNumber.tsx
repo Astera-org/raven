@@ -246,6 +246,8 @@ export default function PublicationVersionPage({
             subtitle={
               <span className="text-caption-20 font-mono text-carbon-400">
                 {publication.slug} · v{publication.versionNumber}
+                {publication.importDocumentFormat &&
+                  ` · ${publication.importDocumentFormat}`}
                 {versionDate && ` · ${versionDate}`}
               </span>
             }

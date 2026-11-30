@@ -7,7 +7,8 @@ import { buildGetPublicationResponse } from "#v1/routes/publications/helpers/bui
 /**
  * The admin view of a publication at `version`: the public response plus
  * contributor usernames, every listed version with its state, the
- * publication's comment count in every state, and its stored DOI metadata.
+ * publication's comment count in every state, its stored DOI metadata, and
+ * the version's import document format.
  * Shared by the detail, version and update routes so all return the same
  * shape.
  */
@@ -34,6 +35,7 @@ export async function buildAdminPublicationResponse(
     contributors: contributorRows,
     commentsCount,
     doiMetadata: pub.doiMetadata,
+    importDocumentFormat: version.importDocumentFormat,
     versions: versionRows.map(
       ({ currentImportId: _currentImportId, ...v }) => ({
         ...v,

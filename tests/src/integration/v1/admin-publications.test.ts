@@ -527,6 +527,9 @@ describe("GET /api/v1/admin/publications/:idOrSlug", () => {
     const [v1] = await query<{ id: string }>(
       `SELECT id FROM versions WHERE publication_id_int = ${pub.intId}`
     );
+    await execute(
+      `UPDATE versions SET import_document_format = 'gdoc' WHERE id = ${escape(v1!.id)}`
+    );
     const created = await client.post(
       `/api/v1/publications/id/${pub.id}/draft`
     );
@@ -535,6 +538,7 @@ describe("GET /api/v1/admin/publications/:idOrSlug", () => {
     const resp = await client.get(`${ADMIN_LIST}/${pub.id}`);
     expect(resp.status).toBe(200);
     expect(resp.body.publication.versionNumber).toBe(1);
+    expect(resp.body.publication.importDocumentFormat).toBe("gdoc");
     expect(resp.body.publication.contributors).toEqual([
       expect.objectContaining({
         userId: userIds.id,
