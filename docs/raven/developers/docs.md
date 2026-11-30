@@ -84,6 +84,9 @@ When we've defined them, we should add them in `docs/raven/myst.yml` under `site
 
 `docs/Dockerfile` builds both sites and serves them with nginx at `/raven/` and `/thestacks/`.
 `/` redirects to `/thestacks/`, and missing pages get the branded `docs/404.html`.
+Crawlers only read `robots.txt` at the root of the domain, so `docs/robots.txt` serves there, lists both sites' sitemaps, and keeps crawlers out of MyST's page data (`*.json`) and source downloads (`_public/`).
+Images built for any other host, such as staging, replace it with one that disallows all crawling.
+The image rewrites each site's `sitemap.xml` after the build, because MyST writes it with a placeholder host and without the site's path.
 Staging serves it at `docs.staging.thestacks.org` and production at `docs.thestacks.org`.
 
 The docs host is written into the sites in a few places that can't be relative: the `references` each site uses to link to the other, `internal_domains`, the `nav` links, and a few pages.

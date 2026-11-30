@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+# MyST's page data and hashed source downloads hold link-like strings that crawlers resolve into URLs that don't exist.
+Disallow: /*.json$
+Disallow: /*/_public/
+
+Sitemap: https://docs.thestacks.org/thestacks/sitemap.xml
+Sitemap: https://docs.thestacks.org/raven/sitemap.xml
