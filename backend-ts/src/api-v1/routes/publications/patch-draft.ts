@@ -1,6 +1,5 @@
 import { type VersionBibliography } from "#src/db/schema.js";
 import { MEDIA_IMPORT_IN_PROGRESS_MESSAGE } from "#src/lib/media/constants.js";
-import { uploadBodyMediaToS3 } from "#src/lib/media/upload-body-media-to-s3.js";
 import { type ValidationIssue } from "#src/lib/middleware/validation-errors.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
 import { Repositories } from "#v1/db-repositories/index.js";
@@ -272,30 +271,10 @@ export async function patchDraftHandler(
    * ------------------------------------------------------
    */
 
-  // Persisted Media
-  let persistedBody = "body" in updateBody ? updateBody.body : null;
-  if (persistedBody) {
-    try {
-      persistedBody =
-        (await uploadBodyMediaToS3({
-          body: persistedBody,
-          publicationId,
-          versionId: draftVersionId,
-          repos,
-        })) ?? persistedBody;
-    } catch (e) {
-      c.var.logger.error({ err: e }, "Media upload failed");
-      return c.json(
-        applicationError({ mediaAssets: { message: String(e) } }),
-        400
-      );
-    }
-  }
-
   // Publication Version
   const versionUpdate = await updateVersion(
     draftVersionId,
-    { ...updateBody, body: persistedBody },
+    updateBody,
     updateBody.importDocument
   );
   // Published or deleted while the media uploaded; nothing was written yet.

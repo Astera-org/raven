@@ -212,6 +212,14 @@ async function publish(client: TestApiClient, publicationId: string) {
   expect(resp.status, resp.text).toBe(200);
 }
 
+async function getPublished(
+  client: TestApiClient
+): Promise<PublicationResponse> {
+  const resp = await client.get(`/api/v1/publications/p/${SLUG}`);
+  expect(resp.status, resp.text).toBe(200);
+  return resp.body.publication as PublicationResponse;
+}
+
 async function getStoredBody(publicationId: string): Promise<string | null> {
   const rows = await query<{ body: string | null }>(
     `SELECT body FROM versions WHERE publication_id = '${publicationId}' ORDER BY version_number DESC LIMIT 1`
@@ -376,106 +384,21 @@ describe("v1 publication media uploads", () => {
   });
 
   describe("PATCH /api/v1/publications/id/:id", () => {
-    it("uploads media added to an existing draft", async () => {
+    it("stores media directives as written without fetching media", async () => {
       const { client } = await registerAuthor();
       const publicationId = await createPublicationOk(client, "No media yet.");
 
+      const body = directiveFor("pixel.png");
       const patchResp = await client
         .patch(`/api/v1/publications/id/${publicationId}`)
-        .send({ body: directiveFor("pixel.png") });
+        .send({ body });
       expect(patchResp.status, patchResp.text).toBe(200);
 
       const draft = await getDraft(client, publicationId);
-      expect(draft.mediaAssets).toHaveLength(1);
-      const asset = draft.mediaAssets[0]!;
-      expect(draft.body).toContain(asset.publicUrl);
-      expect(await getStoredBody(publicationId)).toContain(asset.publicUrl);
-    });
-
-    it("links an existing media asset without downloading it again", async () => {
-      const { client } = await registerAuthor();
-      const publicationId = await createPublicationOk(
-        client,
-        directiveFor("pixel.png")
-      );
-      const [original] = (await getDraft(client, publicationId)).mediaAssets;
-      await query(
-        `DELETE FROM version_media_asset_map WHERE media_asset_id = '${original!.id}'`
-      );
-      expect((await getDraft(client, publicationId)).mediaAssets).toEqual([]);
-
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const patchResp = await client
-          .patch(`/api/v1/publications/id/${publicationId}`)
-          .send({ body: directiveFor("pixel.png") });
-        expect(patchResp.status, patchResp.text).toBe(200);
-
-        const draft = await getDraft(client, publicationId);
-        expect(draft.mediaAssets.map((asset) => asset.id)).toEqual([
-          original!.id,
-        ]);
-      }
-
-      expect(await countRows("media_assets")).toBe(1);
-      const downloads = (await getMediaMockCalls()).filter(
-        (call) => call.method === "GET" && call.path === "/pixel.png"
-      );
-      expect(downloads).toHaveLength(1);
-    });
-
-    it("restores a soft-deleted asset instead of duplicating it", async () => {
-      const { client } = await registerAuthor();
-      const publicationId = await createPublicationOk(
-        client,
-        directiveFor("pixel.png")
-      );
-      const [original] = (await getDraft(client, publicationId)).mediaAssets;
-      await query(
-        `DELETE FROM version_media_asset_map WHERE media_asset_id = '${original!.id}'`
-      );
-      await query(
-        `UPDATE media_assets SET deleted_at = NOW(3) WHERE id = '${original!.id}'`
-      );
-
-      const patchResp = await client
-        .patch(`/api/v1/publications/id/${publicationId}`)
-        .send({ body: directiveFor("pixel.png") });
-      expect(patchResp.status, patchResp.text).toBe(200);
-
-      const draft = await getDraft(client, publicationId);
-      expect(draft.mediaAssets.map((asset) => asset.id)).toEqual([
-        original!.id,
-      ]);
-      expect(await countRows("media_assets")).toBe(1);
-      const [row] = await query<{ deleted_at: Date | null }>(
-        `SELECT deleted_at FROM media_assets WHERE id = '${original!.id}'`
-      );
-      expect(row!.deleted_at).toBeNull();
-    });
-
-    it("re-uploads a file whose upstream Last-Modified changed", async () => {
-      const { client } = await registerAuthor();
-      const publicationId = await createPublicationOk(
-        client,
-        directiveFor("pixel.png")
-      );
-      const [original] = (await getDraft(client, publicationId)).mediaAssets;
-
-      await setMediaLastModified("pixel.png", new Date("2025-06-01T00:00:00Z"));
-      const patchResp = await client
-        .patch(`/api/v1/publications/id/${publicationId}`)
-        .send({ body: directiveFor("pixel.png") });
-      expect(patchResp.status, patchResp.text).toBe(200);
-
-      const draft = await getDraft(client, publicationId);
-      const replacement = draft.mediaAssets.find(
-        (asset) => asset.publicUrl !== original!.publicUrl
-      );
-      expect(replacement).toBeDefined();
-      const downloads = (await getMediaMockCalls()).filter(
-        (call) => call.method === "GET" && call.path === "/pixel.png"
-      );
-      expect(downloads).toHaveLength(2);
+      expect(draft.body).toBe(body);
+      expect(draft.mediaAssets).toEqual([]);
+      expect(await getStoredBody(publicationId)).toBe(body);
+      expect(await getMediaMockCalls()).toEqual([]);
     });
   });
 
@@ -494,6 +417,115 @@ describe("v1 publication media uploads", () => {
       const publication = resp.body.publication as PublicationResponse;
       expect(publication.mediaAssets).toHaveLength(1);
       expect(publication.body).toContain(publication.mediaAssets[0]!.publicUrl);
+    });
+
+    it("uploads media added to the draft by PATCH", async () => {
+      const { client, userIds } = await registerAuthor();
+      const publicationId = await createPublicationOk(client, "No media yet.");
+      const patchResp = await client
+        .patch(`/api/v1/publications/id/${publicationId}`)
+        .send({ body: directiveFor("pixel.png") });
+      expect(patchResp.status, patchResp.text).toBe(200);
+
+      await addBylineAuthor(client, publicationId, userIds.id);
+      await publish(client, publicationId);
+
+      const published = await getPublished(client);
+      expect(published.mediaAssets).toHaveLength(1);
+      const asset = published.mediaAssets[0]!;
+      expect(await fixtureNameForAsset(asset)).toBe("pixel.png");
+      await expectStoredInS3(asset, "pixel.png");
+      expect(published.body).toContain(asset.publicUrl);
+      expect(await getStoredBody(publicationId)).toContain(asset.publicUrl);
+    });
+
+    it("links an existing media asset without downloading it again", async () => {
+      const { client, userIds } = await registerAuthor();
+      const publicationId = await createPublicationOk(
+        client,
+        directiveFor("pixel.png")
+      );
+      const [original] = (await getDraft(client, publicationId)).mediaAssets;
+      await query(
+        `DELETE FROM version_media_asset_map WHERE media_asset_id = '${original!.id}'`
+      );
+      const patchResp = await client
+        .patch(`/api/v1/publications/id/${publicationId}`)
+        .send({ body: directiveFor("pixel.png") });
+      expect(patchResp.status, patchResp.text).toBe(200);
+
+      await addBylineAuthor(client, publicationId, userIds.id);
+      await publish(client, publicationId);
+
+      const published = await getPublished(client);
+      expect(published.mediaAssets.map((asset) => asset.id)).toEqual([
+        original!.id,
+      ]);
+      expect(await countRows("media_assets")).toBe(1);
+      const downloads = (await getMediaMockCalls()).filter(
+        (call) => call.method === "GET" && call.path === "/pixel.png"
+      );
+      expect(downloads).toHaveLength(1);
+    });
+
+    it("restores a soft-deleted asset instead of duplicating it", async () => {
+      const { client, userIds } = await registerAuthor();
+      const publicationId = await createPublicationOk(
+        client,
+        directiveFor("pixel.png")
+      );
+      const [original] = (await getDraft(client, publicationId)).mediaAssets;
+      await query(
+        `DELETE FROM version_media_asset_map WHERE media_asset_id = '${original!.id}'`
+      );
+      await query(
+        `UPDATE media_assets SET deleted_at = NOW(3) WHERE id = '${original!.id}'`
+      );
+      const patchResp = await client
+        .patch(`/api/v1/publications/id/${publicationId}`)
+        .send({ body: directiveFor("pixel.png") });
+      expect(patchResp.status, patchResp.text).toBe(200);
+
+      await addBylineAuthor(client, publicationId, userIds.id);
+      await publish(client, publicationId);
+
+      const published = await getPublished(client);
+      expect(published.mediaAssets.map((asset) => asset.id)).toEqual([
+        original!.id,
+      ]);
+      expect(await countRows("media_assets")).toBe(1);
+      const [row] = await query<{ deleted_at: Date | null }>(
+        `SELECT deleted_at FROM media_assets WHERE id = '${original!.id}'`
+      );
+      expect(row!.deleted_at).toBeNull();
+    });
+
+    it("re-uploads a file whose upstream Last-Modified changed", async () => {
+      const { client, userIds } = await registerAuthor();
+      const publicationId = await createPublicationOk(
+        client,
+        directiveFor("pixel.png")
+      );
+      const [original] = (await getDraft(client, publicationId)).mediaAssets;
+
+      await setMediaLastModified("pixel.png", new Date("2025-06-01T00:00:00Z"));
+      const patchResp = await client
+        .patch(`/api/v1/publications/id/${publicationId}`)
+        .send({ body: directiveFor("pixel.png") });
+      expect(patchResp.status, patchResp.text).toBe(200);
+
+      await addBylineAuthor(client, publicationId, userIds.id);
+      await publish(client, publicationId);
+
+      const published = await getPublished(client);
+      const replacement = published.mediaAssets.find(
+        (asset) => asset.publicUrl !== original!.publicUrl
+      );
+      expect(replacement).toBeDefined();
+      const downloads = (await getMediaMockCalls()).filter(
+        (call) => call.method === "GET" && call.path === "/pixel.png"
+      );
+      expect(downloads).toHaveLength(2);
     });
 
     it("carries media assets over to a new draft of a published version", async () => {
