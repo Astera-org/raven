@@ -742,7 +742,7 @@ export async function dataciteRawGet(
   doi: string
 ): Promise<DoiAttributes | null> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) {
+  if (!hasDataCiteCredentials(cfg)) {
     // Dev and test servers commonly run without DataCite.
     if (cfg.ENVIRONMENT !== "production") return null;
     throw new ConfigError(
@@ -828,7 +828,7 @@ async function dataciteCreate(
   expectedVersion?: { canonicalDoi: string; landingUrl: string }
 ): Promise<string | null> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return null;
+  if (!hasDataCiteCredentials(cfg)) return null;
   try {
     const resp = await fetch(cfg.DATACITE_API, {
       method: "POST",
@@ -972,7 +972,7 @@ export async function dataciteUpdate(
   }
 ): Promise<boolean> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return false;
+  if (!hasDataCiteCredentials(cfg)) return false;
   try {
     const resp = await fetch(`${cfg.DATACITE_API}/${doi}`, {
       method: "PUT",
@@ -1003,7 +1003,7 @@ async function mintDois(
   opts: { draft?: boolean; updateCanonical: boolean }
 ): Promise<[string | null, string | null]> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return [null, null];
+  if (!hasDataCiteCredentials(cfg)) return [null, null];
 
   // The concept DOI must exist before the version DOI can be minted, since
   // the version DOI's suffix derives from it (see deriveVersionDoi). For a
@@ -1132,7 +1132,7 @@ async function mintDoisForNewPubOrDraft(
   }
 ): Promise<[string | null, string | null]> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return [null, null];
+  if (!hasDataCiteCredentials(cfg)) return [null, null];
   if (!getConfiguredDataCitePrefix(cfg.DATACITE_PREFIX)) {
     logger.warn(
       { publicationId },
@@ -1246,7 +1246,7 @@ async function mintDoiForNewVersionOrDraft(
   }
 ): Promise<string | null> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return null;
+  if (!hasDataCiteCredentials(cfg)) return null;
   const prefix = getConfiguredDataCitePrefix(cfg.DATACITE_PREFIX);
   if (!prefix) {
     logger.warn(
@@ -1453,7 +1453,7 @@ async function updateDois(
   updateCanonical: boolean
 ): Promise<ExternalServiceAccessStatus> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return "failure";
+  if (!hasDataCiteCredentials(cfg)) return "failure";
   const prefix = getConfiguredDataCitePrefix(cfg.DATACITE_PREFIX);
   if (!prefix) {
     logger.warn(
@@ -1669,7 +1669,7 @@ export async function setDoisFindable(
   findable: boolean
 ): Promise<boolean> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return true;
+  if (!hasDataCiteCredentials(cfg)) return true;
   const prefix = getConfiguredDataCitePrefix(cfg.DATACITE_PREFIX);
   if (!prefix) return true;
 
@@ -1701,7 +1701,7 @@ export async function setDoisFindable(
  */
 export async function deleteDraftDois(dois: string[]): Promise<boolean> {
   const cfg = getConfig();
-  if (!cfg.DATACITE_NAME || !cfg.DATACITE_PASSWORD) return true;
+  if (!hasDataCiteCredentials(cfg)) return true;
   const prefix = getConfiguredDataCitePrefix(cfg.DATACITE_PREFIX);
   if (!prefix) return true;
 

@@ -1,4 +1,5 @@
 import { getConfig } from "#src/config.js";
+import { hasDataCiteCredentials } from "#src/lib/datacite/client.js";
 import { DataciteRequestError } from "#src/lib/errors/datacite-request-error.js";
 import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAdminRoute } from "#v1/lib/create-admin-route.js";
@@ -84,8 +85,7 @@ export const postDoiPushRoute = createAdminRoute({
 export async function postDoiPushHandler(
   c: HandlerContext<typeof postDoiPushRoute, AdminEnv>
 ): HandlerReturnType<typeof postDoiPushRoute> {
-  const { DATACITE_NAME, DATACITE_PASSWORD } = getConfig();
-  if (!DATACITE_NAME || !DATACITE_PASSWORD) {
+  if (!hasDataCiteCredentials(getConfig())) {
     return c.json(
       applicationError({
         datacite: {
