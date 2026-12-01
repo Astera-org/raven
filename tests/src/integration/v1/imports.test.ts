@@ -637,42 +637,186 @@ describe("v1 imports: created draft", () => {
   });
 });
 
-describe("v1 imports: into an existing draft", () => {
-  const intoDraft = (id: string, publicationId: string) => ({
-    ...googleDoc(id),
-    target: { type: "draft", publicationId },
-  });
+const intoDraft = (id: string, publicationId: string) => ({
+  ...googleDoc(id),
+  target: { type: "draft", publicationId },
+});
 
-  /** Imports field-notes, which has no media, and publishes it. */
-  async function publishedImport() {
-    const registered = await loggedInAdmin();
-    const { client, userIds } = registered;
-    const resp = await client.post(IMPORTS).send(googleDoc("field-notes"));
-    const publicationId = await expectImportedDraft(
-      client,
-      userIds.id,
-      resp,
-      undefined,
-      true
-    );
-    // Publishing requires at least one byline contributor.
-    await client.patch(`/api/v1/publications/id/${publicationId}/draft`).send({
+// Publishing requires at least one byline contributor.
+async function addBylineAuthor(
+  client: TestApiClient,
+  publicationId: string,
+  userId: string
+) {
+  const resp = await client
+    .patch(`/api/v1/publications/id/${publicationId}/draft`)
+    .send({
       contributors: [
-        {
-          userId: userIds.id,
-          roles: ["author"],
-          inByline: true,
-          affiliations: [],
-        },
+        { userId, roles: ["author"], inByline: true, affiliations: [] },
       ],
     });
-    const published = await client.post(
-      `/api/v1/publications/id/${publicationId}/versions`
-    );
-    expect(published.status, published.text).toBe(201);
-    return { ...registered, publicationId };
-  }
+  expect(resp.status, resp.text).toBe(200);
+}
 
+/** Imports field-notes, which has no media, and publishes it. */
+async function publishedImport() {
+  const registered = await loggedInAdmin();
+  const { client, userIds } = registered;
+  const resp = await client.post(IMPORTS).send(googleDoc("field-notes"));
+  const publicationId = await expectImportedDraft(
+    client,
+    userIds.id,
+    resp,
+    undefined,
+    true
+  );
+  await addBylineAuthor(client, publicationId, userIds.id);
+  const published = await client.post(
+    `/api/v1/publications/id/${publicationId}/versions`
+  );
+  expect(published.status, published.text).toBe(201);
+  return { ...registered, publicationId, importId: resp.body.importId };
+}
+
+/** Every import row of the publication, oldest first, and whether its body is NULL. */
+async function importRows(publicationId: string) {
+  const rows = await query<{ id: string; bodyIsNull: number }>(
+    `SELECT vi.id, vi.body IS NULL AS bodyIsNull
+     FROM version_imports vi JOIN versions v ON v.id = vi.version_id
+     WHERE v.publication_id = ${escape(publicationId)}
+     ORDER BY vi.id`
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    bodyIsNull: Boolean(Number(r.bodyIsNull)),
+  }));
+}
+
+// Only a live draft's current import keeps its body. The other import rows
+// stay, with a NULL body.
+describe("v1 imports: import body retention", () => {
+  it("clears the replaced import's body on a re-import", async () => {
+    const { client } = await loggedInAdmin();
+    const first = await client.post(IMPORTS).send(googleDoc("field-notes"));
+    const { publicationId } = first.body;
+
+    const second = await client
+      .post(IMPORTS)
+      .send(intoDraft("diagnostics", publicationId));
+
+    expect(second.status, second.text).toBe(201);
+    expect(await importRows(publicationId)).toEqual([
+      { id: first.body.importId, bodyIsNull: true },
+      { id: second.body.importId, bodyIsNull: false },
+    ]);
+  });
+
+  it("clears the replaced import's body when the draft's import document is replaced", async () => {
+    const { client } = await loggedInAdmin();
+    const first = await client.post(IMPORTS).send(googleDoc("field-notes"));
+    const { publicationId } = first.body;
+    const draftUrl = `/api/v1/publications/id/${publicationId}/draft`;
+
+    const replaced = await client.patch(draftUrl).send({
+      importDocument: {
+        body: "<p>New source</p>",
+        url: "https://docs.google.com/document/d/other/edit",
+        format: "gdoc",
+        filename: "Other",
+      },
+    });
+
+    expect(replaced.status, replaced.text).toBe(200);
+    const currentId = replaced.body.publication.importDocument.id;
+    expect(await importRows(publicationId)).toEqual([
+      { id: first.body.importId, bodyIsNull: true },
+      { id: currentId, bodyIsNull: false },
+    ]);
+  });
+
+  it("keeps the body when the draft's import document is cleared", async () => {
+    const { client } = await loggedInAdmin();
+    const first = await client.post(IMPORTS).send(googleDoc("field-notes"));
+    const { publicationId } = first.body;
+
+    const cleared = await client
+      .patch(`/api/v1/publications/id/${publicationId}/draft`)
+      .send({ importDocument: null });
+
+    expect(cleared.status, cleared.text).toBe(200);
+    expect(await importRows(publicationId)).toEqual([
+      { id: first.body.importId, bodyIsNull: false },
+    ]);
+  });
+
+  it("clears the body when the draft is published", async () => {
+    const { publicationId, importId } = await publishedImport();
+
+    expect(await importRows(publicationId)).toEqual([
+      { id: importId, bodyIsNull: true },
+    ]);
+  });
+
+  it("clears the body when the draft is deleted", async () => {
+    const { client } = await loggedInAdmin();
+    const first = await client.post(IMPORTS).send(googleDoc("field-notes"));
+    const { publicationId } = first.body;
+
+    const deleted = await client.delete(
+      `/api/v1/publications/id/${publicationId}/draft`
+    );
+
+    expect(deleted.status, deleted.text).toBe(204);
+    expect(await importRows(publicationId)).toEqual([
+      { id: first.body.importId, bodyIsNull: true },
+    ]);
+  });
+
+  it("keeps a new version's import separate from the published one's", async () => {
+    const { client, publicationId, importId } = await publishedImport();
+    const draftUrl = `/api/v1/publications/id/${publicationId}/draft`;
+    expect((await client.post(draftUrl)).status).toBe(201);
+
+    const reimport = await client
+      .post(IMPORTS)
+      .send(intoDraft("field-notes", publicationId));
+
+    expect(reimport.status, reimport.text).toBe(201);
+    expect(await importRows(publicationId)).toEqual([
+      { id: importId, bodyIsNull: true },
+      { id: reimport.body.importId, bodyIsNull: false },
+    ]);
+  });
+
+  it("clears the body when the draft is published through v0", async () => {
+    const { client, userIds } = await loggedInAdmin();
+    const first = await client.post(IMPORTS).send(googleDoc("field-notes"));
+    const { publicationId, slug } = first.body;
+    await addBylineAuthor(client, publicationId, userIds.id);
+
+    const published = await client.post(`/api/publications/${slug}/publish`);
+
+    expect(published.status, published.text).toBe(200);
+    expect(await importRows(publicationId)).toEqual([
+      { id: first.body.importId, bodyIsNull: true },
+    ]);
+  });
+
+  it("clears the body when the draft is deleted through v0", async () => {
+    const { client } = await loggedInAdmin();
+    const first = await client.post(IMPORTS).send(googleDoc("field-notes"));
+    const { publicationId, slug } = first.body;
+
+    const deleted = await client.delete(`/api/publications/${slug}/draft`);
+
+    expect(deleted.status, deleted.text).toBe(204);
+    expect(await importRows(publicationId)).toEqual([
+      { id: first.body.importId, bodyIsNull: true },
+    ]);
+  });
+});
+
+describe("v1 imports: into an existing draft", () => {
   it("replaces the draft's content and import, keeping the rest", async () => {
     const { client } = await loggedInAdmin();
     const first = await client.post(IMPORTS).send(googleDoc("field-notes"));

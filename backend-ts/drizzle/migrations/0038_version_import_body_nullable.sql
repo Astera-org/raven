@@ -1,0 +1,1 @@
+ALTER TABLE `version_imports` MODIFY COLUMN `body` mediumblob;

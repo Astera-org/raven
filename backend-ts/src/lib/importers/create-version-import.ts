@@ -4,7 +4,8 @@ import { type ImportDiagnostic } from "@raven/core-import-format";
 
 /**
  * Records an imported source document for a version and makes it the
- * version's current import. Earlier imports are kept as history.
+ * version's current import. Earlier imports are kept as history, without
+ * their raw source body.
  */
 export async function createVersionImport(
   repos: Repositories,
@@ -39,5 +40,6 @@ export async function createVersionImport(
     currentImportId: importId,
     editedFields: [],
   });
+  await repos.imports.clearBodiesExcept(versionId, importId);
   return importId;
 }

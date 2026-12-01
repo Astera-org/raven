@@ -41,6 +41,7 @@
     "ba:generate": "pnpm build && npx @better-auth/cli generate --config src/lib/auth.generate-config.ts",
     "backfill:reference-case": "tsx --conditions=@raven/backend-source src/scripts/backfill-reference-case.ts",
     "build": "rimraf dist && tsc",
+    "cleanup:version-imports": "tsx --conditions=@raven/backend-source src/scripts/cleanup-version-imports.ts",
     "db:check-migrations": "pnpm db:generate && if [ -n \"$(git status --porcelain -- drizzle/migrations)\" ]; then echo 'Running db:generate produced migration changes that are not committed. Review the schema changes, then commit any required generated migrations.' >&2; git status --porcelain -- drizzle/migrations >&2; exit 1; fi",
     "db:generate": "drizzle-kit generate",
     "db:introspect": "drizzle-kit introspect",

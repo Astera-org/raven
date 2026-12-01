@@ -446,6 +446,13 @@ export class VersionsRepository extends BaseRepository {
       .update(versions)
       .set(update)
       .where(eq(versions.id, versionId));
+
+    if (update.state && update.state !== "DRAFT") {
+      await this.db
+        .update(versionImports)
+        .set({ body: null })
+        .where(eq(versionImports.versionId, versionId));
+    }
   }
 
   /**

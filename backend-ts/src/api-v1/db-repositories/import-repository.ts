@@ -12,7 +12,7 @@ import {
   type VersionImportInsert,
   versionImports,
 } from "#src/db/schema.js";
-import { and, count, eq, getTableColumns, inArray, sql } from "drizzle-orm";
+import { and, count, eq, getTableColumns, inArray, ne, sql } from "drizzle-orm";
 
 import { BaseRepository } from "./base-repository.js";
 
@@ -33,6 +33,22 @@ export class ImportRepository extends BaseRepository {
       .values(versionImport)
       .$returningId()) as [{ id: string }];
     return row.id;
+  }
+
+  /** Drops the raw source of every import of the version except `keepId`. */
+  async clearBodiesExcept(
+    versionId: VersionImport["versionId"],
+    keepId: VersionImport["id"]
+  ) {
+    await this.db
+      .update(versionImports)
+      .set({ body: null })
+      .where(
+        and(
+          eq(versionImports.versionId, versionId),
+          ne(versionImports.id, keepId)
+        )
+      );
   }
 
   /** Leaves out the raw source `body` unless `includeBody` is set. */

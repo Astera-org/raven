@@ -1272,8 +1272,12 @@ export const versionImports = mysqlTable(
     format: varchar("format", { length: 255 }).notNull(),
     filename: text("filename"),
     url: text("url"),
-    /** Raw source as received. Never select this in list queries. */
-    body: customMediumBlob("body").notNull(),
+    /**
+     * Raw source as received. Never select this in list queries.
+     * NULL once no longer needed: when the version isn't a draft, or this isn't
+     * its current import (see `scripts/cleanup-version-imports.ts`).
+     */
+    body: customMediumBlob("body"),
     diagnostics: json("diagnostics").$type<ImportDiagnostic[]>(),
     /** When the source was fetched. For uploads this equals createdAt. */
     syncedAt: datetime("synced_at", { fsp: 3, mode: "string" })

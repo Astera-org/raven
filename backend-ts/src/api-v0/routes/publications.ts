@@ -998,6 +998,11 @@ app.delete("/:slug/draft", async (c) => {
     sql`UPDATE versions SET state = 'DELETED' WHERE id_int = ${draftVersionId}`,
     db
   );
+  // Only a live draft's current import keeps its raw source
+  await dbUpdate(
+    sql`UPDATE version_imports vi JOIN versions v ON v.id = vi.version_id SET vi.body = NULL WHERE v.id_int = ${draftVersionId}`,
+    db
+  );
   return c.body(null, 204);
 });
 
@@ -1059,6 +1064,11 @@ app.post("/:slug/publish", async (c) => {
 
   await dbUpdate(
     sql`UPDATE versions SET body = ${uploadedBody}, state = 'PUBLISHED', created_at = ${nowStr} WHERE id_int = ${versionId}`,
+    db
+  );
+  // Only a live draft's current import keeps its raw source
+  await dbUpdate(
+    sql`UPDATE version_imports SET body = NULL WHERE version_id = ${versionUlid}`,
     db
   );
 

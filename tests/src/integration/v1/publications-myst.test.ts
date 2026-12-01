@@ -951,10 +951,19 @@ describe("PUT /api/v1/publications/id/{id}/draft/content", () => {
     expect(res.status).toBe(200);
     const draft = await getDraft(client, publicationId);
     expect(draft.importDocument.filename).toBe("notes.md");
-    const imports = await query<{ filename: string }>(
-      `SELECT filename FROM version_imports WHERE version_id = '${versionId}' ORDER BY id`
+    const imports = await query<{ filename: string; bodyIsNull: number }>(
+      `SELECT filename, body IS NULL AS bodyIsNull FROM version_imports WHERE version_id = '${versionId}' ORDER BY id`
     );
-    expect(imports.map((i) => i.filename)).toEqual(["paper.md", "notes.md"]);
+    // Both import rows stay; only the current one keeps its body.
+    expect(
+      imports.map((i) => ({
+        filename: i.filename,
+        bodyIsNull: Boolean(Number(i.bodyIsNull)),
+      }))
+    ).toEqual([
+      { filename: "paper.md", bodyIsNull: true },
+      { filename: "notes.md", bodyIsNull: false },
+    ]);
     expect(draft.orgs.map((o: { orgId: string }) => o.orgId)).toEqual([orgId]);
   });
 
