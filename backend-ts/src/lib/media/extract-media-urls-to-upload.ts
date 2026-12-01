@@ -11,7 +11,7 @@ const MEDIA_DIRECTIVE_PATTERN =
  * Note: URLs are filtered via `_shouldUploadMedia()` (Google domain allowlist), so
  * base64 `data:` URIs are intentionally excluded here.
  */
-export function _extractMediaUrlsToUpload(
+export function extractMediaUrlsToUpload(
   body: string
 ): { url: string; figureType: string }[] {
   const urls: { url: string; figureType: string }[] = [];

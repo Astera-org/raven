@@ -92,6 +92,9 @@ export const pubsPublishCommand: CommandSpec = {
           ),
           ...noteIssues(draft, options.note),
         ];
+        let blockingIssues = issues.filter(
+          (issue) => issue.severity !== "warning"
+        );
 
         const sourceLink = source?.link;
         if (
@@ -155,8 +158,8 @@ export const pubsPublishCommand: CommandSpec = {
         }
 
         if (
-          issues.length > 0 &&
-          issues.every(isBylineIssue) &&
+          blockingIssues.length > 0 &&
+          blockingIssues.every(isBylineIssue) &&
           (await confirmAddToByline(runtime, draft.slug, options))
         ) {
           const token = profile.token;
@@ -181,10 +184,11 @@ export const pubsPublishCommand: CommandSpec = {
               },
             })
           );
-          issues = [];
+          blockingIssues = [];
+          issues = issues.filter((issue) => !isBylineIssue(issue));
         }
 
-        if (issues.length > 0) {
+        if (blockingIssues.length > 0) {
           throw new CliError(
             [
               `${draft.slug} can't be published yet:`,

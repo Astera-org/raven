@@ -439,6 +439,50 @@ describe("v1 publication media uploads", () => {
       expect(await getStoredBody(publicationId)).toContain(asset.publicUrl);
     });
 
+    it("publishes a draft whose only issue is a media-not-uploaded warning", async () => {
+      const { client, userIds } = await registerAuthor();
+      const publicationId = await createPublicationOk(client, "No media yet.");
+      await addBylineAuthor(client, publicationId, userIds.id);
+      const patchResp = await client
+        .patch(`/api/v1/publications/id/${publicationId}`)
+        .send({ body: directiveFor("pixel.png") });
+      expect(patchResp.status, patchResp.text).toBe(200);
+
+      const draftResp = await client.get(
+        `/api/v1/publications/id/${publicationId}/draft`
+      );
+      expect(draftResp.status, draftResp.text).toBe(200);
+      expect(draftResp.body.validationErrors).toEqual([
+        expect.objectContaining({
+          path: ["media", "image", mediaUrl("pixel.png")],
+          severity: "warning",
+          params: expect.objectContaining({ errorType: "media-not-uploaded" }),
+        }),
+      ]);
+
+      await publish(client, publicationId);
+
+      const published = await getPublished(client);
+      expect(published.mediaAssets).toHaveLength(1);
+    });
+
+    it("rejects publishing on errors and leaves media-not-uploaded warnings out of the response", async () => {
+      const { client } = await registerAuthor();
+      const publicationId = await createPublicationOk(client, "No media yet.");
+      const patchResp = await client
+        .patch(`/api/v1/publications/id/${publicationId}`)
+        .send({ body: directiveFor("pixel.png") });
+      expect(patchResp.status, patchResp.text).toBe(200);
+
+      const resp = await client
+        .post(`/api/v1/publications/id/${publicationId}/publish`)
+        .send({});
+      expect(resp.status, resp.text).toBe(422);
+      expect(resp.body.errors).toEqual([
+        expect.objectContaining({ path: ["contributors"] }),
+      ]);
+    });
+
     it("links an existing media asset without downloading it again", async () => {
       const { client, userIds } = await registerAuthor();
       const publicationId = await createPublicationOk(

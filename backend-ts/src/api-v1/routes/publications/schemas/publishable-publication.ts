@@ -1,4 +1,6 @@
 import { PUBLICATION_STATES } from "#src/db/schema.js";
+import { extractMediaUrlsToUpload } from "#src/lib/media/extract-media-urls-to-upload.js";
+import { validationIssueParams } from "#src/lib/middleware/validation-errors.js";
 import { markdownToTextSync } from "#src/lib/utils/markdown.js";
 import { SlugSchema } from "#v1/lib/schemas/slug.js";
 import {
@@ -62,7 +64,23 @@ export const PublishablePublicationSchema = z
   .refine(
     (data) => data.state !== "PUBLISHED" || data.versionDesc,
     VERSION_DESCRIPTION_ISSUE
-  );
+  )
+  .superRefine((data, ctx) => {
+    const media = extractMediaUrlsToUpload(data.body);
+    if (media.length === 0) {
+      return;
+    }
+
+    media.forEach((figure) => {
+      ctx.addIssue({
+        code: "custom",
+        path: ["media", figure.figureType, figure.url],
+        message: `Media found that is not yet uploaded but will be on publish.`,
+        severity: "warning",
+        params: validationIssueParams({ errorType: "media-not-uploaded" }),
+      });
+    });
+  });
 export type PublishablePublication = z.infer<
   typeof PublishablePublicationSchema
 >;

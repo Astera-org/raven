@@ -17,11 +17,13 @@ export const ValidationIssueSchema = z.object({
   range: SourceRangeSchema.optional(),
 });
 type ValidationIssueResponse = z.infer<typeof ValidationIssueSchema>;
-export type ValidationIssue = Omit<z.core.$ZodIssueBase, "path"> & {
+type ValidationIssueExtendedFields = {
   path: (PropertyKey | null)[];
   severity?: "error" | "warning";
   range?: SourceRange;
 };
+export type ValidationIssue = Omit<z.core.$ZodIssueBase, "path"> &
+  ValidationIssueExtendedFields;
 
 export type JsonValidationErrorsParams = [issues: ValidationIssue[]];
 
@@ -43,6 +45,25 @@ export const JsonValidationErrorsMiddlewareReturnSchema = z.object({
   errors: z.array(ValidationIssueSchema),
   error: z.string(),
 });
+
+export interface ValidationIssueParams {
+  type: "validation-issue";
+  errorType: string;
+}
+
+export function validationIssueParams(
+  options: Omit<ValidationIssueParams, "type"> & { type?: never }
+): ValidationIssueParams {
+  return {
+    ...options,
+    type: "validation-issue",
+  };
+}
+export function isValidationIssueParams(
+  params: object
+): params is ValidationIssueParams {
+  return "type" in params && params.type === "validation-issue";
+}
 
 export const jsonValidationErrorsMiddleware = createMiddleware<{
   Variables: JsonValidationErrorsContext;

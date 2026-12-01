@@ -3,7 +3,7 @@ import {
   MEDIA_CHECK_CONCURRENCY,
   MEDIA_TRANSFER_CONCURRENCY,
 } from "./constants.js";
-import { _extractMediaUrlsToUpload } from "./extract-media-urls-to-upload.js";
+import { extractMediaUrlsToUpload } from "./extract-media-urls-to-upload.js";
 import { _limitConcurrency } from "./limit-concurrency.js";
 import { _settleWithConcurrency } from "./settle-with-concurrency.js";
 import { transferUrlMedia } from "./transfer-url-media.js";
@@ -29,7 +29,7 @@ export async function uploadBodyMediaToS3({
 }): Promise<string | null | undefined> {
   if (!body) return body;
 
-  const figures = _extractMediaUrlsToUpload(body);
+  const figures = extractMediaUrlsToUpload(body);
   if (figures.length === 0) return body;
 
   // Most media in a saved body is already stored, so the cheap checks run

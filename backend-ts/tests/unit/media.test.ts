@@ -11,7 +11,7 @@ import { _applyDevMediaOriginOverride } from "#src/lib/media/apply-dev-media-ori
 import { _downloadBase64Image } from "#src/lib/media/download-base64-image.js";
 import { _downloadMedia } from "#src/lib/media/download-media.js";
 import { _extractGoogleDriveId } from "#src/lib/media/extract-google-drive-id.js";
-import { _extractMediaUrlsToUpload } from "#src/lib/media/extract-media-urls-to-upload.js";
+import { extractMediaUrlsToUpload } from "#src/lib/media/extract-media-urls-to-upload.js";
 import { _fetchVersionId } from "#src/lib/media/fetch-version-id.js";
 import type * as FfprobeBufferModule from "#src/lib/media/ffprobe-buffer.js";
 import {
@@ -247,14 +247,14 @@ describe("_extractGoogleDriveId", () => {
   });
 });
 
-describe("_extractMediaUrlsToUpload", () => {
+describe("extractMediaUrlsToUpload", () => {
   it("extracts double-quoted, single-quoted, and unquoted src values", () => {
     const body = [
       ':::image{src="https://docs.google.com/a.png" alt="A"}',
       ":::image{src='https://drive.google.com/file/d/xyz/view'}",
       ":::image{src=https://googleusercontent.com/c.png}",
     ].join("\n");
-    expect(_extractMediaUrlsToUpload(body)).toEqual([
+    expect(extractMediaUrlsToUpload(body)).toEqual([
       {
         figureType: "image",
         url: "https://docs.google.com/a.png",
@@ -276,17 +276,17 @@ describe("_extractMediaUrlsToUpload", () => {
     // though _downloadBase64Image/_downloadMedia can handle one directly.
     const dataUri = "data:image/png;base64,iVBORw0KGgo=";
     const body = `:::image{src="${dataUri}"}`;
-    expect(_extractMediaUrlsToUpload(body)).toEqual([]);
+    expect(extractMediaUrlsToUpload(body)).toEqual([]);
   });
 
   it("ignores src values from non-allowlisted domains", () => {
     const body = ':::image{src="https://example.com/photo.png"}';
-    expect(_extractMediaUrlsToUpload(body)).toEqual([]);
+    expect(extractMediaUrlsToUpload(body)).toEqual([]);
   });
 
   it("returns an empty list when there are no directives", () => {
     expect(
-      _extractMediaUrlsToUpload("just plain markdown, no directives")
+      extractMediaUrlsToUpload("just plain markdown, no directives")
     ).toEqual([]);
   });
 });

@@ -102,12 +102,12 @@ export async function publishDraft({
       ? (note as string)
       : version.versionDesc;
 
-    const validationErrors: ValidationIssue[] = [];
+    const validationIssues: ValidationIssue[] = [];
     if (
       (versionDesc == null || versionDesc.length === 0) &&
       version.versionNumber !== 1
     ) {
-      validationErrors.push({
+      validationIssues.push({
         code: "custom",
         path: ["note"],
         message: "A version description is required for publication edits",
@@ -116,13 +116,13 @@ export async function publishDraft({
 
     // Publishing rewrites the body, which would race the media import worker.
     if (await repos.imports.hasUnsettledMediaImport(publication.id)) {
-      validationErrors.push({
+      validationIssues.push({
         code: "custom",
         path: ["body"],
         message: MEDIA_IMPORT_IN_PROGRESS_MESSAGE,
       });
     } else if (containsMediaRef(version.body ?? "")) {
-      validationErrors.push({
+      validationIssues.push({
         code: "custom",
         path: ["body"],
         message: UNRESOLVED_MEDIA_REF_MESSAGE,
@@ -133,9 +133,12 @@ export async function publishDraft({
 
     const readiness = await getReadiness(repos, publication.id, version.id);
     if (!readiness.success) {
-      validationErrors.push(...readiness.error.issues);
+      validationIssues.push(...readiness.error.issues);
     }
 
+    const validationErrors = validationIssues.filter(
+      (issue) => issue.severity !== "warning"
+    );
     if (validationErrors.length !== 0) {
       return { status: "invalid", issues: validationErrors } as const;
     }
