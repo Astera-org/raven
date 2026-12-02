@@ -1,6 +1,6 @@
 import { DoiMetadataSchema, PUBLICATION_STATES } from "#src/db/schema.js";
 import {
-  ContributorResponseSchema,
+  ContributorWithUsernameResponseSchema,
   PublicationResponseSchema,
 } from "#v1/routes/publications/route-responses/publication.js";
 import { z } from "@hono/zod-openapi";
@@ -22,9 +22,7 @@ const AdminVersionListItemResponseSchema = z.object({
 // imported from.
 export const AdminPublicationResponseSchema = PublicationResponseSchema.extend({
   state: z.enum(PUBLICATION_STATES),
-  contributors: z.array(
-    ContributorResponseSchema.extend({ username: z.string() })
-  ),
+  contributors: z.array(ContributorWithUsernameResponseSchema),
   versions: z.array(AdminVersionListItemResponseSchema),
   commentsCount: z.number(),
   doiMetadata: DoiMetadataSchema,

@@ -32,9 +32,10 @@ export async function buildDraftPublicationResponseFromIds(
     }
 > {
   const repos = new Repositories();
-  const [pub, pubVersion] = await Promise.all([
+  const [pub, pubVersion, contributorRows] = await Promise.all([
     repos.publications.findById(publicationId),
     repos.versions.findById(versionId),
+    repos.contributors.listByVersionId(versionId),
   ]);
 
   if (
@@ -47,15 +48,15 @@ export async function buildDraftPublicationResponseFromIds(
     };
   }
 
-  const builtPublication = await buildGetPublicationResponse(
-    pub,
-    pubVersion,
-    options
-  );
+  const builtPublication = await buildGetPublicationResponse(pub, pubVersion, {
+    ...options,
+    contributorRows,
+  });
 
   return {
     publication: {
       ...builtPublication,
+      contributors: contributorRows,
       subjects: pub.doiMetadata.content.subjects,
     },
     ownerId: pub.ownerId,
@@ -178,7 +179,7 @@ export async function buildGetPublicationResponse(
     versionState: version.state,
 
     // Queried
-    // Usernames are admin-only.
+    // Usernames are only on draft and admin responses, which add them back.
     contributors: contributorRows.map(({ username: _username, ...c }) => c),
     linkedAssets,
     orgs,

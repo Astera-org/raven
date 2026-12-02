@@ -1201,6 +1201,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -1617,6 +1619,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -1626,6 +1630,7 @@ export interface paths {
                     rorId: string | null;
                     avatar: string | null;
                   }[];
+                  username: string;
                 }[];
                 createdAt: string | null;
                 doi: string | null;
@@ -2141,6 +2146,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -2150,6 +2157,7 @@ export interface paths {
                     rorId: string | null;
                     avatar: string | null;
                   }[];
+                  username: string;
                 }[];
                 createdAt: string | null;
                 doi: string | null;
@@ -2810,6 +2818,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -2819,6 +2829,7 @@ export interface paths {
                     rorId: string | null;
                     avatar: string | null;
                   }[];
+                  username: string;
                 }[];
                 createdAt: string | null;
                 doi: string | null;
@@ -4376,6 +4387,7 @@ export interface paths {
                 name: string;
                 slug: string;
                 avatar: string | null;
+                rorId: string | null;
                 doiMintingEnabled: boolean | null;
               }[];
               pagination: components["schemas"]["Pagination"];
@@ -5750,6 +5762,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -6081,6 +6095,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -6432,6 +6448,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -8793,6 +8811,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -9083,6 +9103,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -9401,6 +9423,8 @@ export interface paths {
                   firstName: string | null;
                   lastName: string | null;
                   avatar: string | null;
+                  orcid: string | null;
+                  iconColor?: string | null;
                   inByline: boolean | null;
                   priority: number | null;
                   affiliations: {
@@ -10821,6 +10845,8 @@ export interface components {
         firstName: string | null;
         lastName: string | null;
         avatar: string | null;
+        orcid: string | null;
+        iconColor?: string | null;
         inByline: boolean | null;
         priority: number | null;
         affiliations: {

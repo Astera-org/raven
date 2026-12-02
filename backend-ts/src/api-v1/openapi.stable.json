@@ -572,6 +572,8 @@
                               "firstName": { "type": ["string", "null"] },
                               "lastName": { "type": ["string", "null"] },
                               "avatar": { "type": ["string", "null"] },
+                              "orcid": { "type": ["string", "null"] },
+                              "iconColor": { "type": ["string", "null"] },
                               "inByline": { "type": ["boolean", "null"] },
                               "priority": { "type": ["number", "null"] },
                               "affiliations": {
@@ -593,7 +595,8 @@
                                     "avatar"
                                   ]
                                 }
-                              }
+                              },
+                              "username": { "type": "string" }
                             },
                             "required": [
                               "userId",
@@ -601,9 +604,11 @@
                               "firstName",
                               "lastName",
                               "avatar",
+                              "orcid",
                               "inByline",
                               "priority",
-                              "affiliations"
+                              "affiliations",
+                              "username"
                             ]
                           }
                         },
@@ -1926,6 +1931,8 @@
                               "firstName": { "type": ["string", "null"] },
                               "lastName": { "type": ["string", "null"] },
                               "avatar": { "type": ["string", "null"] },
+                              "orcid": { "type": ["string", "null"] },
+                              "iconColor": { "type": ["string", "null"] },
                               "inByline": { "type": ["boolean", "null"] },
                               "priority": { "type": ["number", "null"] },
                               "affiliations": {
@@ -1947,7 +1954,8 @@
                                     "avatar"
                                   ]
                                 }
-                              }
+                              },
+                              "username": { "type": "string" }
                             },
                             "required": [
                               "userId",
@@ -1955,9 +1963,11 @@
                               "firstName",
                               "lastName",
                               "avatar",
+                              "orcid",
                               "inByline",
                               "priority",
-                              "affiliations"
+                              "affiliations",
+                              "username"
                             ]
                           }
                         },
@@ -3114,6 +3124,7 @@
                           "name": { "type": "string" },
                           "slug": { "type": "string" },
                           "avatar": { "type": ["string", "null"] },
+                          "rorId": { "type": ["string", "null"] },
                           "doiMintingEnabled": { "type": ["boolean", "null"] }
                         },
                         "required": [
@@ -3121,6 +3132,7 @@
                           "name",
                           "slug",
                           "avatar",
+                          "rorId",
                           "doiMintingEnabled"
                         ]
                       }
@@ -5078,6 +5090,8 @@
                               "firstName": { "type": ["string", "null"] },
                               "lastName": { "type": ["string", "null"] },
                               "avatar": { "type": ["string", "null"] },
+                              "orcid": { "type": ["string", "null"] },
+                              "iconColor": { "type": ["string", "null"] },
                               "inByline": { "type": ["boolean", "null"] },
                               "priority": { "type": ["number", "null"] },
                               "affiliations": {
@@ -5107,6 +5121,7 @@
                               "firstName",
                               "lastName",
                               "avatar",
+                              "orcid",
                               "inByline",
                               "priority",
                               "affiliations"

@@ -539,9 +539,14 @@ describe("GET /api/v1/admin/publications/:idOrSlug", () => {
     expect(resp.status).toBe(200);
     expect(resp.body.publication.versionNumber).toBe(1);
     expect(resp.body.publication.importDocumentFormat).toBe("gdoc");
+    const publicContributor = {
+      userId: userIds.id,
+      orcid: null,
+      iconColor: expect.stringMatching(/^#[0-9a-f]{6}$/),
+    };
     expect(resp.body.publication.contributors).toEqual([
       expect.objectContaining({
-        userId: userIds.id,
+        ...publicContributor,
         username: user.username,
       }),
     ]);
@@ -557,6 +562,9 @@ describe("GET /api/v1/admin/publications/:idOrSlug", () => {
       expect.not.objectContaining({ state: expect.anything() }),
     ]);
     expect(publicResp.body.publication.versions[0].id).toBe(v1!.id);
+    expect(publicResp.body.publication.contributors).toEqual([
+      expect.objectContaining(publicContributor),
+    ]);
     expect(publicResp.body.publication.contributors[0]).not.toHaveProperty(
       "username"
     );

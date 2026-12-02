@@ -12,6 +12,7 @@ import {
   type Version,
   versions,
 } from "#src/db/schema.js";
+import { generateColorFromId } from "#src/lib/utils/generate-color-from-id.js";
 import { and, asc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { type AnyMySqlColumn } from "drizzle-orm/mysql-core";
 import { BaseRepository } from "./base-repository.js";
@@ -32,6 +33,8 @@ export type ContributorRow = {
   firstName: User["firstName"];
   lastName: User["lastName"];
   avatar: User["image"];
+  orcid: User["orcid"];
+  iconColor: string;
   inByline: Contributor["inByline"];
   priority: Contributor["priority"];
   affiliations: ContributorAffiliationRow[];
@@ -55,6 +58,7 @@ export class ContributorsRepository extends BaseRepository {
         firstName: users.firstName,
         lastName: users.lastName,
         avatar: users.image,
+        orcid: users.orcid,
       })
       .from(contributors)
       .innerJoin(users, eq(users.id, contributors.userId))
@@ -89,6 +93,7 @@ export class ContributorsRepository extends BaseRepository {
 
     return contribRows.map((row) => ({
       ...row,
+      iconColor: generateColorFromId(row.userId),
       inByline: Boolean(row.inByline),
       affiliations: affiliationsByUser.get(row.userId) ?? [],
     }));

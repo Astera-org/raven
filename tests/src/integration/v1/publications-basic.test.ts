@@ -195,6 +195,9 @@ describe("/api/v1/publications", () => {
 
   it("gets published publications by slug", async () => {
     const { client, userId, userIds } = await registerUserWithId();
+    await execute(
+      `UPDATE users SET orcid = '0000-0002-1825-009X' WHERE id = ${escape(userIds.id)}`
+    );
     await seedPublication({
       slug: "get-me-new-pub",
       ownerId: userId,
@@ -206,10 +209,14 @@ describe("/api/v1/publications", () => {
     // Comment counts are admin-only: the public response counts no comments,
     // since the public comments API hides some states.
     expect(resp.body.publication).not.toHaveProperty("commentsCount");
-    // Usernames are admin-only.
     expect(resp.body.publication.contributors).toEqual([
-      expect.objectContaining({ userId: userIds.id }),
+      expect.objectContaining({
+        userId: userIds.id,
+        orcid: "0000-0002-1825-009X",
+        iconColor: expect.stringMatching(/^#[0-9a-f]{6}$/),
+      }),
     ]);
+    // Usernames are only on draft and admin responses.
     expect(resp.body.publication.contributors[0]).not.toHaveProperty(
       "username"
     );
@@ -539,6 +546,19 @@ describe("/api/v1/publications", () => {
     expect(patchResp.body.applied).toEqual(
       expect.arrayContaining(["tags", "contributors"])
     );
+    const expectedContributors = [
+      expect.objectContaining({
+        userId: contrib.id,
+        username: contrib.username,
+        orcid: null,
+        iconColor: expect.stringMatching(/^#[0-9a-f]{6}$/),
+        roles: ["author"],
+        inByline: true,
+      }),
+    ];
+    expect(patchResp.body.publication.contributors).toEqual(
+      expectedContributors
+    );
 
     const draft = await client.get(
       `/api/v1/publications/id/${publicationId}/draft`
@@ -548,13 +568,7 @@ describe("/api/v1/publications", () => {
       "biology",
       "chemistry",
     ]);
-    expect(draft.body.publication.contributors).toEqual([
-      expect.objectContaining({
-        userId: contrib.id,
-        roles: ["author"],
-        inByline: true,
-      }),
-    ]);
+    expect(draft.body.publication.contributors).toEqual(expectedContributors);
   });
 
   it("creates, updates, preserves, and clears embed URLs", async () => {
@@ -2695,15 +2709,20 @@ describe("full create-publication flow (mirrors thestacks.org UI)", () => {
       "full-flow-pub-org"
     );
     await seedOrgMember(pubOrgId, userIds);
+    await execute(
+      `UPDATE organizations SET ror_id = '05dxps055' WHERE id_int = ${pubOrgId}`
+    );
     const potentialOrgsResp = await client.get(
       `/api/v1/publications/id/${publicationId}/candidate-orgs`
     );
     expect(potentialOrgsResp.status).toBe(200);
-    expect(
-      potentialOrgsResp.body.items.some(
-        (o: { slug: string }) => o.slug === "full-flow-pub-org"
-      )
-    ).toBe(true);
+    expect(potentialOrgsResp.body.items).toContainEqual(
+      expect.objectContaining({
+        id: pubOrgUlid,
+        slug: "full-flow-pub-org",
+        rorId: "05dxps055",
+      })
+    );
     const addOrgResp = await client
       .patch(`/api/v1/publications/id/${publicationId}/draft`)
       .send({ orgs: [{ orgId: pubOrgUlid }] });

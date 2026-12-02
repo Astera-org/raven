@@ -508,6 +508,12 @@ describe("/api/v1/orgs", () => {
       `INSERT INTO contributor_affiliations (version_id_int, user_id_int, affiliated_org_id_int) VALUES (${pub.version_id_int}, ${userIds.id_int}, ${orgIdInt})`
     );
     await execute(
+      `UPDATE organizations SET ror_id = '05dxps055' WHERE id_int = ${orgIdInt}`
+    );
+    await execute(
+      `UPDATE users SET orcid = '0000-0002-1825-009X' WHERE id = ${escape(userIds.id)}`
+    );
+    await execute(
       `INSERT INTO publication_tags (publication_id_int, publication_id, tag) VALUES (${pub.id_int}, ${escape(pub.id)}, 'genetics')`
     );
     await execute(
@@ -532,6 +538,8 @@ describe("/api/v1/orgs", () => {
         firstName: user.firstName,
         lastName: user.lastName,
         avatar: null,
+        orcid: "0000-0002-1825-009X",
+        iconColor: expect.stringMatching(/^#[0-9a-f]{6}$/),
         inByline: true,
         priority: 1,
         affiliations: [
@@ -539,7 +547,7 @@ describe("/api/v1/orgs", () => {
             orgId: orgUlid,
             name: "Pub Org",
             slug: "pub-org-v1",
-            rorId: null,
+            rorId: "05dxps055",
             avatar: null,
           },
         ],

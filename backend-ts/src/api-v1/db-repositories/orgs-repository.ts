@@ -1,6 +1,5 @@
 import {
   comments,
-  type Contributor,
   contributorAffiliations,
   contributors,
   type Organization,
@@ -20,6 +19,7 @@ import {
   type Version,
   versions,
 } from "#src/db/schema.js";
+import { generateColorFromId } from "#src/lib/utils/generate-color-from-id.js";
 import { getPagination } from "#src/lib/utils/get-pagination.js";
 import { type PaginationQueryRequest } from "#v1/lib/route-requests/pagination.js";
 import { type PaginatedResponseV1 } from "#v1/lib/route-responses/pagination.js";
@@ -37,7 +37,10 @@ import {
   sql,
 } from "drizzle-orm";
 import { BaseRepository } from "./base-repository.js";
-import { type ContributorAffiliationRow } from "./contributors-repository.js";
+import {
+  type ContributorAffiliationRow,
+  type ContributorRow,
+} from "./contributors-repository.js";
 import { adminCurrentVersion } from "./helpers/admin-current-version.js";
 import {
   activeAdminMembership,
@@ -101,16 +104,8 @@ const adminMemberColumns = {
   createdAt: users.createdAt,
 };
 
-export type OrgPublicationContributorRow = {
-  userId: Contributor["userId"];
-  roles: Contributor["roles"];
-  firstName: User["firstName"];
-  lastName: User["lastName"];
-  avatar: User["image"];
-  inByline: Contributor["inByline"];
-  priority: Contributor["priority"];
-  affiliations: ContributorAffiliationRow[];
-};
+// Org publication lists are public, so their contributors carry no username.
+export type OrgPublicationContributorRow = Omit<ContributorRow, "username">;
 
 export type OrgPublicationOrgRow = {
   orgId: OrgPublicationConnection["orgId"];
@@ -211,6 +206,7 @@ export class OrgsRepository extends BaseRepository {
         firstName: users.firstName,
         lastName: users.lastName,
         avatar: users.image,
+        orcid: users.orcid,
       })
       .from(publications)
       .innerJoin(
@@ -236,6 +232,7 @@ export class OrgsRepository extends BaseRepository {
       const list = map.get(publicationId) ?? [];
       list.push({
         ...row,
+        iconColor: generateColorFromId(row.userId),
         affiliations: affiliations.get(`${versionId}:${row.userId}`) ?? [],
       });
       map.set(publicationId, list);
@@ -389,6 +386,7 @@ export class OrgsRepository extends BaseRepository {
         name: organizations.name,
         slug: organizations.slug,
         avatar: organizations.avatar,
+        rorId: organizations.rorId,
         doiMintingEnabled: organizations.doiMintingEnabled,
       })
       .from(organizations)

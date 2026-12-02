@@ -27,11 +27,17 @@ export const ContributorResponseSchema = z.object({
   firstName: zStrNull,
   lastName: zStrNull,
   avatar: zStrNull,
+  orcid: zStrNull,
+  iconColor: z.string().nullish(),
   inByline: z.boolean().nullable(),
   priority: z.number().nullable(),
   affiliations: z.array(ContributorAffiliationResponseSchema),
 });
 export type ContributorResponse = z.infer<typeof ContributorResponseSchema>;
+
+/** Only draft and admin responses carry usernames. */
+export const ContributorWithUsernameResponseSchema =
+  ContributorResponseSchema.extend({ username: z.string() });
 
 const VersionImportDocumentResponseSchema = z.object({
   id: z.string(),
@@ -179,6 +185,7 @@ export const PublicationResponseSchema = z.object({
 export type PublicationResponse = z.infer<typeof PublicationResponseSchema>;
 
 export const DraftPublicationResponseSchema = PublicationResponseSchema.extend({
+  contributors: z.array(ContributorWithUsernameResponseSchema),
   subjects: z.array(DoiMetadataSubjectSchema).openapi({
     description:
       "The DataCite subjects stored for the publication's DOIs, which " +

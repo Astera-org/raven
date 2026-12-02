@@ -6,6 +6,7 @@ export const CandidateOrgResponseSchema = z.object({
   name: z.string(),
   slug: z.string(),
   avatar: z.string().nullable(),
+  rorId: z.string().nullable(),
   doiMintingEnabled: z.boolean().nullable(),
 });
 
