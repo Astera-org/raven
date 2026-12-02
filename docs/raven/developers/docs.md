@@ -6,8 +6,8 @@ description: Build, preview, and edit the Raven and The Stacks documentation sit
 
 These docs are two [MyST Document Engine](https://mystmd.org)[^1] sites:
 
-- `docs/raven/` is this site, for the backend software that powers the stacks
-- `docs/thestacks/` is for the hosted distribution of Raven for the "The Stacks" service
+- `docs/raven/` is this site, for the backend software that powers The Stacks
+- `docs/thestacks/` is for The Stacks, Astera's hosted service that runs on Raven
 
 Each site is self-contained and will probably live in its own repository one day.
 Link to the other site with an [external reference](https://mystmd.org/guide/external-references), like `[](xref:thestacks#about:coolify)`, with the host set once under `project.references` in `myst.yml`.
@@ -41,6 +41,7 @@ pnpm -F @raven/docs live:thestacks:execute
 - **Short index pages**: each section's `index.md` is a short intro followed by a list of its pages.
 - **Reuse, don't copy**: `{include}` a README or link to another source instead of restating it.
 - **Define terms once, then link to them**: label the definition `(folder:name)=`, where `folder` is the page's folder, like `(admins:doi-minting)=`. Link to it from other pages with `[DOI minting](#admins:doi-minting)` to show a hover preview.
+- **Use names consistently**: "Raven" is the software, "The Stacks" is the hosted service, and "thestacks" is only the frontend's repository. The [glossary](xref:thestacks#about:raven-and-the-stacks) defines them. Link the first mention on a page with `` {term}`Raven` `` in The Stacks docs, or with `[Raven](xref:thestacks#term-raven)` in these docs.
 - **Mark gaps in place**: when a step isn't written yet, add its heading with a `:::{warning} To be filled` that says what goes there and links the issue that tracks it.
 
 ## Explain a product decision

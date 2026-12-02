@@ -9,7 +9,8 @@ links:
     - Terms of use: https://thestacks.org/terms
     - Privacy policy: https://thestacks.org/privacy-policy
   Developers:
-    - Source code: https://github.com/Astera-org/raven
+    - Raven source code: https://github.com/Astera-org/raven
+    - Frontend source code: https://github.com/Astera-org/thestacks
     - API reference: https://api.thestacks.org/api/v1/docs
     - Astera Institute: https://astera.org
 icons:

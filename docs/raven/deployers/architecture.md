@@ -23,6 +23,6 @@ flowchart LR
   There are no published images, so build the backend and admin UI from this repository with `backend-ts/Dockerfile` and `admin-ui/Dockerfile`.
 - **Your frontend** serves both authors and readers, with pages for drafting and releasing publications, reading, signing in, commenting, and notifications.
   [thestacks](https://github.com/Astera-org/thestacks) is the frontend of The Stacks, and an example to build on.
-- **Rendering** is split between Raven and the frontend, which for The Stacks is thestacks.org.
+- **Rendering** is split between Raven and the frontend, which for The Stacks is thestacks.
   For MyST publications, Raven builds a [MyST AST](#developers:myst-publications) and the frontend renders it.
   For [Google Docs publications](#developers:google-docs-publications), the frontend parses and renders the stored Markdown itself.

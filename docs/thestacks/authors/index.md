@@ -37,7 +37,8 @@ When you create or update a MyST publication, The Stacks warns you about include
 ## Who can publish
 
 :::{warning}
-Publishing on The Stacks is currently restricted to participants in projects at Arcadia Science and at the Astera Institute.
+Anyone can read and comment on The Stacks, but publishing is currently limited to the Astera Institute and its affiliated organizations.
+See [Can I publish on The Stacks?](https://thestacks.org/about#can-i-publish-on-the-stacks) for details.
 If you'd like to publish here in the future, [let us know](https://forms.gle/trozK1JUNf2hn9uF9) and we'll note your interest as we expand.
 :::
 

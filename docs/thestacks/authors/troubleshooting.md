@@ -148,7 +148,7 @@ See [](#authors:cite-no-doi).
 
 ## I can't publish on The Stacks
 
-Publishing is currently restricted to participants in projects at Arcadia Science and at the Astera Institute.
+Publishing isn't open to everyone yet - we're focusing on "friends and family" of the Astera Institute.
 See [](#authors:who-can-publish).
 
 ## The {gui}`Release publication…` button isn't available

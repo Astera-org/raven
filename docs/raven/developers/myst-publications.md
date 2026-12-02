@@ -37,8 +37,6 @@ It also adds a few transforms of its own, such as numbering citations to match t
 Raven stores the source rather than the AST, as it does for Google Docs publications.
 This reuses the storage Raven already has, and allows the AST's structure to change as mystmd's parser evolves.
 
-The full design, including the contract between Raven and thestacks.org, is in the agent-oriented [`initial-myst-support` skill](https://github.com/Astera-org/raven/blob/main/.agents/skills/initial-myst-support/SKILL.md).
-
 (developers:google-docs-publications)=
 
 ## Google Docs publications
@@ -47,5 +45,4 @@ Publications imported from Google Docs or created in the web editor take a diffe
 Editing a MyST publication in the web editor keeps it MyST, and Raven rebuilds its AST from the edited text.
 Raven's imports API ([`POST /api/v1/imports`](https://github.com/Astera-org/raven/blob/main/backend-ts/src/api-v1/routes/imports/post-import.ts)) fetches the Google Doc and converts it with the [`@raven/importer-google-docs-markdown`](https://github.com/Astera-org/raven/tree/main/importers/google-docs-markdown) package.
 Raven stores the result as the body, in the Google Docs format (a flavor of Markdown that uses [Google Docs directives](xref:thestacks#format:directives)).
-Raven doesn't build an AST for these publications - thestacks.org parses and renders the Markdown itself.
-The design is in the agent-oriented [`imports-api` skill](https://github.com/Astera-org/raven/blob/main/.agents/skills/imports-api/SKILL.md).
+Raven doesn't build an AST for these publications - the frontend parses and renders the Markdown itself.
