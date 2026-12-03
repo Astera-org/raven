@@ -76,7 +76,7 @@ services:
   # discards every uploaded object. --single-node sets up the cluster layout,
   # and --default-bucket creates the bucket and access key below.
   garage-test:
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.6.0
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     configs:
       - source: garage-test-config
@@ -103,7 +103,7 @@ services:
   # Website access lets Garage's web endpoint serve public reads (so tests can
   # fetch a media asset's publicUrl), and CORS matches what MinIO allowed.
   garage-init-test:
-    image: amazon/aws-cli:2.40.4
+    image: amazon/aws-cli:2.42.5
     depends_on:
       garage-test:
         condition: service_healthy

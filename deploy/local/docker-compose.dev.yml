@@ -55,7 +55,7 @@ services:
   # --single-node sets up the cluster layout on first boot, and --default-bucket
   # creates the bucket and access key below (both idempotent on restart).
   garage:
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.6.0
     restart: unless-stopped
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     configs:
@@ -87,7 +87,7 @@ services:
   # browser PUT to presigned upload URLs, which MinIO allowed by default. Both
   # use the owner permission that --default-bucket gives the default key.
   garage-init:
-    image: amazon/aws-cli:2.40.4
+    image: amazon/aws-cli:2.42.5
     # Keep this one-shot job out of `compose up --wait`; an exited job is
     # otherwise treated as an unavailable service even when it exits cleanly.
     profiles: ["init"]

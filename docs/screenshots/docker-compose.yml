@@ -56,7 +56,7 @@ services:
   # up the cluster layout on first boot, and --default-bucket creates the
   # bucket and access key below.
   garage:
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.6.0
     restart: unless-stopped
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     configs:
@@ -83,7 +83,7 @@ services:
   # One-shot job that turns on website access (public reads through Garage's
   # web endpoint) and CORS for the media bucket, then exits.
   garage-init:
-    image: amazon/aws-cli:2.40.4
+    image: amazon/aws-cli:2.42.5
     depends_on:
       garage:
         condition: service_healthy
