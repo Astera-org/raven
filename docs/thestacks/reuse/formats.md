@@ -64,7 +64,7 @@ print(response.headers["Content-Type"])
 
 ## Get the MyST AST
 
-Publications written in [MyST](https://mystmd.org) are also available as a MyST AST, the parsed document tree that thestacks.org renders.[^gdocs]
+Publications written in [MyST](https://mystmd.org) are also available as a MyST AST, the parsed document tree that The Stacks website renders.[^gdocs]
 
 [^gdocs]: Publications in the Google Docs format don't have one, so the API will return a `406` error in this case. To check which type of content you have, look at `content.format` in the JSON. For MyST publications it will be called `myst`.
 

@@ -7,7 +7,7 @@ Raven is an open source, API-first backend for running your own scientific publi
 It's for organizations that want to make their own choices about publishing, like who can publish and what readers see.
 You run Raven and build or adapt a frontend on its API.
 [The Stacks](https://thestacks.org) is one deployment of Raven, run by Astera, and we hope to see many others.
-See [](xref:thestacks#about:raven-and-the-stacks) for how the two relate, and the [architecture](#architecture) for what a deployment needs.
+See [how Raven and The Stacks relate](#about:raven-and-the-stacks), and the [architecture](#architecture) for what a deployment needs.
 
 ## Design principles
 
@@ -67,4 +67,4 @@ See the [contributing guide](https://github.com/Astera-org/raven/blob/main/CONTR
 
 Raven's logo, colors, fonts, and voice are in the [Raven brand guidelines](https://raven-brand.vercel.app/), along with a downloadable kit of every file.
 If you build a platform on Raven, the kit has a "Powered by Raven" credit for your footer.
-See the [design acknowledgements](https://docs.thestacks.org/thestacks/about/brand/#brand-acknowledgements).
+See the [design acknowledgements](xref:thestacks#brand:acknowledgements).

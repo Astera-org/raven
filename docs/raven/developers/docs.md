@@ -10,7 +10,7 @@ These docs are two [MyST Document Engine](https://mystmd.org)[^1] sites:
 - `docs/thestacks/` is for The Stacks, Astera's hosted service that runs on Raven
 
 Each site is self-contained and will probably live in its own repository one day.
-Link to the other site with an [external reference](https://mystmd.org/guide/external-references), like `[](xref:thestacks#about:coolify)`, with the host set once under `project.references` in `myst.yml`.
+Link to the other site with an [external reference](https://mystmd.org/guide/external-references), like `[](xref:thestacks#format:directives)`, with the host set once under `project.references` in `myst.yml`.
 Put the label on a defining paragraph, not above a page's title, or the reference won't resolve.
 References load the other site's published `myst.xref.json`, so they resolve only once that site is deployed.
 
@@ -37,11 +37,13 @@ pnpm -F @raven/docs live:thestacks:execute
 
 ## How the docs are organized
 
-- **One section per audience**: readers, authors, admins, deployers, and developers.
+- **One section per audience**: The Stacks docs have reader, author, and API guides; the Raven docs have deployer, admin, and developer guides.
 - **Short index pages**: each section's `index.md` is a short intro followed by a list of its pages.
 - **Reuse, don't copy**: `{include}` a README or link to another source instead of restating it.
 - **Define terms once, then link to them**: label the definition `(folder:name)=`, where `folder` is the page's folder, like `(admins:doi-minting)=`. Link to it from other pages with `[DOI minting](#admins:doi-minting)` to show a hover preview.
-- **Use names consistently**: "Raven" is the software, "The Stacks" is the hosted service, and "thestacks" is only the frontend's repository. The [glossary](xref:thestacks#about:raven-and-the-stacks) defines them. Link the first mention on a page with `` {term}`Raven` `` in The Stacks docs, or with `[Raven](xref:thestacks#term-raven)` in these docs.
+- **Use names consistently**: "Raven" is the software, "The Stacks" is the hosted service, and "thestacks" is only the frontend's repository. The [glossary on the Raven home page](#about:raven-and-the-stacks) defines them. Link the first mention on a page with `` {term}`Raven` `` in these docs, or with `[Raven](xref:raven#term-raven)` in The Stacks docs.
+- **Say where a link goes**: link text names its target, like `[DOI minting](#admins:doi-minting)`, never "here" or "below". Or leave it empty, `[](#admins:doi-minting)`, and MyST fills in the target's title. The one exception is the `[why?]` pill for [decision pages](#explain-a-product-decision).
+- **Write tables as `{list-table}`**: one list item per row is easier to edit and review than a Markdown pipe table. See the [list-table directive](https://mystmd.org/guide/tables#list-tables).
 - **Mark gaps in place**: when a step isn't written yet, add its heading with a `:::{warning} To be filled` that says what goes there and links the issue that tracks it.
 
 ## Explain a product decision
@@ -54,9 +56,10 @@ Here are some steps to follow.
 
 1. Copy an existing decision page and fill in **Decision**, **Why**, and **In the code**.
 2. Put the `(decisions:name)=` label on the bullet list, not the title, so links to it show a hover preview.
-3. Link to in the docs wherever relevant. it from the sentence where readers learn the rule. For example: `[why?](#decisions:comment-withdrawal)`.
+3. Link to it from the sentence where readers learn the rule, wherever it is relevant in the docs. For example: `[why?](#decisions:comment-withdrawal)`.
+4. If the decision is built into Raven's code, also add it to the table in [](../deployers/stacks-specific.md), so deployers see the rules they inherit.
 
-Links to decision pages from The Stacks documentation are styled as a small pill automatically.
+Links to decision pages are styled as a small pill automatically, on both sites.
 
 ## Add a page
 

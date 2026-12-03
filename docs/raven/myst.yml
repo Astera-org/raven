@@ -14,27 +14,33 @@ project:
       severity: ignore
   toc:
     - file: index.md
+    - file: about.md
+    - title: Concepts
+      children:
+        - file: concepts/content-model.md
     - file: deployers/index.md
       children:
         - file: deployers/architecture.md
         - file: deployers/local.md
         - file: deployers/configuration.md
+        - file: deployers/stacks-specific.md
+        - file: deployers/coolify.md
         - file: deployers/delete-a-user.md
     - file: admins/index.md
       children:
         - file: admins/organizations.md
         - file: admins/users.md
+        - file: admins/publications.md
         - file: admins/doi-audit.md
         - file: admins/account-deletion.md
     - file: developers/index.md
       children:
         - file: developers/get-started.md
         - file: developers/backend.md
-        - file: developers/myst-publications.md
         - file: developers/admin-ui.md
         - file: developers/cli.md
+        - file: developers/myst-publications.md
         - file: developers/docs.md
-    - file: about.md
 site:
   title: Raven docs
   options:

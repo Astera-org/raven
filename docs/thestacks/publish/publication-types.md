@@ -4,11 +4,19 @@ description: The kinds of work you can publish on The Stacks, with examples of e
 
 # Publication types
 
+(authors:pub-types)=
 The Stacks aims to expand the definition of what is "publishable", and enable rapid publishing of a variety of outputs from the scientific process.
-Its goal is to enable flexible and continuous publishing, with embedded metadata giving the reader information about what was published, why, and what it means.
+Each publication has one **publication type**, which tells readers what kind of work it is.
 
-Each publication is tagged with a [Pub Type](#authors:pub-types).
-Below is a brief summary of each, and examples for you to learn from.
+## How to set the type
+
+Today, the publication type is set as a **tag**:
+
+- On the draft page, add the type in **Tags** under {gui}`Details`.
+- In MyST, include the type in the frontmatter `keywords`.
+- Readers browse by type with a [`tag:` search](#readers:tag-search), such as `tag:Result`.
+
+The types are below, with examples to learn from.
 
 (pub-type:idea)=
 ## Idea
@@ -102,10 +110,11 @@ resource-protein-cartography
 :::
 
 (pub-type:informative-failure)=
-## Negative data and informative failures
+## Informative failure
 
 An experiment or approach that didn't work, and what you learned from it.
 It saves others from repeating the same dead end.
+This type was formerly called Negative data.
 
 :::{listing}
 :source: stacks

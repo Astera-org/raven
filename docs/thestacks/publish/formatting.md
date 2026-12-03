@@ -122,19 +122,46 @@ Each panel shows OD600 over time for one temperature condition.
 
 ### Attributes
 
-| Attribute              | Used by              | Notes                                                                                                            |
-| ---------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `:type:`               | all                  | `image`, `video`, `audio`, `iframe`, or `file`                                                                   |
-| `:src:`                | all                  | A public URL. Placeholder text or an empty value fails the import.                                               |
-| `:id:`                 | all but `file`       | Unique, case-sensitive, and **no underscores**. Use descriptive kebab-case like `growth-curves`, not `figure-2`. |
-| `:alt:`                | all but `file`       | One or two sentences describing the content, for accessibility.                                                  |
-| `:align:`              | all but `file`       | `center`, `left`, or `right`, lowercase.                                                                         |
-| `:width:`              | image, video, iframe | Must include a unit, like `100%` or `400px`. Prefer `%`.                                                         |
-| `:unnumbered:`         | image, video         | `true` to skip "Figure N" numbering, for example on a decorative image.                                          |
-| `:autoplay:`, `:loop:` | video                | `true` to enable.                                                                                                |
-| `:aspect-ratio:`       | iframe               | Width/height ratio, like `4/3`.                                                                                  |
-| `:height:`             | iframe               | A fixed pixel height, like `550px`, instead of an aspect ratio.                                                  |
-| `:filename:`           | file                 | The file name readers see. File blocks take no caption.                                                          |
+```{list-table}
+:header-rows: 1
+
+* - Attribute
+  - Used by
+  - Notes
+* - `:type:`
+  - all
+  - `image`, `video`, `audio`, `iframe`, or `file`
+* - `:src:`
+  - all
+  - A public URL. Placeholder text or an empty value fails the import.
+* - `:id:`
+  - all but `file`
+  - Unique, case-sensitive, and **no underscores**. Use descriptive kebab-case like `growth-curves`, not `figure-2`.
+* - `:alt:`
+  - all but `file`
+  - One or two sentences describing the content, for accessibility.
+* - `:align:`
+  - all but `file`
+  - `center`, `left`, or `right`, lowercase.
+* - `:width:`
+  - image, video, iframe
+  - Must include a unit, like `100%` or `400px`. Prefer `%`.
+* - `:unnumbered:`
+  - image, video
+  - `true` to skip "Figure N" numbering, for example on a decorative image.
+* - `:autoplay:`, `:loop:`
+  - video
+  - `true` to enable.
+* - `:aspect-ratio:`
+  - iframe
+  - Width/height ratio, like `4/3`.
+* - `:height:`
+  - iframe
+  - A fixed pixel height, like `550px`, instead of an aspect ratio.
+* - `:filename:`
+  - file
+  - The file name readers see. File blocks take no caption.
+```
 
 Store figures at their best resolution.
 

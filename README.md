@@ -78,7 +78,7 @@ The [developer guide](https://docs.thestacks.org/raven/developers/) covers tests
 | Run my own Raven server        | [Deployer guide](https://docs.thestacks.org/raven/deployers/)                                                     |
 | Manage users and organizations | [Admin guide](https://docs.thestacks.org/raven/admins/)                                                           |
 | Run Raven from source          | [Developer guide](https://docs.thestacks.org/raven/developers/)                                                   |
-| Build on the API               | [API guide](https://docs.thestacks.org/thestacks/api/) and [API reference](https://api.thestacks.org/api/v1/docs) |
+| Build on the API               | [API guide](https://docs.thestacks.org/thestacks/reuse/) and [API reference](https://api.thestacks.org/api/v1/docs) |
 | Read or publish on The Stacks  | [The Stacks docs](https://docs.thestacks.org/thestacks/)                                                          |
 
 ## Workspace Structure

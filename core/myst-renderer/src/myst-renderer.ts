@@ -1,5 +1,5 @@
 // Despite the name, this renders the Google Docs format, not standard MyST.
-// The docs call its syntax "Google Docs directives" (docs/thestacks/authors/publishing-in-depth/formatting.md).
+// The docs call its syntax "Google Docs directives" (docs/thestacks/publish/formatting.md).
 import {
   type Element,
   type Root as HastRoot,

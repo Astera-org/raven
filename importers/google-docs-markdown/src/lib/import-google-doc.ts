@@ -24,7 +24,7 @@ export async function importGoogleDoc(
   // arrive as fetch-error/read-error, and anything the converter couldn't work
   // around as conversion-failed.
   // Despite the name, this isn't standard MyST: the docs call it the
-  // "Google Docs format" (docs/thestacks/authors/index.md).
+  // "Google Docs format" (docs/thestacks/publish/index.md).
   const doc = await googleDocToMyst(url.href, context, options);
   const { body: markedBody, media } = extractMedia(doc.myst, doc.diagnostics);
   // Resolved last, so ranges point into the text that's actually stored.
