@@ -15,9 +15,13 @@ import {
 import { readableVersionNumber } from "./helpers/readable-version-number.js";
 import { GetPublicationResponseSchema } from "./route-responses/publication.js";
 
+/** Any case, since lookups ignore it; looser than `SlugSchema` so v0 slugs resolve. */
+const SLUG_WITH_FORMAT = /^[A-Za-z0-9-]+(\.(md|json))?$/;
+
 export const getPublicationBySlugRoute = createV1Route({
   method: "get",
   path: "/p/{slug}",
+  stability: "stable",
   tags: ["publications"],
   summary: "Get a publication by slug",
   description:
@@ -28,16 +32,23 @@ export const getPublicationBySlugRoute = createV1Route({
     "append `.md` to `slug` (e.g. `foo-bar.md`) or send `Accept: " +
     "text/markdown` for a clean Markdown rendering intended for AI " +
     "agents/crawlers. An explicit `.md`/`.json` suffix always wins over " +
-    "the `Accept` header.",
+    "the `Accept` header; any other suffix fails validation.",
   request: {
     params: z.object({
-      slug: z.string().openapi({
-        param: { name: "slug", in: "path" },
-        description:
-          "The publication's slug, optionally suffixed with " +
-          "`.md` or `.json` to force that response format.",
-        example: "how-cells-divide",
-      }),
+      slug: z
+        .string()
+        .regex(SLUG_WITH_FORMAT, {
+          error:
+            "Slug can only contain letters, numbers, and hyphens, " +
+            "optionally followed by .md or .json",
+        })
+        .openapi({
+          param: { name: "slug", in: "path" },
+          description:
+            "The publication's slug, optionally suffixed with " +
+            "`.md` or `.json` to force that response format.",
+          example: "how-cells-divide",
+        }),
     }),
   },
   responses: {
@@ -125,17 +136,18 @@ export const getPublicationBySlugHandler: RouteHandler<
     );
   }
 
-  const publication = await buildGetPublicationResponse(pubRow, versionRow);
-
   // Only include the Vary header if the extension is not specified, to indicate
   // that the response may vary based on the Accept header.
   const varyHeader: object | { Vary: string } = !ext ? { Vary: "Accept" } : {};
 
-  if (
-    mediaType(c.req.header("Accept"), ["application/json", "text/markdown"]) ===
-      "text/markdown" ||
-    ext === "md"
-  ) {
+  const wantsMarkdown = ext
+    ? ext === "md"
+    : mediaType(c.req.header("Accept"), [
+        "application/json",
+        "text/markdown",
+      ]) === "text/markdown";
+  if (wantsMarkdown) {
+    const publication = await buildGetPublicationResponse(pubRow, versionRow);
     return c.text(await publicationToAgentMarkdown(publication), 200, {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": agentMarkdownCacheControl(publication),
@@ -143,7 +155,14 @@ export const getPublicationBySlugHandler: RouteHandler<
     });
   }
 
-  return c.json({ publication }, 200, {
-    ...varyHeader,
+  const [publication, canEdit] = await Promise.all([
+    buildGetPublicationResponse(pubRow, versionRow),
+    user
+      ? repos.publications.canEdit(user.id, publicationId, ownerId)
+      : undefined,
+  ]);
+  // `canEdit` depends on the caller's session.
+  return c.json({ publication, canEdit }, 200, {
+    Vary: ext ? "Cookie, Authorization" : "Accept, Cookie, Authorization",
   });
 };

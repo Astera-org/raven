@@ -199,4 +199,12 @@ export type DraftPublicationResponse = z.infer<
 
 export const GetPublicationResponseSchema = z.object({
   publication: PublicationResponseSchema,
+  canEdit: z
+    .boolean()
+    .optional()
+    .openapi({
+      description:
+        "Whether the caller may edit the publication's draft, by the same " +
+        "rule as `PATCH .../id/{id}/draft`. Only included if there is a session.",
+    }),
 });

@@ -205,18 +205,19 @@ export const getPublicationVersionByIdHandler: RouteHandler<
     return c.body(response.body, 200, response.headers);
   }
 
-  const publicationToReturn = await buildGetPublicationResponse(
-    publication,
-    version
-  );
-
   const varyHeader: object | { Vary: string } = !ext ? { Vary: "Accept" } : {};
 
-  if (
-    mediaType(c.req.header("Accept"), ["application/json", "text/markdown"]) ===
-      "text/markdown" ||
-    ext === "md"
-  ) {
+  const wantsMarkdown = ext
+    ? ext === "md"
+    : mediaType(c.req.header("Accept"), [
+        "application/json",
+        "text/markdown",
+      ]) === "text/markdown";
+  if (wantsMarkdown) {
+    const publicationToReturn = await buildGetPublicationResponse(
+      publication,
+      version
+    );
     return c.text(await publicationToAgentMarkdown(publicationToReturn), 200, {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": agentMarkdownCacheControl(publicationToReturn),
@@ -224,5 +225,14 @@ export const getPublicationVersionByIdHandler: RouteHandler<
     });
   }
 
-  return c.json({ publication: publicationToReturn }, 200);
+  const [publicationToReturn, canEdit] = await Promise.all([
+    buildGetPublicationResponse(publication, version),
+    user
+      ? repos.publications.canEdit(user.id, publication.id, publication.ownerId)
+      : undefined,
+  ]);
+  // `canEdit` depends on the caller's session.
+  return c.json({ publication: publicationToReturn, canEdit }, 200, {
+    Vary: ext ? "Cookie, Authorization" : "Accept, Cookie, Authorization",
+  });
 };

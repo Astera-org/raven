@@ -4899,6 +4899,571 @@
         }
       }
     },
+    "/publications/p/{slug}": {
+      "get": {
+        "tags": ["publications"],
+        "summary": "Get a publication by slug",
+        "description": "Returns the latest published version of a publication, identified by slug. A deleted publication that once had a DOI-bearing version still resolves here, always to that last published version, so the DOI keeps working. Responds with JSON by default; append `.md` to `slug` (e.g. `foo-bar.md`) or send `Accept: text/markdown` for a clean Markdown rendering intended for AI agents/crawlers. An explicit `.md`/`.json` suffix always wins over the `Accept` header; any other suffix fails validation.",
+        "x-stability-level": "stable",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]+(\\.(md|json))?$",
+              "description": "The publication's slug, optionally suffixed with `.md` or `.json` to force that response format.",
+              "example": "how-cells-divide"
+            },
+            "required": true,
+            "description": "The publication's slug, optionally suffixed with `.md` or `.json` to force that response format.",
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The publication's latest published version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publication": {
+                      "type": "object",
+                      "properties": {
+                        "abstract": { "type": ["string", "null"] },
+                        "body": { "type": ["string", "null"] },
+                        "contributors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "userId": { "type": "string" },
+                              "roles": {
+                                "type": "array",
+                                "items": { "type": "string" }
+                              },
+                              "firstName": { "type": ["string", "null"] },
+                              "lastName": { "type": ["string", "null"] },
+                              "avatar": { "type": ["string", "null"] },
+                              "orcid": { "type": ["string", "null"] },
+                              "iconColor": { "type": ["string", "null"] },
+                              "inByline": { "type": ["boolean", "null"] },
+                              "priority": { "type": ["number", "null"] },
+                              "affiliations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "orgId": { "type": "string" },
+                                    "name": { "type": "string" },
+                                    "slug": { "type": "string" },
+                                    "rorId": { "type": ["string", "null"] },
+                                    "avatar": { "type": ["string", "null"] }
+                                  },
+                                  "required": [
+                                    "orgId",
+                                    "name",
+                                    "slug",
+                                    "rorId",
+                                    "avatar"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "roles",
+                              "firstName",
+                              "lastName",
+                              "avatar",
+                              "orcid",
+                              "inByline",
+                              "priority",
+                              "affiliations"
+                            ]
+                          }
+                        },
+                        "createdAt": { "type": ["string", "null"] },
+                        "doi": { "type": ["string", "null"] },
+                        "versionDoi": { "type": ["string", "null"] },
+                        "id": { "type": "string" },
+                        "license": { "type": ["string", "null"] },
+                        "linkedAssets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": { "type": "string" },
+                              "url": { "type": "string" },
+                              "name": { "type": ["string", "null"] }
+                            },
+                            "required": ["type", "url", "name"]
+                          }
+                        },
+                        "orgs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "orgId": { "type": "string" },
+                              "priority": { "type": "number" },
+                              "slug": { "type": "string" },
+                              "name": { "type": "string" },
+                              "avatar": { "type": ["string", "null"] }
+                            },
+                            "required": [
+                              "orgId",
+                              "priority",
+                              "slug",
+                              "name",
+                              "avatar"
+                            ]
+                          }
+                        },
+                        "pdfUrl": { "type": ["string", "null"] },
+                        "publisher": { "type": "string" },
+                        "references": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": { "type": ["string", "null"] },
+                              "text": { "type": ["string", "null"] }
+                            },
+                            "required": ["url", "text"]
+                          }
+                        },
+                        "slug": { "type": "string" },
+                        "feedbackFormEmbedSrc": { "type": ["string", "null"] },
+                        "socialPostsCount": { "type": ["number", "null"] },
+                        "socialPostsEmbedSrc": { "type": ["string", "null"] },
+                        "state": { "type": "string" },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "sections": { "type": "integer" },
+                            "audio": { "type": "integer" },
+                            "images": { "type": "integer" },
+                            "videos": { "type": "integer" },
+                            "iframes": { "type": "integer" },
+                            "tables": { "type": "integer" },
+                            "citations": { "type": "integer" }
+                          },
+                          "required": [
+                            "sections",
+                            "audio",
+                            "images",
+                            "videos",
+                            "iframes",
+                            "tables",
+                            "citations"
+                          ]
+                        },
+                        "subtitle": { "type": ["string", "null"] },
+                        "tags": {
+                          "type": "array",
+                          "items": { "type": "string" }
+                        },
+                        "title": { "type": ["string", "null"] },
+                        "versionDesc": { "type": ["string", "null"] },
+                        "versionNumber": { "type": "number" },
+                        "versionState": {
+                          "type": "string",
+                          "enum": ["DRAFT", "PUBLISHED", "DELETED"],
+                          "description": "The state of this version. `DRAFT` when the response is a draft, which only its editors can read."
+                        },
+                        "versions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string" },
+                              "versionNumber": { "type": "number" },
+                              "versionDesc": { "type": ["string", "null"] },
+                              "doi": { "type": ["string", "null"] },
+                              "createdAt": { "type": "string" },
+                              "importDocument": {
+                                "type": ["object", "null"],
+                                "properties": {
+                                  "id": { "type": "string" },
+                                  "url": {
+                                    "type": ["string", "null"],
+                                    "description": "Where the document was fetched from; null when a client sent it, as with MyST."
+                                  },
+                                  "format": { "type": "string" },
+                                  "filename": { "type": ["string", "null"] },
+                                  "syncDate": { "type": "string" }
+                                },
+                                "required": [
+                                  "id",
+                                  "url",
+                                  "format",
+                                  "filename",
+                                  "syncDate"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "versionNumber",
+                              "versionDesc",
+                              "doi",
+                              "createdAt",
+                              "importDocument"
+                            ]
+                          }
+                        },
+                        "mediaAssets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string" },
+                              "byteSize": { "type": "integer" },
+                              "mimeType": { "type": "string" },
+                              "kind": {
+                                "type": "string",
+                                "enum": ["audio", "file", "image", "video"]
+                              },
+                              "publicUrl": { "type": "string" },
+                              "width": { "type": ["integer", "null"] },
+                              "height": { "type": ["integer", "null"] },
+                              "durationMs": { "type": ["number", "null"] },
+                              "rotation": { "type": ["integer", "null"] }
+                            },
+                            "required": [
+                              "id",
+                              "byteSize",
+                              "mimeType",
+                              "kind",
+                              "publicUrl",
+                              "width",
+                              "height",
+                              "durationMs",
+                              "rotation"
+                            ]
+                          }
+                        },
+                        "importDocument": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "string" },
+                            "url": {
+                              "type": ["string", "null"],
+                              "description": "Where the document was fetched from; null when a client sent it, as with MyST."
+                            },
+                            "format": { "type": "string" },
+                            "filename": { "type": ["string", "null"] },
+                            "syncDate": { "type": "string" },
+                            "diagnostics": {
+                              "type": ["array", "null"],
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": { "type": "string" },
+                                  "severity": {
+                                    "type": "string",
+                                    "enum": ["error", "warning"]
+                                  },
+                                  "message": { "type": "string" },
+                                  "path": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        { "type": "string" },
+                                        { "type": "number" }
+                                      ]
+                                    },
+                                    "default": []
+                                  },
+                                  "range": {
+                                    "type": "object",
+                                    "properties": {
+                                      "startLine": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      },
+                                      "startColumn": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      },
+                                      "endLine": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      },
+                                      "endColumn": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "startLine",
+                                      "startColumn",
+                                      "endLine",
+                                      "endColumn"
+                                    ]
+                                  },
+                                  "excerpt": {
+                                    "type": "object",
+                                    "properties": {
+                                      "startLine": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      },
+                                      "before": { "type": "string" },
+                                      "highlight": {
+                                        "type": "object",
+                                        "properties": {
+                                          "start": { "type": "string" },
+                                          "omittedChars": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                          },
+                                          "omittedLines": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                          },
+                                          "end": { "type": "string" }
+                                        },
+                                        "required": [
+                                          "start",
+                                          "omittedChars",
+                                          "omittedLines",
+                                          "end"
+                                        ]
+                                      },
+                                      "after": { "type": "string" },
+                                      "clippedStart": { "type": "boolean" },
+                                      "clippedEnd": { "type": "boolean" }
+                                    },
+                                    "required": [
+                                      "startLine",
+                                      "before",
+                                      "highlight",
+                                      "after",
+                                      "clippedStart",
+                                      "clippedEnd"
+                                    ]
+                                  }
+                                },
+                                "required": ["code", "severity", "message"]
+                              }
+                            },
+                            "editedFields": {
+                              "type": ["array", "null"],
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "title",
+                                  "subtitle",
+                                  "abstract",
+                                  "body"
+                                ]
+                              },
+                              "description": "Fields changed by a draft edit since this import, so they no longer match the source document. Empty after an import or re-sync. Only on the draft; null elsewhere."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "format",
+                            "filename",
+                            "syncDate",
+                            "diagnostics",
+                            "editedFields"
+                          ]
+                        },
+                        "content": {
+                          "type": "object",
+                          "properties": {
+                            "format": {
+                              "type": "string",
+                              "description": "`myst` for MyST content, which clients render from the MyST AST; `gdoc` for the Google Docs format."
+                            }
+                          },
+                          "required": ["format"],
+                          "description": "The format of the version's content, which tells clients how to render it. Absent when the version has no recorded format."
+                        },
+                        "bibliography": {
+                          "type": "object",
+                          "properties": {
+                            "files": {
+                              "type": "array",
+                              "items": { "type": "string" },
+                              "description": "The names of the BibTeX files the bibliography was sent as.",
+                              "example": ["refs.bib"]
+                            },
+                            "entries": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "description": "The cited entries as CSL-JSON, by citation key. Entries the document doesn't cite are left out."
+                            }
+                          },
+                          "required": ["files", "entries"],
+                          "description": "The version's own BibTeX files and the entries its document cites. Absent for a version without a bibliography."
+                        }
+                      },
+                      "required": [
+                        "abstract",
+                        "body",
+                        "contributors",
+                        "createdAt",
+                        "doi",
+                        "versionDoi",
+                        "id",
+                        "license",
+                        "linkedAssets",
+                        "orgs",
+                        "pdfUrl",
+                        "publisher",
+                        "references",
+                        "slug",
+                        "feedbackFormEmbedSrc",
+                        "socialPostsCount",
+                        "socialPostsEmbedSrc",
+                        "state",
+                        "stats",
+                        "subtitle",
+                        "tags",
+                        "title",
+                        "versionDesc",
+                        "versionNumber",
+                        "versionState",
+                        "versions",
+                        "mediaAssets"
+                      ]
+                    },
+                    "canEdit": {
+                      "type": "boolean",
+                      "description": "Whether the caller may edit the publication's draft, by the same rule as `PATCH .../id/{id}/draft`. Only included if there is a session."
+                    }
+                  },
+                  "required": ["publication"]
+                }
+              },
+              "text/markdown": { "schema": { "type": "string" } }
+            }
+          },
+          "403": {
+            "description": "The publication's latest version is a draft and the authenticated user does not have permission to view it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "auth": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "required": ["auth"],
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No publication exists for the given slug.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "publication": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        },
+                        "version": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request's path parameters, query, headers, cookies, or body failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["validation_error"] },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": { "type": "string" },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                { "type": "string" },
+                                { "type": "number" },
+                                { "type": "null" }
+                              ]
+                            }
+                          },
+                          "message": { "type": "string" },
+                          "severity": {
+                            "type": "string",
+                            "enum": ["error", "warning"]
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "startLine": { "type": "integer", "minimum": 1 },
+                              "startColumn": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "endLine": { "type": "integer", "minimum": 1 },
+                              "endColumn": { "type": "integer", "minimum": 1 }
+                            },
+                            "required": [
+                              "startLine",
+                              "startColumn",
+                              "endLine",
+                              "endColumn"
+                            ]
+                          }
+                        },
+                        "required": ["path", "message"]
+                      }
+                    },
+                    "error": { "type": "string" }
+                  },
+                  "required": ["type", "errors", "error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/publications/p/{slug}/draft": {
       "post": {
         "tags": ["publications"],
@@ -5480,6 +6045,10 @@
                         "versions",
                         "mediaAssets"
                       ]
+                    },
+                    "canEdit": {
+                      "type": "boolean",
+                      "description": "Whether the caller may edit the publication's draft, by the same rule as `PATCH .../id/{id}/draft`. Only included if there is a session."
                     }
                   },
                   "required": ["publication"]

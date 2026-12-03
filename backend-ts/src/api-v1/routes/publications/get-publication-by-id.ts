@@ -129,17 +129,18 @@ export const getPublicationByIdHandler: RouteHandler<
     );
   }
 
-  const publication = await buildGetPublicationResponse(pubRow, versionRow);
-
   // Only include the Vary header if the extension is not specified, to indicate
   // that the response may vary based on the Accept header.
   const varyHeader: object | { Vary: string } = !ext ? { Vary: "Accept" } : {};
 
-  if (
-    mediaType(c.req.header("Accept"), ["application/json", "text/markdown"]) ===
-      "text/markdown" ||
-    ext === "md"
-  ) {
+  const wantsMarkdown = ext
+    ? ext === "md"
+    : mediaType(c.req.header("Accept"), [
+        "application/json",
+        "text/markdown",
+      ]) === "text/markdown";
+  if (wantsMarkdown) {
+    const publication = await buildGetPublicationResponse(pubRow, versionRow);
     return c.text(await publicationToAgentMarkdown(publication), 200, {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": agentMarkdownCacheControl(publication),
@@ -147,7 +148,14 @@ export const getPublicationByIdHandler: RouteHandler<
     });
   }
 
-  return c.json({ publication }, 200, {
-    ...varyHeader,
+  const [publication, canEdit] = await Promise.all([
+    buildGetPublicationResponse(pubRow, versionRow),
+    user
+      ? repos.publications.canEdit(user.id, publicationId, ownerId)
+      : undefined,
+  ]);
+  // `canEdit` depends on the caller's session.
+  return c.json({ publication, canEdit }, 200, {
+    Vary: ext ? "Cookie, Authorization" : "Accept, Cookie, Authorization",
   });
 };

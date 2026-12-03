@@ -17,7 +17,7 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 
 <!-- Generated from the routes' `stability` by `pnpm v1:contract --regenerate`; don't edit by hand. -->
 
-### Stable (15)
+### Stable (16)
 
 | Method   | Path                                                     | Summary                                               |
 | -------- | -------------------------------------------------------- | ----------------------------------------------------- |
@@ -31,13 +31,14 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `PUT`    | `/api/v1/publications/id/{id}/doi`                       | Record an external DOI                                |
 | `POST`   | `/api/v1/publications/id/{id}/doi`                       | Mint or update draft DOI metadata                     |
 | `GET`    | `/api/v1/publications/id/{id}/doi/eligibility`           | Get DOI minting eligibility (deprecated)              |
+| `GET`    | `/api/v1/publications/p/{slug}`                          | Get a publication by slug                             |
 | `POST`   | `/api/v1/publications/p/{slug}/draft`                    | Create a new draft by slug                            |
 | `GET`    | `/api/v1/publications/p/{slug}/versions/{versionNumber}` | Get a publication version by slug                     |
 | `GET`    | `/api/v1/users`                                          | List or search users                                  |
 | `POST`   | `/api/v1/imports`                                        | Import a publication                                  |
 | `GET`    | `/api/v1/imports/{id}`                                   | Get import status                                     |
 
-### Alpha (52)
+### Alpha (51)
 
 | Method   | Path                                                             | Summary                                                          |
 | -------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -63,7 +64,6 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `POST`   | `/api/v1/publications/id/{id}/draft/media-assets`                | Upload a file for the draft                                      |
 | `POST`   | `/api/v1/publications/id/{id}/versions`                          | Publish a publication's draft as a new version                   |
 | `GET`    | `/api/v1/publications/id/{id}/versions/{versionNumber}`          | Get a publication version by ID                                  |
-| `GET`    | `/api/v1/publications/p/{slug}`                                  | Get a publication by slug                                        |
 | `GET`    | `/api/v1/publications/{idOrSlug}/doi`                            | Get a publication's DOI                                          |
 | `GET`    | `/api/v1/users/me`                                               | Get the current user                                             |
 | `GET`    | `/api/v1/users/me/publications`                                  | List the caller's own publications                               |
