@@ -54,7 +54,7 @@ export default defineConfig({
       command: "pnpm dev --port 3005",
       cwd: STACKS_FRONTEND_DIR,
       url: STACKS_BASE_URL,
-      env: { VITE_BACKEND_URL: BACKEND_URL },
+      env: { BACKEND_URL },
       reuseExistingServer: false,
       timeout: 120_000,
       stdout: "ignore",

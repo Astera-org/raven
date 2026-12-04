@@ -10,6 +10,7 @@ import {
 import { dates, relativeTimes } from "#src/dates";
 import { USER } from "#src/env";
 import { shoot } from "#src/shoot";
+import { setUserOrcid } from "#src/users";
 
 test("publication page", async ({ page }) => {
   await page.goto(`/publications/${PUBLICATION_SLUG}`);
@@ -38,20 +39,6 @@ test("organization page", async ({ page }) => {
     hide: [dates(page)],
   });
 });
-
-// Linking an ORCID iD is an OAuth round trip through orcid.org, which the
-// screenshot deployment is not configured for. The linked state is shown by
-// adding the example iD to the user the frontend fetches.
-async function fakeLinkedOrcid(page: Page) {
-  await page.route("**/auth/me", async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    await route.fulfill({
-      response,
-      json: { ...body, user: { ...body.user, orcid: EXAMPLE_ORCID } },
-    });
-  });
-}
 
 async function openProfileSettings(page: Page) {
   await page.goto("/account/settings#profile");
@@ -91,25 +78,38 @@ test("profile settings page", async ({ page }) => {
   });
 });
 
-test("linked ORCID", async ({ page }) => {
-  await fakeLinkedOrcid(page);
-  const form = await openProfileSettings(page);
-  await expect(
-    form.getByTitle(`View ORCID profile: ${EXAMPLE_ORCID}`)
-  ).toBeVisible();
-  await shoot(page, "stacks/readers--orcid-linked", { target: form });
-});
-
-test("ORCID badge", async ({ page }) => {
-  await fakeLinkedOrcid(page);
-  await page.goto("/account/settings");
-  const header = page.locator("div.overflow-clip").filter({
-    has: page.getByRole("heading", { level: 1, name: USER_DISPLAY_NAME }),
+// Linking an ORCID iD is an OAuth round trip through orcid.org, which the
+// screenshot deployment is not configured for. The admin sets the example iD
+// on the user for these shots and clears it afterwards, so the other shots
+// show the user unlinked. The frontend loads the profile during SSR, so it
+// can't be faked with page.route.
+test.describe("linked ORCID", () => {
+  test.beforeAll(async ({ playwright }) => {
+    await setUserOrcid(playwright, EXAMPLE_ORCID);
   });
-  await expect(
-    header.getByTitle(`View ORCID profile: ${EXAMPLE_ORCID}`)
-  ).toBeVisible();
-  await shoot(page, "stacks/readers--orcid-badge", { target: header });
+
+  test.afterAll(async ({ playwright }) => {
+    await setUserOrcid(playwright, null);
+  });
+
+  test("linked ORCID", async ({ page }) => {
+    const form = await openProfileSettings(page);
+    await expect(
+      form.getByTitle(`View ORCID profile: ${EXAMPLE_ORCID}`)
+    ).toBeVisible();
+    await shoot(page, "stacks/readers--orcid-linked", { target: form });
+  });
+
+  test("ORCID badge", async ({ page }) => {
+    await page.goto("/account/settings");
+    const header = page.locator("div.overflow-clip").filter({
+      has: page.getByRole("heading", { level: 1, name: USER_DISPLAY_NAME }),
+    });
+    await expect(
+      header.getByTitle(`View ORCID profile: ${EXAMPLE_ORCID}`)
+    ).toBeVisible();
+    await shoot(page, "stacks/readers--orcid-badge", { target: header });
+  });
 });
 
 const COMMENT_BODY =

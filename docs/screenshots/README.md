@@ -30,7 +30,7 @@ pnpm backend:down                      # stop the backend and delete its data
 ## Layout
 
 - `shots/`: the Playwright files. One `<docs-page>.spec.ts` per docs page (`shots/raven/` for the Raven docs), plus `seed.setup.ts`, which seeds the data before every run, and `visual-fixtures-accounts.setup.ts` and `visual-fixtures.setup.ts`, which seed [the visual regression fixtures](#visual-regression-fixtures).
-- `src/`: helpers the shots import as `#src/<name>` (`shoot`, `dates`, `data`, `env`, `auth`, `orgs`, `publications`, `visual-fixtures`, `global-setup`).
+- `src/`: helpers the shots import as `#src/<name>` (`shoot`, `dates`, `data`, `env`, `auth`, `orgs`, `publications`, `users`, `visual-fixtures`, `global-setup`).
 - `bin/sync-s3.sh`: pushes and pulls the PNGs (see [Pushing and pulling images](#pushing-and-pulling-images)).
 - `out/`: the PNGs, with The Stacks shots in `out/stacks/` and the Raven admin UI shots in `out/raven/`. Gitignored.
 - `playwright.config.ts`, `docker-compose.yml`, `raven.toml`, `.env.template`: configuration.
@@ -60,7 +60,7 @@ A deployment created before the switch from MinIO to Garage keeps publications w
 | MySQL              | 4307       | Does not clash with `deploy/local` (4306).                                                 |
 | Postgres           | 5435       | Does not clash with `deploy/local` (5434).                                                 |
 
-Playwright starts both frontends itself, with `VITE_BACKEND_URL=http://localhost:7005`.
+Playwright starts both frontends itself, pointed at `http://localhost:7005` (`BACKEND_URL` for the Stacks frontend, `VITE_BACKEND_URL` for the admin UI).
 It never reuses a frontend already running on 3005 or 3006, which might point at another backend; stop it first or the run fails with a port-in-use error.
 
 ## Accounts and seeded data
