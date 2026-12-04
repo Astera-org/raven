@@ -55,6 +55,8 @@ function doiPath(idOrSlug: string, query = "") {
   return `/api/v1/publications/${idOrSlug}/doi${query}`;
 }
 
+const hyphenated = (id: string) => `${id.slice(0, 10)}-${id.slice(10)}`;
+
 beforeEach(async () => {
   await resetDataciteMock();
 });
@@ -67,7 +69,11 @@ describe("GET /api/v1/publications/{idOrSlug}/doi", () => {
       { doi: `${PREFIX}/DOI-INFO-BASIC` }
     );
 
-    for (const idOrSlug of [pub.id, "doi-info-basic-publication"]) {
+    for (const idOrSlug of [
+      pub.id,
+      hyphenated(pub.id).toLowerCase(),
+      "doi-info-basic-publication",
+    ]) {
       const resp = await owner.client.get(doiPath(idOrSlug));
 
       expect(resp.status, resp.text).toBe(200);
@@ -102,26 +108,36 @@ describe("GET /api/v1/publications/{idOrSlug}/doi", () => {
     );
   });
 
-  it("serves the publication whose id matches over one whose slug equals that id", async () => {
-    const { owner, pub: byId } = await ownedPublication(
-      "doiinfotiebreak",
-      "doi-info-tiebreak-by-id",
-      { doi: `${PREFIX}/doi-info-by-id` }
-    );
-    const bySlug = await seedPublication({
-      ownerId: owner.userId,
-      slug: "doi-info-tiebreak-by-slug",
-    });
-    await setDoi(bySlug.id, `${PREFIX}/doi-info-by-slug`);
-    await execute(
-      `UPDATE publications SET slug = ${escape(byId.id)} WHERE id = ${escape(bySlug.id)}`
-    );
+  it.each([
+    ["that id", (id: string) => id],
+    [
+      "that id hyphenated and lowercase",
+      (id: string) => hyphenated(id).toLowerCase(),
+    ],
+  ])(
+    "serves the publication whose id matches over one whose slug equals %s",
+    async (_label, keyFor) => {
+      const { owner, pub: byId } = await ownedPublication(
+        "doiinfotiebreak",
+        "doi-info-tiebreak-by-id",
+        { doi: `${PREFIX}/doi-info-by-id` }
+      );
+      const bySlug = await seedPublication({
+        ownerId: owner.userId,
+        slug: "doi-info-tiebreak-by-slug",
+      });
+      await setDoi(bySlug.id, `${PREFIX}/doi-info-by-slug`);
+      const key = keyFor(byId.id);
+      await execute(
+        `UPDATE publications SET slug = ${escape(key)} WHERE id = ${escape(bySlug.id)}`
+      );
 
-    const resp = await owner.client.get(doiPath(byId.id));
+      const resp = await owner.client.get(doiPath(key));
 
-    expect(resp.status, resp.text).toBe(200);
-    expect(resp.body.doi).toBe(`${PREFIX}/doi-info-by-id`);
-  });
+      expect(resp.status, resp.text).toBe(200);
+      expect(resp.body.doi).toBe(`${PREFIX}/doi-info-by-id`);
+    }
+  );
 
   it("doesn't find a removed publication by id or slug, nor an unknown slug", async () => {
     const { owner, pub } = await ownedPublication(

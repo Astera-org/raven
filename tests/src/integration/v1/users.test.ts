@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   endMembership,
   execute,
+  expectValidationError,
   loggedInUser,
+  makeUser,
   seedOrg,
   seedOrgMember,
   seedSiteAdmin,
+  seedVerifiedUser,
   setMembershipStart,
   TestApiClient,
   UNAUTHENTICATED,
@@ -55,6 +58,107 @@ describe("GET /api/v1/users", () => {
     expect(await usernamesFor(client, "bob@example.com")).toEqual(["bob"]);
     expect(await usernamesFor(client, "bob@")).toEqual(["bob"]);
     expect(await usernamesFor(client, "nobody@example.com")).toEqual([]);
+  });
+});
+
+describe("GET /api/v1/users/{id}", () => {
+  const USER_NOT_FOUND = {
+    type: "application_error",
+    errors: { user: { message: "User not found" } },
+  };
+
+  /** The whole public profile of a user `loggedInUser` registered. */
+  const publicProfile = (
+    { user, userIds }: Awaited<ReturnType<typeof loggedInUser>>,
+    overrides: Record<string, unknown> = {}
+  ) => ({
+    id: userIds.id,
+    username: user.username,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    avatar: null,
+    orcid: null,
+    profile: null,
+    iconColor: expect.any(String),
+    ...overrides,
+  });
+
+  it("returns an active user's public profile to anonymous callers, without email or admin fields", async () => {
+    const profiled = await loggedInUser("profiled");
+    await execute(
+      `UPDATE users SET profile = 'Studies cells.', orcid = '0000-0002-1825-0097' WHERE id_int = ${profiled.userId}`
+    );
+
+    const resp = await new TestApiClient().get(
+      `/api/v1/users/${profiled.userIds.id}`
+    );
+    expect(resp.status).toBe(200);
+    expect(resp.body).toEqual(
+      publicProfile(profiled, {
+        orcid: "0000-0002-1825-0097",
+        profile: "Studies cells.",
+      })
+    );
+  });
+
+  it("returns the same profile to a signed-in caller, even the user themselves", async () => {
+    const myself = await loggedInUser("myself");
+
+    const resp = await myself.client.get(`/api/v1/users/${myself.userIds.id}`);
+    expect(resp.status).toBe(200);
+    expect(resp.body).toEqual(publicProfile(myself));
+  });
+
+  it("accepts a lowercase ULID", async () => {
+    const { userIds } = await loggedInUser("lowercase");
+
+    const resp = await new TestApiClient().get(
+      `/api/v1/users/${userIds.id.toLowerCase()}`
+    );
+    expect(resp.status).toBe(200);
+    expect(resp.body.id).toBe(userIds.id);
+  });
+
+  it("returns a site admin", async () => {
+    const siteAdmin = await loggedInUser("siteadmin");
+    await seedSiteAdmin(siteAdmin.userId);
+
+    const resp = await new TestApiClient().get(
+      `/api/v1/users/${siteAdmin.userIds.id}`
+    );
+    expect(resp.status).toBe(200);
+    expect(resp.body).toEqual(publicProfile(siteAdmin));
+  });
+
+  async function userIdInState(state: string): Promise<string> {
+    const { id, idInt } = await seedVerifiedUser(makeUser("hidden"));
+    await execute(
+      `UPDATE users SET state = '${state}' WHERE id_int = ${idInt}`
+    );
+    return id;
+  }
+
+  it.each([
+    ["a MODERATED user", () => userIdInState("MODERATED")],
+    ["a DELETED user", () => userIdInState("DELETED")],
+    ["an unknown ULID", async () => "01ARZ3NDEKTSV4RRFFQ69G5FAV"],
+  ])("returns 404 for %s", async (_label, idFor) => {
+    const resp = await new TestApiClient().get(
+      `/api/v1/users/${await idFor()}`
+    );
+    expect(resp.status).toBe(404);
+    expect(resp.body).toEqual(USER_NOT_FOUND);
+  });
+
+  it("rejects a numeric id or a username", async () => {
+    const { userId } = await loggedInUser("byname");
+
+    expectValidationError(
+      await new TestApiClient().get(`/api/v1/users/${userId}`)
+    );
+    expectValidationError(
+      await new TestApiClient().get("/api/v1/users/byname")
+    );
   });
 });
 

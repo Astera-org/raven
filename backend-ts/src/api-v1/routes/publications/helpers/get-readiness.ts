@@ -1,10 +1,26 @@
+import { type Publication, type Version } from "#src/db/schema.js";
 import { type Repositories } from "#v1/db-repositories/index.js";
 import { type DraftPublicationResponse } from "#v1/routes/publications/route-responses/publication.js";
 import {
   type PublishablePublication,
   PublishablePublicationSchema,
 } from "#v1/routes/publications/schemas/publishable-publication.js";
-import { buildDraftPublicationResponseFromIds } from "./build-get-publication-response.js";
+import {
+  buildDraftPublicationResponse,
+  buildDraftPublicationResponseFromIds,
+} from "./build-get-publication-response.js";
+
+/** For a caller that already loaded the publication and its draft. */
+export async function getDraftResponseAndReadiness(
+  publication: Publication,
+  draft: Version
+) {
+  const response = await buildDraftPublicationResponse(publication, draft);
+  return {
+    publication: response,
+    readiness: PublishablePublicationSchema.safeParse(response),
+  };
+}
 
 export async function getPublicationResponseAndReadiness(
   publicationId: string,
@@ -13,18 +29,15 @@ export async function getPublicationResponseAndReadiness(
   | {
       publication: DraftPublicationResponse;
       readiness: ReturnType<typeof PublishablePublicationSchema.safeParse>;
-      ownerId: string | null;
     }
   | {
       publication: undefined;
       readiness?: never;
-      ownerId?: never;
     }
 > {
-  const { publication, ownerId } = await buildDraftPublicationResponseFromIds(
+  const publication = await buildDraftPublicationResponseFromIds(
     publicationId,
-    draftVersionId,
-    { getDraft: true }
+    draftVersionId
   );
 
   if (publication === undefined) {
@@ -33,7 +46,7 @@ export async function getPublicationResponseAndReadiness(
 
   const readiness = PublishablePublicationSchema.safeParse(publication);
 
-  return { publication, readiness, ownerId };
+  return { publication, readiness };
 }
 
 export async function getReadiness(

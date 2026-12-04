@@ -19,7 +19,10 @@ import { generateColorFromId } from "#src/lib/utils/generate-color-from-id.js";
 import { getPagination } from "#src/lib/utils/get-pagination.js";
 import { type PaginationQueryRequest } from "#v1/lib/route-requests/pagination.js";
 import { type PaginatedResponseV1 } from "#v1/lib/route-responses/pagination.js";
-import { type NonOwnerUserResponse } from "#v1/lib/route-responses/user.js";
+import {
+  type NonOwnerUserResponse,
+  type PublicUserResponse,
+} from "#v1/lib/route-responses/user.js";
 import { type AdminUserCommentListResponse } from "#v1/routes/admin/users/route-responses/admin-user-comment-list.js";
 import {
   type AdminUserListResponse,
@@ -44,6 +47,15 @@ import { adminCurrentVersion } from "./helpers/admin-current-version.js";
 import { currentMembership } from "./helpers/org-membership.js";
 
 const ACTIVE_STATES = ["ACTIVE", "SITE_ADMIN"] as const;
+
+const publicUserColumns = {
+  id: users.id,
+  username: users.username,
+  firstName: users.firstName,
+  lastName: users.lastName,
+  avatar: users.image,
+  orcid: users.orcid,
+};
 
 const adminUserColumns = {
   id: users.id,
@@ -117,14 +129,7 @@ export class UsersRepository extends BaseRepository {
 
     const [items, [totalRow]] = await Promise.all([
       this.db
-        .select({
-          id: users.id,
-          username: users.username,
-          firstName: users.firstName,
-          lastName: users.lastName,
-          avatar: users.image,
-          orcid: users.orcid,
-        })
+        .select(publicUserColumns)
         .from(users)
         .where(activeState)
         .orderBy(desc(users.createdAt))
@@ -137,6 +142,19 @@ export class UsersRepository extends BaseRepository {
       items: items.map((i) => ({ ...i, iconColor: generateColorFromId(i.id) })),
       pagination: { total: totalRow?.total ?? 0, page, perPage },
     };
+  }
+
+  /** A public profile, so only ACTIVE and SITE_ADMIN users, as v0's `GET /users/{id}`. */
+  async findPublicProfileById(
+    userId: User["id"]
+  ): Promise<PublicUserResponse | null> {
+    const [row] = await this.db
+      .select({ ...publicUserColumns, profile: users.profile })
+      .from(users)
+      .where(and(eq(users.id, userId), inArray(users.state, ACTIVE_STATES)))
+      .limit(1);
+    if (!row) return null;
+    return { ...row, iconColor: generateColorFromId(row.id) };
   }
 
   async listById(userIds: User["id"][]) {

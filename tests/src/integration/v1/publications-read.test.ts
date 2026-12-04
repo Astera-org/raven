@@ -1,13 +1,17 @@
+import { escape } from "mysql2";
 import { describe, expect, it } from "vitest";
 import {
+  execute,
   expectValidationError,
   linkOrg,
   loggedInUser,
+  PERMISSION_DENIED,
   registerUserWithId,
   seedOrg,
   seedOrgMember,
   seedPublication,
   TestApiClient,
+  UNAUTHENTICATED,
 } from "./helpers.js";
 
 /** Every read that returns a publication, for `slug` and `id`. */
@@ -60,6 +64,8 @@ async function seedPublishedOrgPublication(slug: string) {
   return {
     pub,
     owner,
+    orgMember: orgMember.client,
+    reader: reader.client,
     callers: [
       { caller: "owner", client: owner, canEdit: true },
       { caller: "org admin", client: orgAdmin.client, canEdit: true },
@@ -198,5 +204,180 @@ describe("GET /api/v1/publications/p/{slug} slug validation", () => {
       await anonymous.get("/api/v1/publications/p/AB--C.md"),
       "AB--C.md"
     );
+  });
+});
+
+describe("GET /api/v1/publications/{idOrSlug}/draft", () => {
+  const draftPath = (idOrSlug: string) =>
+    `/api/v1/publications/${idOrSlug}/draft`;
+  const deprecatedPath = (id: string) => `/api/v1/publications/id/${id}/draft`;
+  const anonymous = new TestApiClient();
+
+  it("serves a never-published draft by canonical, lowercase or hyphenated ID and by slug, as the deprecated ID route does", async () => {
+    const { client: owner, userId } = await registerUserWithId();
+    const pub = await seedPublication({ slug: "unpublished", ownerId: userId });
+    await execute(
+      `INSERT INTO publication_tags (publication_id_int, publication_id, tag) VALUES (${pub.intId}, ${escape(pub.id)}, 'cells')`
+    );
+    const deprecated = await owner.get(deprecatedPath(pub.id));
+    expect(deprecated.status).toBe(200);
+    expect(deprecated.body.publication).toEqual(
+      expect.objectContaining({ id: pub.id, versionState: "DRAFT" })
+    );
+    expect(deprecated.headers["etag"]).toMatch(/^".+"$/);
+
+    const hyphenated = `${pub.id.slice(0, 10)}-${pub.id.slice(10)}`;
+    for (const key of [
+      pub.id,
+      pub.id.toLowerCase(),
+      hyphenated,
+      "unpublished",
+    ]) {
+      const resp = await owner.get(draftPath(key));
+      expect(resp.status, key).toBe(200);
+      expect(resp.body, key).toEqual(deprecated.body);
+      expect(resp.headers["etag"], key).toBe(deprecated.headers["etag"]);
+      expect(resp.body.publication.tags, key).toEqual(["cells"]);
+      expect(resp.headers["cache-control"], key).toBe("private, no-cache");
+    }
+
+    await execute(
+      `UPDATE publication_tags SET tag = 'genes' WHERE publication_id = ${escape(pub.id)}`
+    );
+    const retagged = await owner.get(draftPath(pub.id));
+    expect(retagged.status).toBe(200);
+    expect(retagged.body.publication.tags).toEqual(["genes"]);
+    expect(retagged.headers["etag"]).toMatch(/^".+"$/);
+    expect(retagged.headers["etag"]).not.toBe(deprecated.headers["etag"]);
+  });
+
+  it("serves a published publication's new draft by ID and by slug, not its published version", async () => {
+    const { client: owner, userId } = await registerUserWithId();
+    const pub = await seedPublication({
+      slug: "has-draft",
+      ownerId: userId,
+      state: "PUBLISHED",
+    });
+    expect((await owner.post(deprecatedPath(pub.id))).status).toBe(201);
+    const deprecated = await owner.get(deprecatedPath(pub.id));
+
+    for (const key of [pub.id, "has-draft"]) {
+      const resp = await owner.get(draftPath(key));
+      expect(resp.status, key).toBe(200);
+      expect(resp.body, key).toEqual(deprecated.body);
+      expect(resp.body.publication, key).toEqual(
+        expect.objectContaining({ versionNumber: 2, versionState: "DRAFT" })
+      );
+    }
+  });
+
+  it("returns 404 for a published publication without a draft", async () => {
+    const { client: owner, userId } = await registerUserWithId();
+    const pub = await seedPublication({
+      slug: "no-draft",
+      ownerId: userId,
+      state: "PUBLISHED",
+    });
+
+    for (const key of [pub.id, "no-draft"]) {
+      const resp = await owner.get(draftPath(key));
+      expect(resp.status, key).toBe(404);
+      expect(resp.body, key).toEqual({
+        type: "application_error",
+        errors: { draft: { message: "No draft found" } },
+      });
+    }
+  });
+
+  it("returns 404 for an unknown ID or slug", async () => {
+    const { client } = await registerUserWithId();
+
+    for (const key of ["01ARZ3NDEKTSV4RRFFQ69G5FAV", "no-such-pub"]) {
+      const resp = await client.get(draftPath(key));
+      expect(resp.status, key).toBe(404);
+      expect(resp.body, key).toEqual({
+        type: "application_error",
+        errors: { publication: { message: "Publication not found" } },
+      });
+    }
+  });
+
+  it("lets an org member view the draft and forbids an unrelated reader", async () => {
+    const { pub, owner, orgMember, reader } =
+      await seedPublishedOrgPublication("member-draft");
+    expect((await owner.post(deprecatedPath(pub.id))).status).toBe(201);
+
+    for (const key of [pub.id, "member-draft"]) {
+      expect((await orgMember.get(draftPath(key))).status, key).toBe(200);
+      const readerResp = await reader.get(draftPath(key));
+      expect(readerResp.status, key).toBe(403);
+      expect(readerResp.body, key).toEqual(PERMISSION_DENIED);
+    }
+  });
+
+  it("requires authentication", async () => {
+    const { userId } = await registerUserWithId();
+    const pub = await seedPublication({ slug: "anon-draft", ownerId: userId });
+
+    for (const key of [pub.id, "anon-draft"]) {
+      const resp = await anonymous.get(draftPath(key));
+      expect(resp.status, key).toBe(401);
+      expect(resp.body, key).toEqual(UNAUTHENTICATED);
+    }
+  });
+
+  it("includes contributor usernames on the draft but never on the public read", async () => {
+    const { client: owner, user, userId } = await registerUserWithId();
+    await seedPublication({ slug: "draft-contribs", ownerId: userId });
+    await seedPublication({
+      slug: "public-contribs",
+      ownerId: userId,
+      state: "PUBLISHED",
+    });
+
+    const draft = await owner.get(draftPath("draft-contribs"));
+    expect(draft.status).toBe(200);
+    expect(draft.body.publication.contributors).toEqual([
+      expect.objectContaining({ username: user.username }),
+    ]);
+    const [draftContributor] = draft.body.publication.contributors;
+    expect(draftContributor).not.toHaveProperty("email");
+
+    const publicRead = await anonymous.get(
+      "/api/v1/publications/p/public-contribs"
+    );
+    expect(publicRead.status).toBe(200);
+    expect(publicRead.body.publication.contributors).toHaveLength(1);
+    const [publicContributor] = publicRead.body.publication.contributors;
+    expect(publicContributor).not.toHaveProperty("username");
+    expect(publicContributor).not.toHaveProperty("email");
+    expect(publicRead.text).not.toContain("@example.com");
+  });
+
+  it("keeps the deprecated ID route's ULID validation", async () => {
+    const { client } = await registerUserWithId();
+
+    expectValidationError(await client.get(deprecatedPath("not-a-ulid")));
+  });
+
+  it("leaves GET /p/{slug} and GET /id/{id} to the routes registered before it", async () => {
+    const { userId } = await registerUserWithId();
+    await seedPublication({
+      slug: "draft",
+      ownerId: userId,
+      state: "PUBLISHED",
+    });
+
+    const bySlug = await anonymous.get("/api/v1/publications/p/draft");
+    expect(bySlug.status).toBe(200);
+    expect(bySlug.body.publication.slug).toBe("draft");
+    // `GET /id/{id}` finds no publication with ID "draft"; the draft route
+    // would instead ask an anonymous caller to sign in.
+    const byId = await anonymous.get("/api/v1/publications/id/draft");
+    expect(byId.status).toBe(404);
+    expect(byId.body).toEqual({
+      type: "application_error",
+      errors: { publication: { message: "Publication not found" } },
+    });
   });
 });

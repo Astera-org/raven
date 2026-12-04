@@ -16,6 +16,7 @@ import {
   getMySessionsListHandler,
   getMySessionsListRoute,
 } from "./get-my-sessions-list.js";
+import { getUserHandler, getUserRoute } from "./get-user.js";
 import { getUsersHandler, getUsersRoute } from "./get-users.js";
 
 const app = new OpenAPIHono<AppEnv>();
@@ -30,6 +31,8 @@ const usersRouter = app
   // GET /me/sessions
   .openapi(getMySessionsListRoute, getMySessionsListHandler)
   // DELETE /me/sessions/{id}
-  .openapi(deleteMySessionRoute, deleteMySessionHandler);
+  .openapi(deleteMySessionRoute, deleteMySessionHandler)
+  // GET /{id}, after the `/me` routes so it can't intercept them
+  .openapi(getUserRoute, getUserHandler);
 
 export default usersRouter;

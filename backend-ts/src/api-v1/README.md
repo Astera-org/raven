@@ -17,13 +17,13 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 
 <!-- Generated from the routes' `stability` by `pnpm v1:contract --regenerate`; don't edit by hand. -->
 
-### Stable (16)
+### Stable (18)
 
 | Method   | Path                                                     | Summary                                               |
 | -------- | -------------------------------------------------------- | ----------------------------------------------------- |
 | `GET`    | `/api/v1/publications/drafts`                            | List the caller's own draft publications (deprecated) |
 | `PATCH`  | `/api/v1/publications/id/{id}`                           | Patch a publication draft (deprecated)                |
-| `GET`    | `/api/v1/publications/id/{id}/draft`                     | Get a publication's draft                             |
+| `GET`    | `/api/v1/publications/id/{id}/draft`                     | Get a publication's draft (deprecated)                |
 | `DELETE` | `/api/v1/publications/id/{id}/draft`                     | Delete a publication's draft                          |
 | `POST`   | `/api/v1/publications/id/{id}/publish`                   | Publish a publication's draft (deprecated)            |
 | `GET`    | `/api/v1/publications/id/{id}/candidate-orgs`            | Get orgs a publication could be associated with       |
@@ -34,7 +34,9 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `GET`    | `/api/v1/publications/p/{slug}`                          | Get a publication by slug                             |
 | `POST`   | `/api/v1/publications/p/{slug}/draft`                    | Create a new draft by slug                            |
 | `GET`    | `/api/v1/publications/p/{slug}/versions/{versionNumber}` | Get a publication version by slug                     |
+| `GET`    | `/api/v1/publications/{idOrSlug}/draft`                  | Get a publication's draft                             |
 | `GET`    | `/api/v1/users`                                          | List or search users                                  |
+| `GET`    | `/api/v1/users/{id}`                                     | Get a user                                            |
 | `POST`   | `/api/v1/imports`                                        | Import a publication                                  |
 | `GET`    | `/api/v1/imports/{id}`                                   | Get import status                                     |
 

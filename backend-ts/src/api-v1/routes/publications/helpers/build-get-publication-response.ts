@@ -19,18 +19,8 @@ import { publicationBibliography } from "./publication-bibliography.js";
 
 export async function buildDraftPublicationResponseFromIds(
   publicationId: string,
-  versionId: string,
-  options?: { getDraft: boolean }
-): Promise<
-  | {
-      publication: DraftPublicationResponse;
-      ownerId: string | null;
-    }
-  | {
-      publication: undefined;
-      ownerId?: never;
-    }
-> {
+  versionId: string
+): Promise<DraftPublicationResponse | undefined> {
   const repos = new Repositories();
   const [pub, pubVersion, contributorRows] = await Promise.all([
     repos.publications.findById(publicationId),
@@ -43,23 +33,34 @@ export async function buildDraftPublicationResponseFromIds(
     pubVersion === undefined ||
     pubVersion.publicationId !== publicationId
   ) {
-    return {
-      publication: undefined,
-    };
+    return undefined;
   }
 
-  const builtPublication = await buildGetPublicationResponse(pub, pubVersion, {
-    ...options,
-    contributorRows,
-  });
+  return buildDraftPublicationResponse(pub, pubVersion, { contributorRows });
+}
+
+export async function buildDraftPublicationResponse(
+  publication: Publication,
+  version: Version,
+  {
+    contributorRows: loadedContributorRows,
+  }: { contributorRows?: ContributorRow[] } = {}
+): Promise<DraftPublicationResponse> {
+  const contributorsQuery =
+    loadedContributorRows ??
+    makeRepositories().contributors.listByVersionId(version.id);
+  const [builtPublication, contributorRows] = await Promise.all([
+    buildGetPublicationResponse(publication, version, {
+      getDraft: true,
+      contributorRows: contributorsQuery,
+    }),
+    contributorsQuery,
+  ]);
 
   return {
-    publication: {
-      ...builtPublication,
-      contributors: contributorRows,
-      subjects: pub.doiMetadata.content.subjects,
-    },
-    ownerId: pub.ownerId,
+    ...builtPublication,
+    contributors: contributorRows,
+    subjects: publication.doiMetadata.content.subjects,
   };
 }
 
@@ -73,7 +74,7 @@ export async function buildGetPublicationResponse(
   }: {
     getDraft?: boolean;
     versionRows?: VersionListItemRow[];
-    contributorRows?: ContributorRow[];
+    contributorRows?: ContributorRow[] | Promise<ContributorRow[]>;
   } = {}
 ): Promise<PublicationResponse> {
   const repos = makeRepositories();

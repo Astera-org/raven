@@ -24,6 +24,7 @@ import { escapeLike } from "#src/lib/utils/escape-like.js";
 import { getPagination } from "#src/lib/utils/get-pagination.js";
 import { type PaginationQueryRequest } from "#v1/lib/route-requests/pagination.js";
 import { type PaginatedResponseV1 } from "#v1/lib/route-responses/pagination.js";
+import { ulidSchema } from "#v1/lib/schemas/ulid-schema.js";
 import { type DoiComparisonType } from "#v1/routes/admin/doi-audits/route-requests/get-doi-comparison.js";
 import { type AdminScope } from "#v1/routes/admin/middleware/require-admin-scope.js";
 import { type AdminPublicationStateFilter } from "#v1/routes/admin/publications/route-requests/get-admin-publication-list.js";
@@ -96,6 +97,8 @@ const ADMIN_STATE_FILTER_STATES: Record<
   removed: ["DELETED"],
 };
 
+const publicationUlid = ulidSchema();
+
 export type FindPublicationOptions = {
   includeDeleted?: boolean;
 };
@@ -141,21 +144,27 @@ export class PublicationsRepository extends BaseRepository {
     });
   }
 
-  /** An id match wins over a slug match, as in `findAdministered`. */
+  /**
+   * An id match wins over a slug match, as in `findAdministered`. The id is
+   * matched in its canonical ULID form, as `ulidSchema` path params are, and
+   * the slug as given.
+   */
   async findByIdOrSlug(
     idOrSlug: string,
     { includeDeleted = true }: FindPublicationOptions = {}
   ): Promise<Publication | null> {
+    const ulid = publicationUlid.safeParse(idOrSlug);
+    const idMatches = eq(publications.id, ulid.success ? ulid.data : idOrSlug);
     const [row] = await this.db
       .select()
       .from(publications)
       .where(
         and(
-          or(eq(publications.id, idOrSlug), eq(publications.slug, idOrSlug)),
+          or(idMatches, eq(publications.slug, idOrSlug)),
           includeDeleted ? undefined : not(eq(publications.state, "DELETED"))
         )
       )
-      .orderBy(desc(eq(publications.id, idOrSlug)))
+      .orderBy(desc(idMatches))
       .limit(1);
     return row ?? null;
   }

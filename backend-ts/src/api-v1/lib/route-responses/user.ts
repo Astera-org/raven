@@ -27,11 +27,14 @@ export type NonOwnerUserResponse = {
   loginAt?: never;
 };
 
-export const NonOwnerUserResponseSchema = z
+/**
+ * Left unregistered: extending a registered strict schema would emit an
+ * `allOf` whose `additionalProperties: false` rejects the added fields.
+ */
+const publicUserFields = z
   .object({
     id: z.string(),
     username: z.string(),
-    email: z.email().nullable().optional(),
     firstName: z.string(),
     lastName: z.string(),
     avatar: z.string().nullable().optional(),
@@ -40,3 +43,14 @@ export const NonOwnerUserResponseSchema = z
     iconColor: z.string(),
   })
   .strict();
+
+/** A profile anyone may read, so never the email. */
+export const PublicUserResponseSchema = publicUserFields.openapi("PublicUser");
+export type PublicUserResponse = z.infer<typeof PublicUserResponseSchema>;
+
+export const NonOwnerUserResponseSchema = publicUserFields.extend({
+  email: z.email().nullable().optional().openapi({
+    deprecated: true,
+    description: "Never returned. Emails are not exposed to other users.",
+  }),
+});

@@ -22,6 +22,440 @@
         "required": ["type", "publicationId"],
         "description": "Re-import into this publication's draft: its title, subtitle, abstract and body are replaced and the document becomes its current import. Contributors, orgs, tags, license and linked assets are kept. The caller must be able to edit the publication."
       },
+      "GetDraftResponse": {
+        "type": "object",
+        "properties": {
+          "publication": {
+            "type": "object",
+            "properties": {
+              "abstract": { "type": ["string", "null"] },
+              "body": { "type": ["string", "null"] },
+              "contributors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "userId": { "type": "string" },
+                    "roles": { "type": "array", "items": { "type": "string" } },
+                    "firstName": { "type": ["string", "null"] },
+                    "lastName": { "type": ["string", "null"] },
+                    "avatar": { "type": ["string", "null"] },
+                    "orcid": { "type": ["string", "null"] },
+                    "iconColor": { "type": ["string", "null"] },
+                    "inByline": { "type": ["boolean", "null"] },
+                    "priority": { "type": ["number", "null"] },
+                    "affiliations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "orgId": { "type": "string" },
+                          "name": { "type": "string" },
+                          "slug": { "type": "string" },
+                          "rorId": { "type": ["string", "null"] },
+                          "avatar": { "type": ["string", "null"] }
+                        },
+                        "required": ["orgId", "name", "slug", "rorId", "avatar"]
+                      }
+                    },
+                    "username": { "type": "string" }
+                  },
+                  "required": [
+                    "userId",
+                    "roles",
+                    "firstName",
+                    "lastName",
+                    "avatar",
+                    "orcid",
+                    "inByline",
+                    "priority",
+                    "affiliations",
+                    "username"
+                  ]
+                }
+              },
+              "createdAt": { "type": ["string", "null"] },
+              "doi": { "type": ["string", "null"] },
+              "versionDoi": { "type": ["string", "null"] },
+              "id": { "type": "string" },
+              "license": { "type": ["string", "null"] },
+              "linkedAssets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string" },
+                    "url": { "type": "string" },
+                    "name": { "type": ["string", "null"] }
+                  },
+                  "required": ["type", "url", "name"]
+                }
+              },
+              "orgs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "orgId": { "type": "string" },
+                    "priority": { "type": "number" },
+                    "slug": { "type": "string" },
+                    "name": { "type": "string" },
+                    "avatar": { "type": ["string", "null"] }
+                  },
+                  "required": ["orgId", "priority", "slug", "name", "avatar"]
+                }
+              },
+              "pdfUrl": { "type": ["string", "null"] },
+              "publisher": { "type": "string" },
+              "references": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": { "type": ["string", "null"] },
+                    "text": { "type": ["string", "null"] }
+                  },
+                  "required": ["url", "text"]
+                }
+              },
+              "slug": { "type": "string" },
+              "feedbackFormEmbedSrc": { "type": ["string", "null"] },
+              "socialPostsCount": { "type": ["number", "null"] },
+              "socialPostsEmbedSrc": { "type": ["string", "null"] },
+              "state": { "type": "string" },
+              "stats": {
+                "type": "object",
+                "properties": {
+                  "sections": { "type": "integer" },
+                  "audio": { "type": "integer" },
+                  "images": { "type": "integer" },
+                  "videos": { "type": "integer" },
+                  "iframes": { "type": "integer" },
+                  "tables": { "type": "integer" },
+                  "citations": { "type": "integer" }
+                },
+                "required": [
+                  "sections",
+                  "audio",
+                  "images",
+                  "videos",
+                  "iframes",
+                  "tables",
+                  "citations"
+                ]
+              },
+              "subtitle": { "type": ["string", "null"] },
+              "tags": { "type": "array", "items": { "type": "string" } },
+              "title": { "type": ["string", "null"] },
+              "versionDesc": { "type": ["string", "null"] },
+              "versionNumber": { "type": "number" },
+              "versionState": {
+                "type": "string",
+                "enum": ["DRAFT", "PUBLISHED", "DELETED"],
+                "description": "The state of this version. `DRAFT` when the response is a draft, which only its editors can read."
+              },
+              "versions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "versionNumber": { "type": "number" },
+                    "versionDesc": { "type": ["string", "null"] },
+                    "doi": { "type": ["string", "null"] },
+                    "createdAt": { "type": "string" },
+                    "importDocument": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": { "type": "string" },
+                        "url": {
+                          "type": ["string", "null"],
+                          "description": "Where the document was fetched from; null when a client sent it, as with MyST."
+                        },
+                        "format": { "type": "string" },
+                        "filename": { "type": ["string", "null"] },
+                        "syncDate": { "type": "string" }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "format",
+                        "filename",
+                        "syncDate"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "versionNumber",
+                    "versionDesc",
+                    "doi",
+                    "createdAt",
+                    "importDocument"
+                  ]
+                }
+              },
+              "mediaAssets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "byteSize": { "type": "integer" },
+                    "mimeType": { "type": "string" },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["audio", "file", "image", "video"]
+                    },
+                    "publicUrl": { "type": "string" },
+                    "width": { "type": ["integer", "null"] },
+                    "height": { "type": ["integer", "null"] },
+                    "durationMs": { "type": ["number", "null"] },
+                    "rotation": { "type": ["integer", "null"] }
+                  },
+                  "required": [
+                    "id",
+                    "byteSize",
+                    "mimeType",
+                    "kind",
+                    "publicUrl",
+                    "width",
+                    "height",
+                    "durationMs",
+                    "rotation"
+                  ]
+                }
+              },
+              "importDocument": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "url": {
+                    "type": ["string", "null"],
+                    "description": "Where the document was fetched from; null when a client sent it, as with MyST."
+                  },
+                  "format": { "type": "string" },
+                  "filename": { "type": ["string", "null"] },
+                  "syncDate": { "type": "string" },
+                  "diagnostics": {
+                    "type": ["array", "null"],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string" },
+                        "severity": {
+                          "type": "string",
+                          "enum": ["error", "warning"]
+                        },
+                        "message": { "type": "string" },
+                        "path": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              { "type": "string" },
+                              { "type": "number" }
+                            ]
+                          },
+                          "default": []
+                        },
+                        "range": {
+                          "type": "object",
+                          "properties": {
+                            "startLine": { "type": "integer", "minimum": 1 },
+                            "startColumn": { "type": "integer", "minimum": 1 },
+                            "endLine": { "type": "integer", "minimum": 1 },
+                            "endColumn": { "type": "integer", "minimum": 1 }
+                          },
+                          "required": [
+                            "startLine",
+                            "startColumn",
+                            "endLine",
+                            "endColumn"
+                          ]
+                        },
+                        "excerpt": {
+                          "type": "object",
+                          "properties": {
+                            "startLine": { "type": "integer", "minimum": 1 },
+                            "before": { "type": "string" },
+                            "highlight": {
+                              "type": "object",
+                              "properties": {
+                                "start": { "type": "string" },
+                                "omittedChars": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "omittedLines": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "end": { "type": "string" }
+                              },
+                              "required": [
+                                "start",
+                                "omittedChars",
+                                "omittedLines",
+                                "end"
+                              ]
+                            },
+                            "after": { "type": "string" },
+                            "clippedStart": { "type": "boolean" },
+                            "clippedEnd": { "type": "boolean" }
+                          },
+                          "required": [
+                            "startLine",
+                            "before",
+                            "highlight",
+                            "after",
+                            "clippedStart",
+                            "clippedEnd"
+                          ]
+                        }
+                      },
+                      "required": ["code", "severity", "message"]
+                    }
+                  },
+                  "editedFields": {
+                    "type": ["array", "null"],
+                    "items": {
+                      "type": "string",
+                      "enum": ["title", "subtitle", "abstract", "body"]
+                    },
+                    "description": "Fields changed by a draft edit since this import, so they no longer match the source document. Empty after an import or re-sync. Only on the draft; null elsewhere."
+                  }
+                },
+                "required": [
+                  "id",
+                  "url",
+                  "format",
+                  "filename",
+                  "syncDate",
+                  "diagnostics",
+                  "editedFields"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "description": "`myst` for MyST content, which clients render from the MyST AST; `gdoc` for the Google Docs format."
+                  }
+                },
+                "required": ["format"],
+                "description": "The format of the version's content, which tells clients how to render it. Absent when the version has no recorded format."
+              },
+              "bibliography": {
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "The names of the BibTeX files the bibliography was sent as.",
+                    "example": ["refs.bib"]
+                  },
+                  "entries": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "description": "The cited entries as CSL-JSON, by citation key. Entries the document doesn't cite are left out."
+                  }
+                },
+                "required": ["files", "entries"],
+                "description": "The version's own BibTeX files and the entries its document cites. Absent for a version without a bibliography."
+              },
+              "subjects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "subject": { "type": "string", "minLength": 1 },
+                    "subjectScheme": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["subject"]
+                },
+                "description": "The DataCite subjects stored for the publication's DOIs, which `PATCH .../id/{id}/draft` sets."
+              }
+            },
+            "required": [
+              "abstract",
+              "body",
+              "contributors",
+              "createdAt",
+              "doi",
+              "versionDoi",
+              "id",
+              "license",
+              "linkedAssets",
+              "orgs",
+              "pdfUrl",
+              "publisher",
+              "references",
+              "slug",
+              "feedbackFormEmbedSrc",
+              "socialPostsCount",
+              "socialPostsEmbedSrc",
+              "state",
+              "stats",
+              "subtitle",
+              "tags",
+              "title",
+              "versionDesc",
+              "versionNumber",
+              "versionState",
+              "versions",
+              "mediaAssets",
+              "subjects"
+            ]
+          },
+          "validationErrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": { "type": "string" },
+                "path": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      { "type": "string" },
+                      { "type": "number" },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "message": { "type": "string" },
+                "severity": { "type": "string", "enum": ["error", "warning"] },
+                "range": {
+                  "type": "object",
+                  "properties": {
+                    "startLine": { "type": "integer", "minimum": 1 },
+                    "startColumn": { "type": "integer", "minimum": 1 },
+                    "endLine": { "type": "integer", "minimum": 1 },
+                    "endColumn": { "type": "integer", "minimum": 1 }
+                  },
+                  "required": [
+                    "startLine",
+                    "startColumn",
+                    "endLine",
+                    "endColumn"
+                  ]
+                }
+              },
+              "required": ["path", "message"]
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Link" },
+            "description": "`edit`: where to edit and publish the draft in the web UI."
+          }
+        },
+        "required": ["publication", "links"]
+      },
       "GoogleDocsImportFormat": {
         "type": "object",
         "properties": {
@@ -221,6 +655,21 @@
           "settled",
           "validationErrors"
         ]
+      },
+      "PublicUser": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "username": { "type": "string" },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "avatar": { "type": ["string", "null"] },
+          "profile": { "type": ["string", "null"] },
+          "orcid": { "type": ["string", "null"] },
+          "iconColor": { "type": "string" }
+        },
+        "required": ["id", "username", "firstName", "lastName", "iconColor"],
+        "additionalProperties": false
       },
       "UrlImportSource": {
         "type": "object",
@@ -1876,9 +2325,10 @@
       "get": {
         "tags": ["publications"],
         "summary": "Get a publication's draft",
-        "description": "Viewable by a contributor, a site admin, or (once the publication has at least one org attached) any member of one of those orgs — broader than the edit permission `PATCH .../id/{id}/draft` requires. With `Accept: text/markdown; variant=myst`, the draft comes back as a MyST document built from its current fields (`title`, `subtitle`, `abstract`, `license` as an SPDX ID, `keywords` from the tags, `doi`, then the body), which `PUT .../id/{id}/draft/content` accepts back unchanged. JSON stays the default; plain `text/markdown` isn't offered. With `Accept: application/vnd.thestacks.mdast+json; schema=1; version=3`, a MyST version comes back as its MyST AST, for rendering. `schema` and `version` are optional (default: the latest) and must come before any `q`; an older `version` is migrated down, a newer one gets the latest. The AST is only sent when its type is named explicitly and preferred over the other types offered. Its `ETag` is for `If-None-Match`, not `If-Match`. The draft's AST carries `messages` and is private.",
+        "description": "Deprecated: use `GET .../{idOrSlug}/draft`. Response formats and status codes match it, but this route resolves only a publication ID, with no fallback to a slug.",
         "security": [{ "bearerAuth": [] }],
         "x-stability-level": "stable",
+        "deprecated": true,
         "parameters": [
           {
             "schema": { "type": "string" },
@@ -1910,487 +2360,7 @@
             },
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "publication": {
-                      "type": "object",
-                      "properties": {
-                        "abstract": { "type": ["string", "null"] },
-                        "body": { "type": ["string", "null"] },
-                        "contributors": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "userId": { "type": "string" },
-                              "roles": {
-                                "type": "array",
-                                "items": { "type": "string" }
-                              },
-                              "firstName": { "type": ["string", "null"] },
-                              "lastName": { "type": ["string", "null"] },
-                              "avatar": { "type": ["string", "null"] },
-                              "orcid": { "type": ["string", "null"] },
-                              "iconColor": { "type": ["string", "null"] },
-                              "inByline": { "type": ["boolean", "null"] },
-                              "priority": { "type": ["number", "null"] },
-                              "affiliations": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "orgId": { "type": "string" },
-                                    "name": { "type": "string" },
-                                    "slug": { "type": "string" },
-                                    "rorId": { "type": ["string", "null"] },
-                                    "avatar": { "type": ["string", "null"] }
-                                  },
-                                  "required": [
-                                    "orgId",
-                                    "name",
-                                    "slug",
-                                    "rorId",
-                                    "avatar"
-                                  ]
-                                }
-                              },
-                              "username": { "type": "string" }
-                            },
-                            "required": [
-                              "userId",
-                              "roles",
-                              "firstName",
-                              "lastName",
-                              "avatar",
-                              "orcid",
-                              "inByline",
-                              "priority",
-                              "affiliations",
-                              "username"
-                            ]
-                          }
-                        },
-                        "createdAt": { "type": ["string", "null"] },
-                        "doi": { "type": ["string", "null"] },
-                        "versionDoi": { "type": ["string", "null"] },
-                        "id": { "type": "string" },
-                        "license": { "type": ["string", "null"] },
-                        "linkedAssets": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "type": { "type": "string" },
-                              "url": { "type": "string" },
-                              "name": { "type": ["string", "null"] }
-                            },
-                            "required": ["type", "url", "name"]
-                          }
-                        },
-                        "orgs": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "orgId": { "type": "string" },
-                              "priority": { "type": "number" },
-                              "slug": { "type": "string" },
-                              "name": { "type": "string" },
-                              "avatar": { "type": ["string", "null"] }
-                            },
-                            "required": [
-                              "orgId",
-                              "priority",
-                              "slug",
-                              "name",
-                              "avatar"
-                            ]
-                          }
-                        },
-                        "pdfUrl": { "type": ["string", "null"] },
-                        "publisher": { "type": "string" },
-                        "references": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "url": { "type": ["string", "null"] },
-                              "text": { "type": ["string", "null"] }
-                            },
-                            "required": ["url", "text"]
-                          }
-                        },
-                        "slug": { "type": "string" },
-                        "feedbackFormEmbedSrc": { "type": ["string", "null"] },
-                        "socialPostsCount": { "type": ["number", "null"] },
-                        "socialPostsEmbedSrc": { "type": ["string", "null"] },
-                        "state": { "type": "string" },
-                        "stats": {
-                          "type": "object",
-                          "properties": {
-                            "sections": { "type": "integer" },
-                            "audio": { "type": "integer" },
-                            "images": { "type": "integer" },
-                            "videos": { "type": "integer" },
-                            "iframes": { "type": "integer" },
-                            "tables": { "type": "integer" },
-                            "citations": { "type": "integer" }
-                          },
-                          "required": [
-                            "sections",
-                            "audio",
-                            "images",
-                            "videos",
-                            "iframes",
-                            "tables",
-                            "citations"
-                          ]
-                        },
-                        "subtitle": { "type": ["string", "null"] },
-                        "tags": {
-                          "type": "array",
-                          "items": { "type": "string" }
-                        },
-                        "title": { "type": ["string", "null"] },
-                        "versionDesc": { "type": ["string", "null"] },
-                        "versionNumber": { "type": "number" },
-                        "versionState": {
-                          "type": "string",
-                          "enum": ["DRAFT", "PUBLISHED", "DELETED"],
-                          "description": "The state of this version. `DRAFT` when the response is a draft, which only its editors can read."
-                        },
-                        "versions": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": { "type": "string" },
-                              "versionNumber": { "type": "number" },
-                              "versionDesc": { "type": ["string", "null"] },
-                              "doi": { "type": ["string", "null"] },
-                              "createdAt": { "type": "string" },
-                              "importDocument": {
-                                "type": ["object", "null"],
-                                "properties": {
-                                  "id": { "type": "string" },
-                                  "url": {
-                                    "type": ["string", "null"],
-                                    "description": "Where the document was fetched from; null when a client sent it, as with MyST."
-                                  },
-                                  "format": { "type": "string" },
-                                  "filename": { "type": ["string", "null"] },
-                                  "syncDate": { "type": "string" }
-                                },
-                                "required": [
-                                  "id",
-                                  "url",
-                                  "format",
-                                  "filename",
-                                  "syncDate"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "versionNumber",
-                              "versionDesc",
-                              "doi",
-                              "createdAt",
-                              "importDocument"
-                            ]
-                          }
-                        },
-                        "mediaAssets": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": { "type": "string" },
-                              "byteSize": { "type": "integer" },
-                              "mimeType": { "type": "string" },
-                              "kind": {
-                                "type": "string",
-                                "enum": ["audio", "file", "image", "video"]
-                              },
-                              "publicUrl": { "type": "string" },
-                              "width": { "type": ["integer", "null"] },
-                              "height": { "type": ["integer", "null"] },
-                              "durationMs": { "type": ["number", "null"] },
-                              "rotation": { "type": ["integer", "null"] }
-                            },
-                            "required": [
-                              "id",
-                              "byteSize",
-                              "mimeType",
-                              "kind",
-                              "publicUrl",
-                              "width",
-                              "height",
-                              "durationMs",
-                              "rotation"
-                            ]
-                          }
-                        },
-                        "importDocument": {
-                          "type": "object",
-                          "properties": {
-                            "id": { "type": "string" },
-                            "url": {
-                              "type": ["string", "null"],
-                              "description": "Where the document was fetched from; null when a client sent it, as with MyST."
-                            },
-                            "format": { "type": "string" },
-                            "filename": { "type": ["string", "null"] },
-                            "syncDate": { "type": "string" },
-                            "diagnostics": {
-                              "type": ["array", "null"],
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "code": { "type": "string" },
-                                  "severity": {
-                                    "type": "string",
-                                    "enum": ["error", "warning"]
-                                  },
-                                  "message": { "type": "string" },
-                                  "path": {
-                                    "type": "array",
-                                    "items": {
-                                      "anyOf": [
-                                        { "type": "string" },
-                                        { "type": "number" }
-                                      ]
-                                    },
-                                    "default": []
-                                  },
-                                  "range": {
-                                    "type": "object",
-                                    "properties": {
-                                      "startLine": {
-                                        "type": "integer",
-                                        "minimum": 1
-                                      },
-                                      "startColumn": {
-                                        "type": "integer",
-                                        "minimum": 1
-                                      },
-                                      "endLine": {
-                                        "type": "integer",
-                                        "minimum": 1
-                                      },
-                                      "endColumn": {
-                                        "type": "integer",
-                                        "minimum": 1
-                                      }
-                                    },
-                                    "required": [
-                                      "startLine",
-                                      "startColumn",
-                                      "endLine",
-                                      "endColumn"
-                                    ]
-                                  },
-                                  "excerpt": {
-                                    "type": "object",
-                                    "properties": {
-                                      "startLine": {
-                                        "type": "integer",
-                                        "minimum": 1
-                                      },
-                                      "before": { "type": "string" },
-                                      "highlight": {
-                                        "type": "object",
-                                        "properties": {
-                                          "start": { "type": "string" },
-                                          "omittedChars": {
-                                            "type": "integer",
-                                            "minimum": 0
-                                          },
-                                          "omittedLines": {
-                                            "type": "integer",
-                                            "minimum": 0
-                                          },
-                                          "end": { "type": "string" }
-                                        },
-                                        "required": [
-                                          "start",
-                                          "omittedChars",
-                                          "omittedLines",
-                                          "end"
-                                        ]
-                                      },
-                                      "after": { "type": "string" },
-                                      "clippedStart": { "type": "boolean" },
-                                      "clippedEnd": { "type": "boolean" }
-                                    },
-                                    "required": [
-                                      "startLine",
-                                      "before",
-                                      "highlight",
-                                      "after",
-                                      "clippedStart",
-                                      "clippedEnd"
-                                    ]
-                                  }
-                                },
-                                "required": ["code", "severity", "message"]
-                              }
-                            },
-                            "editedFields": {
-                              "type": ["array", "null"],
-                              "items": {
-                                "type": "string",
-                                "enum": [
-                                  "title",
-                                  "subtitle",
-                                  "abstract",
-                                  "body"
-                                ]
-                              },
-                              "description": "Fields changed by a draft edit since this import, so they no longer match the source document. Empty after an import or re-sync. Only on the draft; null elsewhere."
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "url",
-                            "format",
-                            "filename",
-                            "syncDate",
-                            "diagnostics",
-                            "editedFields"
-                          ]
-                        },
-                        "content": {
-                          "type": "object",
-                          "properties": {
-                            "format": {
-                              "type": "string",
-                              "description": "`myst` for MyST content, which clients render from the MyST AST; `gdoc` for the Google Docs format."
-                            }
-                          },
-                          "required": ["format"],
-                          "description": "The format of the version's content, which tells clients how to render it. Absent when the version has no recorded format."
-                        },
-                        "bibliography": {
-                          "type": "object",
-                          "properties": {
-                            "files": {
-                              "type": "array",
-                              "items": { "type": "string" },
-                              "description": "The names of the BibTeX files the bibliography was sent as.",
-                              "example": ["refs.bib"]
-                            },
-                            "entries": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "type": "object",
-                                "additionalProperties": {}
-                              },
-                              "description": "The cited entries as CSL-JSON, by citation key. Entries the document doesn't cite are left out."
-                            }
-                          },
-                          "required": ["files", "entries"],
-                          "description": "The version's own BibTeX files and the entries its document cites. Absent for a version without a bibliography."
-                        },
-                        "subjects": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "subject": { "type": "string", "minLength": 1 },
-                              "subjectScheme": {
-                                "type": "string",
-                                "minLength": 1
-                              }
-                            },
-                            "required": ["subject"]
-                          },
-                          "description": "The DataCite subjects stored for the publication's DOIs, which `PATCH .../id/{id}/draft` sets."
-                        }
-                      },
-                      "required": [
-                        "abstract",
-                        "body",
-                        "contributors",
-                        "createdAt",
-                        "doi",
-                        "versionDoi",
-                        "id",
-                        "license",
-                        "linkedAssets",
-                        "orgs",
-                        "pdfUrl",
-                        "publisher",
-                        "references",
-                        "slug",
-                        "feedbackFormEmbedSrc",
-                        "socialPostsCount",
-                        "socialPostsEmbedSrc",
-                        "state",
-                        "stats",
-                        "subtitle",
-                        "tags",
-                        "title",
-                        "versionDesc",
-                        "versionNumber",
-                        "versionState",
-                        "versions",
-                        "mediaAssets",
-                        "subjects"
-                      ]
-                    },
-                    "validationErrors": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "code": { "type": "string" },
-                          "path": {
-                            "type": "array",
-                            "items": {
-                              "anyOf": [
-                                { "type": "string" },
-                                { "type": "number" },
-                                { "type": "null" }
-                              ]
-                            }
-                          },
-                          "message": { "type": "string" },
-                          "severity": {
-                            "type": "string",
-                            "enum": ["error", "warning"]
-                          },
-                          "range": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": { "type": "integer", "minimum": 1 },
-                              "startColumn": {
-                                "type": "integer",
-                                "minimum": 1
-                              },
-                              "endLine": { "type": "integer", "minimum": 1 },
-                              "endColumn": { "type": "integer", "minimum": 1 }
-                            },
-                            "required": [
-                              "startLine",
-                              "startColumn",
-                              "endLine",
-                              "endColumn"
-                            ]
-                          }
-                        },
-                        "required": ["path", "message"]
-                      }
-                    },
-                    "links": {
-                      "type": "array",
-                      "items": { "$ref": "#/components/schemas/Link" },
-                      "description": "`edit`: where to edit and publish the draft in the web UI."
-                    }
-                  },
-                  "required": ["publication", "links"]
-                }
+                "schema": { "$ref": "#/components/schemas/GetDraftResponse" }
               },
               "text/markdown; variant=myst": {
                 "schema": {
@@ -6311,6 +6281,365 @@
         }
       }
     },
+    "/publications/{idOrSlug}/draft": {
+      "get": {
+        "tags": ["publications"],
+        "summary": "Get a publication's draft",
+        "description": "Viewable by a contributor, a site admin, or (once the publication has at least one org attached) any member of one of those orgs — broader than the edit permission `PATCH .../id/{id}/draft` requires. With `Accept: text/markdown; variant=myst`, the draft comes back as a MyST document built from its current fields (`title`, `subtitle`, `abstract`, `license` as an SPDX ID, `keywords` from the tags, `doi`, then the body), which `PUT .../id/{id}/draft/content` accepts back unchanged. JSON stays the default; plain `text/markdown` isn't offered. With `Accept: application/vnd.thestacks.mdast+json; schema=1; version=3`, a MyST version comes back as its MyST AST, for rendering. `schema` and `version` are optional (default: the latest) and must come before any `q`; an older `version` is migrated down, a newer one gets the latest. The AST is only sent when its type is named explicitly and preferred over the other types offered. Its `ETag` is for `If-None-Match`, not `If-Match`. The draft's AST carries `messages` and is private. A publication whose slug is `id` or `p` (allowed for slugs from before v1) must be looked up by its ULID here, because the literal `.../id/...` and `.../p/...` routes take precedence.",
+        "security": [{ "bearerAuth": [] }],
+        "x-stability-level": "stable",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The publication's ID or its slug. An ID is matched in any case and with hyphens, as a ULID; a match on the normalized ID wins over an exact slug match.",
+              "example": "01KX2C5W4Q8T3VZ9M6N7P1R0BD"
+            },
+            "required": true,
+            "description": "The publication's ID or its slug. An ID is matched in any case and with hyphens, as a ULID; a match on the normalized ID wins over an exact slug match.",
+            "name": "idOrSlug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The draft. `validationErrors` reports publish-readiness even though this is a read — it's the same non-blocking echo `PATCH .../id/{id}/draft` returns.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "description": "The draft's ETag, for `If-Match` on `PUT .../id/{id}/draft/content`."
+                },
+                "required": true,
+                "description": "The draft's ETag, for `If-Match` on `PUT .../id/{id}/draft/content`."
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "description": "Includes `Accept`: the representation depends on it."
+                },
+                "required": true,
+                "description": "Includes `Accept`: the representation depends on it."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GetDraftResponse" }
+              },
+              "text/markdown; variant=myst": {
+                "schema": {
+                  "type": "string",
+                  "description": "The draft as a MyST document."
+                }
+              },
+              "application/vnd.thestacks.mdast+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "description": "The version of this wrapper and of Raven's conventions inside the tree. Request one with the `schema` parameter of `Accept`."
+                    },
+                    "version": {
+                      "type": "integer",
+                      "description": "The MyST AST version, as `myst-migrate` counts it (`MIGRATIONS.length`). Request an older one with the `version` parameter of `Accept`; a client on a newer version upgrades the tree with `migrate()`."
+                    },
+                    "tree": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "description": "The MyST AST (`myst-spec`): a root with two blocks, `data.part` `\"abstract\"` and `\"body\"`. Nodes carry deterministic `key`s and no `position`; math is not pre-rendered; `cite` nodes are labelled with the reference URL and numbered."
+                    },
+                    "citations": {
+                      "type": "object",
+                      "properties": {
+                        "order": {
+                          "type": "array",
+                          "items": { "type": "string" },
+                          "description": "Reference URLs in citation order; a `cite` node's `enumerator` is its position here, counting from 1."
+                        }
+                      },
+                      "required": ["order"]
+                    },
+                    "frontmatter": {
+                      "type": "object",
+                      "properties": {
+                        "math": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": { "macro": { "type": "string" } },
+                            "required": ["macro"],
+                            "additionalProperties": {}
+                          },
+                          "description": "LaTeX macros by name (`\\R`), from the document's `math` frontmatter, for rendering its math with KaTeX."
+                        }
+                      },
+                      "description": "The frontmatter needed to render the tree. Absent when there is none."
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "severity": {
+                            "type": "string",
+                            "enum": ["error", "warning"]
+                          },
+                          "message": { "type": "string" },
+                          "part": {
+                            "type": "string",
+                            "enum": ["abstract", "body"]
+                          },
+                          "line": {
+                            "type": "integer",
+                            "description": "Counting from 1 within `part`. For inline content, the line its paragraph starts on."
+                          }
+                        },
+                        "required": ["severity", "message"]
+                      },
+                      "description": "Problems found while building; drafts only."
+                    }
+                  },
+                  "required": ["schema", "version", "tree", "citations"],
+                  "description": "The `application/vnd.thestacks.mdast+json` representation, for rendering MyST publications."
+                }
+              }
+            }
+          },
+          "304": { "description": "The AST matches `If-None-Match`." },
+          "401": {
+            "description": "No authenticated session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "auth": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "required": ["auth"],
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user does not have view permission on this publication's draft.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "auth": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "required": ["auth"],
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No publication exists for the given ID or slug, or it has no draft.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "publication": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        },
+                        "draft": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "`Accept` asks for plain `text/markdown`, which isn't offered (use `text/markdown; variant=myst`); or for the MyST AST of a draft that is not MyST, with an unsupported `schema` or a malformed parameter, or while the AST is switched off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "root": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "required": ["root"],
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MyST was requested, but the draft comes from a Google Doc, whose body isn't standard MyST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "draft": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "required": ["draft"],
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request's path parameters, query, headers, cookies, or body failed validation. Or: the AST could not be built, or the abstract and body are too large for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["validation_error"]
+                        },
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": { "type": "string" },
+                              "path": {
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    { "type": "string" },
+                                    { "type": "number" },
+                                    { "type": "null" }
+                                  ]
+                                }
+                              },
+                              "message": { "type": "string" },
+                              "severity": {
+                                "type": "string",
+                                "enum": ["error", "warning"]
+                              },
+                              "range": {
+                                "type": "object",
+                                "properties": {
+                                  "startLine": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "startColumn": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "endLine": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "endColumn": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  }
+                                },
+                                "required": [
+                                  "startLine",
+                                  "startColumn",
+                                  "endLine",
+                                  "endColumn"
+                                ]
+                              }
+                            },
+                            "required": ["path", "message"]
+                          }
+                        },
+                        "error": { "type": "string" }
+                      },
+                      "required": ["type", "errors", "error"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["application_error"]
+                        },
+                        "errors": {
+                          "type": "object",
+                          "properties": {
+                            "root": {
+                              "type": "object",
+                              "properties": { "message": { "type": "string" } },
+                              "required": ["message"]
+                            }
+                          },
+                          "required": ["root"],
+                          "minProperties": 1
+                        }
+                      },
+                      "required": ["type", "errors"]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["users"],
@@ -6367,16 +6696,18 @@
                         "properties": {
                           "id": { "type": "string" },
                           "username": { "type": "string" },
-                          "email": {
-                            "type": ["string", "null"],
-                            "format": "email"
-                          },
                           "firstName": { "type": "string" },
                           "lastName": { "type": "string" },
                           "avatar": { "type": ["string", "null"] },
                           "profile": { "type": ["string", "null"] },
                           "orcid": { "type": ["string", "null"] },
-                          "iconColor": { "type": "string" }
+                          "iconColor": { "type": "string" },
+                          "email": {
+                            "type": ["string", "null"],
+                            "format": "email",
+                            "deprecated": true,
+                            "description": "Never returned. Emails are not exposed to other users."
+                          }
                         },
                         "required": [
                           "id",
@@ -6391,6 +6722,116 @@
                     "pagination": { "$ref": "#/components/schemas/Pagination" }
                   },
                   "required": ["items", "pagination"]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request's path parameters, query, headers, cookies, or body failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["validation_error"] },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": { "type": "string" },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                { "type": "string" },
+                                { "type": "number" },
+                                { "type": "null" }
+                              ]
+                            }
+                          },
+                          "message": { "type": "string" },
+                          "severity": {
+                            "type": "string",
+                            "enum": ["error", "warning"]
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "startLine": { "type": "integer", "minimum": 1 },
+                              "startColumn": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "endLine": { "type": "integer", "minimum": 1 },
+                              "endColumn": { "type": "integer", "minimum": 1 }
+                            },
+                            "required": [
+                              "startLine",
+                              "startColumn",
+                              "endLine",
+                              "endColumn"
+                            ]
+                          }
+                        },
+                        "required": ["path", "message"]
+                      }
+                    },
+                    "error": { "type": "string" }
+                  },
+                  "required": ["type", "errors", "error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get a user",
+        "description": "A user's public profile. Only ACTIVE and SITE_ADMIN users are found; a user in any other state, such as MODERATED or DELETED, is a 404.",
+        "x-stability-level": "stable",
+        "parameters": [
+          {
+            "schema": { "type": "string" },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicUser" }
+              }
+            }
+          },
+          "404": {
+            "description": "No ACTIVE or SITE_ADMIN user exists for the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string", "enum": ["application_error"] },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "object",
+                          "properties": { "message": { "type": "string" } },
+                          "required": ["message"]
+                        }
+                      },
+                      "required": ["user"],
+                      "minProperties": 1
+                    }
+                  },
+                  "required": ["type", "errors"]
                 }
               }
             }

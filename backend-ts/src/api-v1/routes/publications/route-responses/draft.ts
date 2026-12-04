@@ -4,13 +4,15 @@ import { PatchPublicationStrictSchema } from "#v1/routes/publications/route-requ
 import { z } from "@hono/zod-openapi";
 import { DraftPublicationResponseSchema } from "./publication.js";
 
-export const GetDraftResponseSchema = z.object({
-  publication: DraftPublicationResponseSchema,
-  validationErrors: z.array(ValidationIssueSchema).optional(),
-  links: LinksSchema.openapi({
-    description: "`edit`: where to edit and publish the draft in the web UI.",
-  }),
-});
+export const GetDraftResponseSchema = z
+  .object({
+    publication: DraftPublicationResponseSchema,
+    validationErrors: z.array(ValidationIssueSchema).optional(),
+    links: LinksSchema.openapi({
+      description: "`edit`: where to edit and publish the draft in the web UI.",
+    }),
+  })
+  .openapi("GetDraftResponse");
 
 const FieldKeysSchema = PatchPublicationStrictSchema.keyof();
 
