@@ -3,13 +3,11 @@
     "items": [
       {
         "avatar": null,
-        "created_at": "<<datetime>>",
         "first_name": "Alice",
         "id": "<<integer>>",
         "last_name": "Example",
         "orcid": null,
         "profile": null,
-        "updated_at": "<<datetime>>",
         "username": "alice"
       }
     ],

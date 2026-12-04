@@ -7,7 +7,7 @@ import { sql, type SQL } from "drizzle-orm";
 // out `email`: these routes are unauthenticated, so anything here is readable
 // by anyone. Routes that may show a user their own email select it separately
 // (see `canSeeUserEmail`).
-export const PUBLIC_USER_FIELDS = sql`id_int, username, first_name, last_name, image as avatar, profile, orcid, created_at, updated_at`;
+export const PUBLIC_USER_FIELDS = sql`id_int, username, first_name, last_name, image as avatar, profile, orcid`;
 
 export class UsersRepository {
   private db: ReturnType<typeof getDb>;

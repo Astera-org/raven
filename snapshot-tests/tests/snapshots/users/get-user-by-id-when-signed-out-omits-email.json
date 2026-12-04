@@ -1,13 +1,11 @@
 {
   "body": {
     "avatar": null,
-    "created_at": "<<datetime>>",
     "first_name": "Bob",
     "id": "<<integer>>",
     "last_name": "Example",
     "orcid": null,
     "profile": null,
-    "updated_at": "<<datetime>>",
     "username": "bob"
   },
   "bodyKind": "json",
