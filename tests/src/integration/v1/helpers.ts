@@ -417,9 +417,9 @@ export async function seedComparedPublication(
   return { ...pub, canonicalDoi, versionDoi };
 }
 
-export async function getUserId(username: string): Promise<number> {
-  const rows = await query<{ id: number }>(
-    `SELECT id_int as id FROM users WHERE username = ${escape(username)}`
+export async function getUserId(username: string): Promise<string> {
+  const rows = await query<{ id: string }>(
+    `SELECT id FROM users WHERE username = ${escape(username)}`
   );
   expect(rows[0]).toBeDefined();
   return rows[0]!.id;

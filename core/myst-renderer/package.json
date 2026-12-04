@@ -55,6 +55,6 @@
     "prettier": "catalog:",
     "typescript": "^5.5.0",
     "typescript-eslint": "catalog:",
-    "vitest": "^4.0.18"
+    "vitest": "catalog:"
   }
 }

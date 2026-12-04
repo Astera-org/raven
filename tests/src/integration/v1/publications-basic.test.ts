@@ -2773,32 +2773,26 @@ describe("full create-publication flow (mirrors thestacks.org UI)", () => {
       versionNumber: 1,
     });
 
-    describe("verify publication", () => {
-      it(async () => {
-        // Verify the published publication reflects every step of the flow.
-        const finalResp = await new TestApiClient().get(
-          `/api/v1/publications/p/${slug}`
-        );
-        expect(finalResp.status).toBe(200);
-        const pub = finalResp.body.publication;
-        expect(pub.state).toBe("PUBLISHED");
-        expect(pub.title).toBe("Full Flow Publication");
-        expect(pub.body).toBe("Final body content.");
-        expect([...pub.tags].sort()).toEqual(["biology", "genomics"]);
-        expect(pub.linked_assets).toHaveLength(1);
-        expect(pub.linked_assets[0].url).toBe("https://example.com/DaTa.csv");
-        expect(
-          pub.orgs.some((o: { slug: string }) => o.slug === "full-flow-pub-org")
-        ).toBe(true);
-        const contributor = pub.contributors.find(
-          (c: { user_id: number }) => c.user_id === contribUserId
-        );
-        expect(contributor).toBeDefined();
-        expect(contributor.affiliations[0].slug).toBe(
-          "full-flow-affiliation-org"
-        );
-      });
-    });
+    // Verify the published publication reflects every step of the flow.
+    const finalResp = await new TestApiClient().get(
+      `/api/v1/publications/p/${slug}`
+    );
+    expect(finalResp.status).toBe(200);
+    const pub = finalResp.body.publication;
+    expect(pub.state).toBe("PUBLISHED");
+    expect(pub.title).toBe("Full Flow Publication");
+    expect(pub.body).toBe("Final body content.");
+    expect([...pub.tags].sort()).toEqual(["biology", "genomics"]);
+    expect(pub.linkedAssets).toHaveLength(1);
+    expect(pub.linkedAssets[0].url).toBe("https://example.com/DaTa.csv");
+    expect(
+      pub.orgs.some((o: { slug: string }) => o.slug === "full-flow-pub-org")
+    ).toBe(true);
+    const contributor = pub.contributors.find(
+      (c: { userId: string }) => c.userId === contribUserId
+    );
+    expect(contributor).toBeDefined();
+    expect(contributor.affiliations[0].slug).toBe("full-flow-affiliation-org");
   });
 });
 

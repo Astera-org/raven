@@ -43,15 +43,10 @@ export default async function setup(project: TestProject) {
   return stopAll;
 }
 
-// Mirrors how Vitest sizes the forks pool, so there is one harness for every
+// Mirrors how Vitest sizes the worker pool, so there is one harness for every
 // VITEST_POOL_ID a worker can be given.
 function countWorkerSlots(project: TestProject): number {
-  const { config } = project;
-  const forks = config.poolOptions?.forks;
-  if (forks?.singleFork || !config.fileParallelism) return 1;
-  return (
-    forks?.maxForks ??
-    config.maxWorkers ??
-    Math.max(availableParallelism() - 1, 1)
-  );
+  const { maxWorkers } = project.config;
+  if (typeof maxWorkers === "number") return maxWorkers;
+  return availableParallelism();
 }

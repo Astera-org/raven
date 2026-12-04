@@ -1,5 +1,14 @@
 import type { Config } from "#src/config.js";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type pino from "pino";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from "vitest";
 
 const mocks = vi.hoisted(() => ({ getConfig: vi.fn() }));
 
@@ -57,7 +66,7 @@ function sentForm(fetchMock: ReturnType<typeof vi.fn>): URLSearchParams {
   return new URLSearchParams(init.body as string);
 }
 
-function loggedForm(infoSpy: ReturnType<typeof vi.spyOn>) {
+function loggedForm(infoSpy: Mock<pino.LogFn>) {
   const call = infoSpy.mock.calls.find(
     ([, message]) => message === "Email sent to log."
   );
@@ -66,7 +75,7 @@ function loggedForm(infoSpy: ReturnType<typeof vi.spyOn>) {
 }
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let infoSpy: ReturnType<typeof vi.spyOn>;
+let infoSpy: Mock<pino.LogFn>;
 
 beforeEach(() => {
   fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));

@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
     plugins: [tailwindcss(), reactRouter()],
     resolve: {
       alias: {
-        "~": path.resolve(__dirname, "./app"),
+        "~": path.resolve(import.meta.dirname, "./app"),
       },
     },
     server: {

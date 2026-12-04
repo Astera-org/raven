@@ -105,35 +105,35 @@ Dolor sit amet consectetur adipiscing ([Figure 1](#train-set)) elit Sed2-do eius
 Enim ad minim veniam quis nostrud exercitation, ullamco laboris nisi :[ut](https://doi.org/10.5555/mock.35), aliquip ex ea commodo consequat, duis aute irure dolor in (reprehenderit in voluptate), velit esse cillum dolore eu fugiat 10 nulla pariatur excepteur sint (occaecat cupidatat 10-non- proident sunt). In culpa qui officia 27-deserunt mollit anim id est laborum lorem ipsum dolor sit amet Consectetur :[adipiscing](https://doi.org/10.5555/mock.36) elit 18 Sed do-eiusmod tempor incididunt ut labore et_2016 dolore magna :[aliqua](https://doi.org/10.5555/mock.37); Ut 1 enim ad 27. Minim veniam quis nostrud 37-exercitation ullamco laboris nisi ut aliquip 24-ex ea Commodo-Consequat duis aute irure dolor in :[reprehenderit](https://doi.org/10.5555/mock.38), in 8-voluptate velit esse cillum dolore eu :[fugiat](https://doi.org/10.5555/mock.39), nulla pariatur 5-excepteur sint occaecat cupidatat non proident sunt (in-culpa, qui, officia, deserunt, mollit anim-id). Est laborum lorem ipsum dolor sit amet consectetur 20 adipiscing elit sed do eiusmod tempor-incididunt ut. Labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation 27 ullamco laboris, nisi ut aliquip ex ea commodo consequat duis-aute irure dolor in reprehenderit-in voluptate velit. Esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident/sunt in culpa, qui officia deserunt mollit anim id est laborum lorem ipsum dolor.
 
 ::::::figure{id="node_feats Give the table a brief working name, e.g., “strains,” and add inline fig refs as  (e.g., ) — avoid “Table X” in case order changes" type="table" label="Table 1"}
-| **Sit**    | **Amet**                           | **Consectetur adipiscing elit**                                                     |
-| ---------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
-| Sed        | `do`                             | eiusmod tempor incididunt φ                                                         |
-| Ut         | `labore`                         | et dolore magna ψ                                                                   |
-| Aliqua     | `ut`                             | enim-ad minim veniam                                                                |
-| Quis       | `nostrud`                        | exercitation ullamco laboris (Nisi ut aliquip ex ea-commodo consequat)              |
-| Duis       | `Aute_Irure_1_dolor`          | in reprehenderit In-Voluptate → Velit=Esse cillum-dolore eu (fugiat nulla pariatur) |
-| Excepteur  | `Sint_Occaecat_1_cupidatat`   | non proident Sunt=In ← Culpa-Qui officia-deserunt mollit (anim id est)              |
-| Laborum    | `Lorem_Ipsum_2_dolor`         | sit amet Consectetur-Adipiscing → Elit=Sed do-eiusmod tempor                        |
-| Incididunt | `Ut_Labore_2_et`              | dolore magna Aliqua=Ut ← Enim-Ad minim-veniam quis                                  |
-| Nostrud    | `exercitation_ullamco`          | laboris-nisi Ut-aliquip ex ea commodo consequat duis                                |
-| Aute       | `irure_dolor`                   | in reprehenderit in Voluptate velit esse cillum dolore eu                           |
-| Fugiat     | `nulla_pariatur`                | excepteur sint occaecat Cupidatat                                                   |
-| Non        | `proident_sunt`                 | In-Culpa qui officia (deserunt mollit)                                              |
+| **Sit**    | **Amet**                         | **Consectetur adipiscing elit**                                                     |
+| ---------- | -------------------------------- | ----------------------------------------------------------------------------------- |
+| Sed        | `do`                           | eiusmod tempor incididunt φ                                                         |
+| Ut         | `labore`                       | et dolore magna ψ                                                                   |
+| Aliqua     | `ut`                           | enim-ad minim veniam                                                                |
+| Quis       | `nostrud`                      | exercitation ullamco laboris (Nisi ut aliquip ex ea-commodo consequat)              |
+| Duis       | `Aute_Irure_1_dolor`           | in reprehenderit In-Voluptate → Velit=Esse cillum-dolore eu (fugiat nulla pariatur) |
+| Excepteur  | `Sint_Occaecat_1_cupidatat`    | non proident Sunt=In ← Culpa-Qui officia-deserunt mollit (anim id est)              |
+| Laborum    | `Lorem_Ipsum_2_dolor`          | sit amet Consectetur-Adipiscing → Elit=Sed do-eiusmod tempor                        |
+| Incididunt | `Ut_Labore_2_et`               | dolore magna Aliqua=Ut ← Enim-Ad minim-veniam quis                                  |
+| Nostrud    | `exercitation_ullamco`         | laboris-nisi Ut-aliquip ex ea commodo consequat duis                                |
+| Aute       | `irure_dolor`                  | in reprehenderit in Voluptate velit esse cillum dolore eu                           |
+| Fugiat     | `nulla_pariatur`               | excepteur sint occaecat Cupidatat                                                   |
+| Non        | `proident_sunt`                | In-Culpa qui officia (deserunt mollit)                                              |
 | Anim       | `id_est_laborum`               | lorem-ipsum dolor sit amet Consectetur                                              |
-| Adipiscing | `elit_sed_do_eiusmod4`        | tempor-incididunt ut                                                                |
+| Adipiscing | `elit_sed_do_eiusmod4`         | tempor-incididunt ut                                                                |
 | Labore     | `et_dolore_magna`              | aliqua-ut (enim) ad                                                                 |
-| Minim      | `veniam_quis`                   | Nostrud exercitation ullamco laboris nisi-ut aliquip                                |
-| Ex         | `ea_commodo`                    | consequat duis aute irure dolor-in ψ reprehenderit                                  |
+| Minim      | `veniam_quis`                  | Nostrud exercitation ullamco laboris nisi-ut aliquip                                |
+| Ex         | `ea_commodo`                   | consequat duis aute irure dolor-in ψ reprehenderit                                  |
 | In         | `voluptate_velit_esse`         | cillum-dolore eu-fugiat nulla pariatur                                              |
 | Excepteur  | `sint_occaecat_cupidatat`      | non-proident sunt-in culpa qui                                                      |
 | Officia    | `deserunt_mollit_anim`         | id-est laborum lorem                                                                |
-| Ipsum      | `dolor_sit`                     | amet-consectetur adipiscing elit                                                    |
-| Sed        | `do`                             | eiusmod-tempor (ω incididunt) ut labore                                             |
-| Et         | `dolore_magna`                  | Aliqua ut enim-ad minim veniam quis                                                 |
+| Ipsum      | `dolor_sit`                    | amet-consectetur adipiscing elit                                                    |
+| Sed        | `do`                           | eiusmod-tempor (ω incididunt) ut labore                                             |
+| Et         | `dolore_magna`                 | Aliqua ut enim-ad minim veniam quis                                                 |
 | Nostrud    | `exercitation_ullamco_laboris` | nisi ut aliquip ex ea commodo consequat φ duis ψ                                    |
-| Aute       | `irure`                          | dolor-in-reprehenderit in voluptate (velit-esse cillum)                             |
-| Dolore     | `eu_fugiat`                     | Nulla φ/ψ pariatur, excepteur-sint occaecat                                         |
-| Cupidatat  | `non`                            | proident sunt in-culpa Qui officia                                                  |
+| Aute       | `irure`                        | dolor-in-reprehenderit in voluptate (velit-esse cillum)                             |
+| Dolore     | `eu_fugiat`                    | Nulla φ/ψ pariatur, excepteur-sint occaecat                                         |
+| Cupidatat  | `non`                          | proident sunt in-culpa Qui officia                                                  |
 
 :::::figcaption
 **Table 1.** **Deserunt mollit anim id**
@@ -173,10 +173,10 @@ Laborum ([Figure 3](#model-arch)) lorem ipsum dolor-sit amet consectetur adipisc
 | Anim id         | 128 (est laborum)                                                                                                                                               |
 | Lorem           | Ipsum, 3 dolor, 16 sit (16/amet → 256 consectetur) → 128 adipiscing; elit β sed; do eiusmod-tempor incididunt; ut labore 0.1, et 0.2                            |
 | Dolore magna    | Aliqua, 5 ut, 16 enim; ad → minim Veniam quis-nostrud; exercitation ullamco/laboris-nisi ut + 1 aliquip ex; ea-commodo consequat 2.5; duis aute 0.15, irure 0.2 |
-| Dolor           | in reprehenderit-in Voluptate (velit 128): esse-cillum dolore, eu fugiat nulla pariatur (excepteur sint); occaecat 0.2                                         |
+| Dolor           | in reprehenderit-in Voluptate (velit 128): esse-cillum dolore, eu fugiat nulla pariatur (excepteur sint); occaecat 0.2                                          |
 | Cupidatat non   | 27-proident (9 Sunt/in + 18 Culpa qui-officia deserunt)                                                                                                         |
 | Mollit anim     | 37-id (24 est Laborum-Lorem + 8 ipsum dolor-sit + 5 amet); consectetur adipiscing elit sed-do eiusmod tempor, incididunt ut                                     |
-| Labore          | et dolore (γ = 1.25) + Magna + aliqua-ut enim-ad + β·Minim; veniam quis λ_nostrud = λ_exercitation = λ_ullamco = 1.0                                         |
+| Labore          | et dolore (γ = 1.25) + Magna + aliqua-ut enim-ad + β·Minim; veniam quis λ_nostrud = λ_exercitation = λ_ullamco = 1.0                                            |
 | Laboris         | nisi ut aliquip, ex ea commodo; β consequat 0 → 0.5 duis 100 aute                                                                                               |
 | Irure           | Dolor, in reprehenderit 0.001, in voluptate 0.001                                                                                                               |
 | Velit esse      | Cillum, dolore eu Fugiat nulla pariatur                                                                                                                         |

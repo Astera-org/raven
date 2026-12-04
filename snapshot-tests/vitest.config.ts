@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@harness": resolve(__dirname, "tests/harness"),
+      "@harness": resolve(import.meta.dirname, "tests/harness"),
     },
   },
   test: {
@@ -15,14 +15,7 @@ export default defineConfig({
     // (default in vitest 2.x) is important so process-level globals stay isolated.
     globalSetup: ["tests/harness/setup.ts"],
     pool: "forks",
-    poolOptions: {
-      forks: {
-        // Cap concurrency so we don't spawn too many MySQL containers at once.
-        // Tune up once we have more endpoints under test.
-        maxForks: 2,
-        minForks: 1,
-      },
-    },
+    maxWorkers: 2,
     // Files within a worker run sequentially -- tests reset DB state between
     // each test, which would race if tests in the same worker ran in parallel.
     fileParallelism: true,
