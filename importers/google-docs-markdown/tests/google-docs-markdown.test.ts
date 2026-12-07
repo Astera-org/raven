@@ -3,6 +3,7 @@ import {
   MaximumDirectiveDepthError,
 } from "#src/errors/MaximumDirectiveDepthError.js";
 import {
+  GOOGLE_DOC_URL_PATTERN,
   importGoogleDoc,
   isGoogleDocUrl,
   type GoogleDocImportOptions,
@@ -93,6 +94,19 @@ describe("isGoogleDocUrl", () => {
     ).toBe(false);
     expect(isGoogleDocUrl(new URL("https://example.com/document/d/abc"))).toBe(
       false
+    );
+  });
+
+  it.each([
+    DOC_URL,
+    "https://docs.google.com/document/d/abc123",
+    "https://docs.google.com/document/d/abc123/edit?usp=sharing#heading=h.1",
+    "https://docs.google.com/document/d/",
+    "https://docs.google.com/spreadsheets/d/abc123/edit",
+    "https://example.com/document/d/abc123",
+  ])("agrees with GOOGLE_DOC_URL_PATTERN on %s", (url) => {
+    expect(new URLPattern(GOOGLE_DOC_URL_PATTERN).test(url)).toBe(
+      isGoogleDocUrl(new URL(url))
     );
   });
 });

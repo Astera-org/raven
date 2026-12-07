@@ -33,6 +33,14 @@
 //                              multi-megabyte export with 7 embedded PNGs. The backend reaches
 //                              this via DEV_GOOGLE_DOCS_ORIGIN_OVERRIDE,
 //                              since it fetches docs.google.com over https.
+//   POST /token              - Google's OAuth token endpoint for service
+//                              accounts. Answers a JWT-bearer assertion signed
+//                              by SERVICE_ACCOUNT_PUBLIC_KEY's private key,
+//                              issued by SERVICE_ACCOUNT_EMAIL for the
+//                              drive.readonly scope, with an access token, and
+//                              anything else with 400 invalid_grant. The
+//                              backend reaches this via
+//                              DEV_GOOGLE_OAUTH_ORIGIN_OVERRIDE.
 //
 // Test-control surface:
 //   GET  /_mock/health        - liveness check for the container healthcheck
@@ -45,6 +53,7 @@
 //                               simulating the upstream file being replaced
 "use strict";
 
+const crypto = require("node:crypto");
 const http = require("node:http");
 const { readFile } = require("node:fs/promises");
 const path = require("node:path");
@@ -55,6 +64,12 @@ const GOOGLE_DOCS_FIXTURES_DIR =
   process.env.GOOGLE_DOCS_FIXTURES_DIR ?? "/google-docs-fixtures";
 const GOOGLE_DOC_EXPORT_PATH = /^\/document\/d\/([^/]+)\/export$/;
 const DEFAULT_LAST_MODIFIED = new Date("2024-01-01T00:00:00Z").toUTCString();
+const SERVICE_ACCOUNT_EMAIL = process.env.SERVICE_ACCOUNT_EMAIL ?? "";
+const SERVICE_ACCOUNT_PUBLIC_KEY = process.env.SERVICE_ACCOUNT_PUBLIC_KEY
+  ? crypto.createPublicKey(process.env.SERVICE_ACCOUNT_PUBLIC_KEY)
+  : null;
+const JWT_BEARER_GRANT = "urn:ietf:params:oauth:grant-type:jwt-bearer";
+const DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
 
 const CONTENT_TYPES = {
   ".gif": "image/gif",
@@ -70,22 +85,20 @@ let calls = [];
 // file name -> Last-Modified header value; cleared by /_mock/reset.
 let lastModifiedOverrides = new Map();
 
-function readJsonBody(req) {
+function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = "";
     req.on("data", (chunk) => {
       data += chunk;
     });
-    req.on("end", () => {
-      if (!data) return resolve(null);
-      try {
-        resolve(JSON.parse(data));
-      } catch (e) {
-        reject(e);
-      }
-    });
+    req.on("end", () => resolve(data));
     req.on("error", reject);
   });
+}
+
+async function readJsonBody(req) {
+  const data = await readBody(req);
+  return data ? JSON.parse(data) : null;
 }
 
 function sendJson(res, status, body) {
@@ -234,6 +247,50 @@ async function serveGoogleDocExport(res, id) {
   res.end(html);
 }
 
+// The claims of a JWT-bearer assertion if Google would accept it, else null.
+function verifyAssertion(jwt, audience) {
+  const [header, payload, signature] = jwt.split(".");
+  if (!SERVICE_ACCOUNT_PUBLIC_KEY || !header || !payload || !signature) {
+    return null;
+  }
+  const signed = crypto.verify(
+    "sha256",
+    Buffer.from(`${header}.${payload}`),
+    SERVICE_ACCOUNT_PUBLIC_KEY,
+    Buffer.from(signature, "base64url")
+  );
+  if (!signed) return null;
+  const claims = JSON.parse(Buffer.from(payload, "base64url").toString());
+  const valid =
+    claims.iss === SERVICE_ACCOUNT_EMAIL &&
+    claims.aud === audience &&
+    claims.scope === DRIVE_READONLY_SCOPE &&
+    claims.exp > Date.now() / 1000;
+  return valid ? claims : null;
+}
+
+async function serveToken(req, res) {
+  const form = new URLSearchParams(await readBody(req));
+  const claims =
+    form.get("grant_type") === JWT_BEARER_GRANT
+      ? verifyAssertion(
+          form.get("assertion") ?? "",
+          `http://${req.headers.host}/token`
+        )
+      : null;
+  if (!claims) {
+    return sendJson(res, 400, {
+      error: "invalid_grant",
+      error_description: "Invalid JWT Signature.",
+    });
+  }
+  return sendJson(res, 200, {
+    access_token: "media-mock-access-token",
+    expires_in: 3600,
+    token_type: "Bearer",
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   let url;
   try {
@@ -265,6 +322,10 @@ const server = http.createServer(async (req, res) => {
         : new Date();
       lastModifiedOverrides.set(body.name, lastModified.toUTCString());
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === "POST" && url.pathname === "/token") {
+      return serveToken(req, res);
     }
 
     const googleDocExport = url.pathname.match(GOOGLE_DOC_EXPORT_PATH);

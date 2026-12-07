@@ -10,6 +10,8 @@ import {
   MEDIA_IMPORT_IN_PROGRESS_MESSAGE,
   UNRESOLVED_MEDIA_REF_MESSAGE,
 } from "#src/lib/media/constants.js";
+import { DriveAccessError } from "#src/lib/media/get-google-drive-filename.js";
+import { permanentMediaImportFailure } from "#src/lib/media/media-import-errors.js";
 import { uploadBodyMediaToS3 } from "#src/lib/media/upload-body-media-to-s3.js";
 import { type ValidationIssue } from "#src/lib/middleware/validation-errors.js";
 import {
@@ -18,7 +20,9 @@ import {
 } from "#src/lib/publication-doi-lock.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
 import { Repositories } from "#v1/db-repositories/index.js";
+import { getGoogleAccessOptions } from "#v1/lib/get-google-access-options.js";
 import { notifyForNewPublication } from "#v1/lib/notifications-logic.js";
+import { type AccessOption } from "#v1/lib/route-responses/access-option.js";
 import { type PublishedVersionResponse } from "#v1/routes/publications/route-responses/published-version.js";
 import { z } from "@hono/zod-openapi";
 import { containsMediaRef } from "@raven/core-import-format";
@@ -35,7 +39,19 @@ const DRAFT_NOT_FOUND = {
 type PublishDraftResult =
   | { status: "published"; published: PublishedVersionResponse }
   | { status: "invalid"; issues: ValidationIssue[] }
-  | { status: "error"; code: 400; errors: { mediaAssets: { message: string } } }
+  | {
+      status: "error";
+      code: 400;
+      errors: {
+        mediaAssets: { message: string; resolutions?: AccessOption[] };
+      };
+    }
+  | {
+      /** Copying the media failed in a way that retrying may fix. */
+      status: "error";
+      code: 503;
+      errors: { mediaAssets: { message: string } };
+    }
   | { status: "error"; code: 403; errors: { auth: { message: string } } }
   | {
       status: "error";
@@ -154,10 +170,24 @@ export async function publishDraft({
         })) ?? uploadedBody;
     } catch (e) {
       requestLogger.error({ err: e }, "Media upload failed");
+      const message = e instanceof Error ? e.message : String(e);
+      if (!permanentMediaImportFailure(e)) {
+        return {
+          status: "error",
+          code: 503,
+          errors: { mediaAssets: { message } },
+        } as const;
+      }
+      const resolutions =
+        e instanceof DriveAccessError
+          ? await getGoogleAccessOptions({ driveMedia: true })
+          : undefined;
       return {
         status: "error",
         code: 400,
-        errors: { mediaAssets: { message: String(e) } },
+        errors: {
+          mediaAssets: { message, ...(resolutions ? { resolutions } : {}) },
+        },
       } as const;
     }
 

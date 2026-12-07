@@ -6,9 +6,11 @@ import {
   type Version,
 } from "#src/db/schema.js";
 import { MalformedInputError } from "#src/lib/errors/malformed-input.js";
-import { MediaTooLargeError } from "#src/lib/errors/media-too-large-error.js";
-import { MediaTypeMismatchError } from "#src/lib/errors/media-type-mismatch-error.js";
-import { UnsupportedMediaError } from "#src/lib/errors/unsupported-media-error.js";
+import {
+  MediaTooLargeError,
+  MediaTypeMismatchError,
+  UnsupportedMediaError,
+} from "#src/lib/errors/media-errors.js";
 import { logger } from "#src/lib/logger.js";
 import { type Repositories } from "#v1/db-repositories/index.js";
 import { PutObjectCommand } from "@aws-sdk/client-s3";

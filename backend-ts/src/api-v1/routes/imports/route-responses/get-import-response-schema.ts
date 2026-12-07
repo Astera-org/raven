@@ -2,6 +2,7 @@ import {
   MEDIA_IMPORT_ERROR_CODES,
   MEDIA_IMPORT_ITEM_STATUSES,
 } from "#src/db/schema.js";
+import { ResolutionsSchema } from "#v1/lib/route-responses/access-option.js";
 import { z } from "@hono/zod-openapi";
 import { MEDIA_REF_PREFIX } from "@raven/core-import-format";
 
@@ -37,6 +38,7 @@ export const MediaUploadErrorSchema = z
   .object({
     code: z.enum(MEDIA_IMPORT_ERROR_CODES),
     message: z.string().openapi({ description: "Can be shown to the user." }),
+    resolutions: ResolutionsSchema.optional(),
   })
   .openapi("MediaUploadError");
 

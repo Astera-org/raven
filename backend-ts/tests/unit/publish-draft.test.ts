@@ -1,6 +1,17 @@
+import { MalformedInputError } from "#src/lib/errors/malformed-input.js";
+import { setServiceAccountTokenProviderForTests } from "#src/lib/google/service-account.js";
 import { MEDIA_IMPORT_IN_PROGRESS_MESSAGE } from "#src/lib/media/constants.js";
+import {
+  DriveAccessError,
+  DriveAuthUnavailableError,
+} from "#src/lib/media/get-google-drive-filename.js";
+import { uploadBodyMediaToS3 } from "#src/lib/media/upload-body-media-to-s3.js";
 import type pino from "pino";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  SERVICE_ACCOUNT_EMAIL,
+  useFakeServiceAccount,
+} from "./helpers/fake-service-account.js";
 
 const { repos } = vi.hoisted(() => ({
   repos: {
@@ -139,6 +150,78 @@ describe("publishDraft", () => {
       status: "error",
       code: 404,
       errors: { draft: expect.any(Object) },
+    });
+    expect(publishedCalls()).toHaveLength(0);
+  });
+});
+
+describe("publishDraft when media fails to upload", () => {
+  useFakeServiceAccount();
+
+  const NOT_SHARED =
+    "Google Drive file https://drive.google.com/file/d/abc/view is not " +
+    "accessible. Share it with the service account or make it public.";
+
+  const MAKE_PUBLIC = { type: "make-public", provider: "google" };
+
+  it("suggests sharing a Drive file that isn't shared, or making it public", async () => {
+    vi.mocked(uploadBodyMediaToS3).mockRejectedValueOnce(
+      new DriveAccessError(NOT_SHARED)
+    );
+
+    expect(await publish()).toEqual({
+      status: "error",
+      code: 400,
+      errors: {
+        mediaAssets: {
+          message: NOT_SHARED,
+          resolutions: [
+            {
+              type: "share",
+              provider: "google",
+              principal: SERVICE_ACCOUNT_EMAIL,
+            },
+            MAKE_PUBLIC,
+          ],
+        },
+      },
+    });
+    expect(publishedCalls()).toHaveLength(0);
+  });
+
+  it("only suggests making it public when there's no service account", async () => {
+    setServiceAccountTokenProviderForTests(null);
+    vi.mocked(uploadBodyMediaToS3).mockRejectedValueOnce(
+      new DriveAccessError(NOT_SHARED)
+    );
+
+    expect(await publish()).toMatchObject({
+      errors: { mediaAssets: { resolutions: [MAKE_PUBLIC] } },
+    });
+  });
+
+  it("suggests no fix for other permanent failures", async () => {
+    vi.mocked(uploadBodyMediaToS3).mockRejectedValueOnce(
+      new MalformedInputError("The media couldn't be read.")
+    );
+
+    expect(await publish()).toEqual({
+      status: "error",
+      code: 400,
+      errors: { mediaAssets: { message: "The media couldn't be read." } },
+    });
+  });
+
+  it.each([
+    ["a temporary Drive auth failure", new DriveAuthUnavailableError("auth")],
+    ["a host error", new Error("HTTP 503")],
+  ])("returns 503 for %s, which retrying may fix", async (_, error) => {
+    vi.mocked(uploadBodyMediaToS3).mockRejectedValueOnce(error);
+
+    expect(await publish()).toEqual({
+      status: "error",
+      code: 503,
+      errors: { mediaAssets: { message: error.message } },
     });
     expect(publishedCalls()).toHaveLength(0);
   });

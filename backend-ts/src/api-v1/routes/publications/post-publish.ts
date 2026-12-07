@@ -5,7 +5,14 @@ import { type RouteHandler } from "@hono/zod-openapi";
 import { publishDraft } from "./helpers/publish-draft.js";
 import { postVersionRoute } from "./post-version.js";
 
-const { 201: published, ...errorResponses } = postVersionRoute.responses;
+// The alias keeps its original contract: media failures that retrying may fix
+// are 400s here, not 503s.
+const {
+  201: published,
+  400: mediaFailure,
+  503: _retryableMediaFailure,
+  ...errorResponses
+} = postVersionRoute.responses;
 
 export const postPublishRoute = createV1Route({
   ...postVersionRoute,
@@ -20,6 +27,12 @@ export const postPublishRoute = createV1Route({
     200: {
       description: "The draft was published.",
       content: published.content,
+    },
+    400: {
+      description:
+        "The draft's `body` field could not be persisted, e.g. embedded " +
+        "media in the body failed to upload.",
+      content: mediaFailure.content,
     },
     ...errorResponses,
   },
@@ -41,6 +54,8 @@ export const postPublishHandler: RouteHandler<
   }
   if (result.status === "error") {
     if (result.code === 400)
+      return c.json(applicationError(result.errors), 400);
+    if (result.code === 503)
       return c.json(applicationError(result.errors), 400);
     if (result.code === 403)
       return c.json(applicationError(result.errors), 403);

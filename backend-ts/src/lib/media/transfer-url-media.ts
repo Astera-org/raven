@@ -1,3 +1,4 @@
+import { DriveAccess } from "#src/lib/google/drive-api.js";
 import { logger } from "#src/lib/logger.js";
 import { type Repositories } from "#v1/db-repositories/index.js";
 import {
@@ -6,6 +7,7 @@ import {
 } from "@raven/core-import-format";
 import { createHash } from "node:crypto";
 import { _downloadMedia } from "./download-media.js";
+import { _extractGoogleDriveId } from "./extract-google-drive-id.js";
 import { _fetchVersionId } from "./fetch-version-id.js";
 import { _isObjectInS3 } from "./is-object-in-s3.js";
 import { type ConcurrencyLimit } from "./limit-concurrency.js";
@@ -36,6 +38,11 @@ export async function transferUrlMedia({
 }): Promise<string> {
   const { url } = source;
   const hash = createHash("sha256").update(url).digest("hex");
+  // Chosen once, so the version id and download access a Drive file the same
+  // way, and a step that finds the Drive API disabled falls back for both.
+  const driveAccess = _extractGoogleDriveId(url)
+    ? await DriveAccess.choose()
+    : undefined;
 
   // ERROR MODE [HANDLED: SWALLOWED]: the version-id HEAD is best-effort; on
   // failure the key just has no version suffix.
@@ -43,7 +50,7 @@ export async function transferUrlMedia({
   // same URL reuses the stale S3 object.
   let upstreamVersion: string | null = null;
   try {
-    upstreamVersion = await _fetchVersionId(url);
+    upstreamVersion = await _fetchVersionId(url, driveAccess);
   } catch (e) {
     logger.warn(`Failed to fetch version id for ${url}: ${e}`);
   }
@@ -87,7 +94,7 @@ export async function transferUrlMedia({
     // ERROR MODE: see download-media.ts. Every failure arrives as a plain
     // Error, which hides whether it is permanent (should be FAIL-NOW) or
     // transient (RETRY).
-    const { buffer, extension } = await _downloadMedia(url);
+    const { buffer, extension } = await _downloadMedia(url, { driveAccess });
 
     // ERROR MODE: see store-media.ts.
     return storeMedia({

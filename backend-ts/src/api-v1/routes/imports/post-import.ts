@@ -1,3 +1,5 @@
+import { createGoogleAuthFetch } from "#src/lib/google/google-auth-fetch.js";
+import { getServiceAccountTokenProvider } from "#src/lib/google/service-account.js";
 import { createPublicationFromImport } from "#src/lib/importers/create-publication-from-import.js";
 import { replaceDraftFromImport } from "#src/lib/importers/replace-draft-from-import.js";
 import { runGoogleDocImport } from "#src/lib/importers/run-google-doc-import.js";
@@ -5,8 +7,13 @@ import { ValidationIssuesResponse } from "#src/lib/middleware/validation-errors.
 import { Repositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
+  getGoogleAccessOptions,
+  offersSharing,
+} from "#v1/lib/get-google-access-options.js";
+import {
   applicationError,
   errorContent,
+  withResolutions,
 } from "#v1/lib/route-responses/error-content.js";
 import { canCreatePublication } from "#v1/routes/publications/helpers/can-create-publication.js";
 import { getReadiness } from "#v1/routes/publications/helpers/get-readiness.js";
@@ -54,16 +61,22 @@ export const postImportRoute = createAuthedRoute({
     403: {
       description:
         "The caller can't create publications (or edit the target " +
-        "publication), or the source document isn't accessible to Raven " +
-        "(e.g. a private document).",
-      content: errorContent("auth", "source"),
+        "publication), or the server can't read the source document (e.g. " +
+        "it's private). `errors.source.resolutions` lists how the user can " +
+        "give the server access.",
+      content: withResolutions(errorContent("auth", "source"), "source"),
     },
     404: {
       description:
         "The source document doesn't exist, or the target publication or " +
         "its draft doesn't (including a draft published or deleted while " +
-        "the document was being converted).",
-      content: errorContent("source", "publication", "draft"),
+        "the document was being converted). Google may report a document " +
+        "that isn't shared with the server as not found, so " +
+        "`errors.source.resolutions` may list how to give the server access.",
+      content: withResolutions(
+        errorContent("source", "publication", "draft"),
+        "source"
+      ),
     },
     409: {
       description:
@@ -156,7 +169,12 @@ export async function postImportHandler(
 
   let imported: Awaited<ReturnType<typeof runGoogleDocImport>>;
   try {
+    const serviceAccount = getServiceAccountTokenProvider();
+    const googleAuthFetch = createGoogleAuthFetch({
+      serviceAccount,
+    });
     imported = await runGoogleDocImport({
+      fetch: googleAuthFetch,
       url,
       signal: c.req.raw.signal,
       options:
@@ -173,18 +191,40 @@ export async function postImportHandler(
           applicationError({ source: { message: e.message } }),
           400
         );
-      case "not_found":
+      case "not_found": {
+        // With the token attached, Google may answer a document that isn't
+        // shared with the service account as not found. Without one, a
+        // missing document is just missing.
+        const resolutions = await getGoogleAccessOptions({ driveMedia: false });
+        if (!offersSharing(resolutions)) {
+          return c.json(
+            applicationError({ source: { message: e.message } }),
+            404
+          );
+        }
         return c.json(
-          applicationError({ source: { message: e.message } }),
+          applicationError({
+            source: { message: NOT_FOUND_OR_NOT_SHARED_MESSAGE, resolutions },
+          }),
           404
         );
+      }
       case "fetch-error":
       case "read-error":
         return c.json(
           applicationError({ source: { message: e.message } }),
           502
         );
-      case "forbidden":
+      case "forbidden": {
+        const resolutions = await getGoogleAccessOptions({ driveMedia: false });
+        const message = offersSharing(resolutions)
+          ? PRIVATE_DOC_SHARE_MESSAGE
+          : e.message;
+        return c.json(
+          applicationError({ source: { message, resolutions } }),
+          403
+        );
+      }
       case "needs_authorization":
         return c.json(
           applicationError({ source: { message: e.message } }),
@@ -247,6 +287,15 @@ export async function postImportHandler(
     201
   );
 }
+
+const PRIVATE_DOC_SHARE_MESSAGE =
+  "The Google document is private. Share it with our service account, " +
+  "or set its sharing to “Anyone with the link can view”, and try again.";
+
+const NOT_FOUND_OR_NOT_SHARED_MESSAGE =
+  "The Google document wasn't found, or isn't shared with our service " +
+  "account. Check the link, then share the document with the service " +
+  "account or make it public, and try again.";
 
 const MEDIA_STILL_IMPORTING = applicationError({
   draft: {

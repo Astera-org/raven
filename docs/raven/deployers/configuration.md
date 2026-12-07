@@ -90,6 +90,31 @@ How to get a DataCite account and DOI prefix.
 
 % TODO(STACKS-559): DataCite account and prefix setup.
 
+## Set up a Google service account
+
+(deployers:google-service-account)=
+A Google service account lets Raven import Google Docs, and copy the Google Drive media they link to, when they're shared with the service account instead of public.
+Without one, Raven can only import public files.
+
+1. In a Google Cloud project, enable the **Google Drive API** (**APIs & Services → Library**), or run `gcloud services enable drive.googleapis.com --project=<project-id>`.
+   Raven reads Drive media through it.
+   If it's off, Raven copies only public Drive media and logs an error.
+2. Create a service account (**IAM & Admin → Service Accounts**).
+   Skip the optional roles and principals: Raven only reads files shared with it, so it needs no access to the project.
+3. On the service account's **Keys** tab, choose **Add key → Create new key → JSON**.
+   If your organization blocks key creation, an Organization Policy Administrator can allow it for the project under the `iam.disableServiceAccountKeyCreation` policy.
+4. Set `GOOGLE_SERVICE_ACCOUNT_KEY_JSON` to the key on one line, such as the output of `jq -c . key.json`, and restart the backend.
+   If the backend logs `Improper format for GOOGLE_SERVICE_ACCOUNT_KEY_JSON`, it couldn't read the key and only imports public files.
+
+Authors then share a document, and the Drive files it links to, with the key's `client_email` as a **Viewer**.
+If a file's owner has turned off downloading for viewers, it has to be shared as an **Editor** instead.
+A Google Workspace that blocks sharing outside the organization needs its admin to allow this address.
+
+When an import or publish fails because a file isn't shared, the API error lists `resolutions`: the ways the user can give Raven access.
+While the service account works, they include a `share` option whose `principal` is the key's `client_email`, so clients can tell users who to share with.
+For Drive media, the Google Drive API must also be on.
+`GET /api/v1/importers` lists the same options before anything fails.
+
 ## First run
 
 The backend image runs database migrations on startup if `MIGRATION_DATABASE_URI` is set.

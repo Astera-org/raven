@@ -40,7 +40,7 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `POST`   | `/api/v1/imports`                                        | Import a publication                                  |
 | `GET`    | `/api/v1/imports/{id}`                                   | Get import status                                     |
 
-### Alpha (52)
+### Alpha (53)
 
 | Method   | Path                                                             | Summary                                                          |
 | -------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -96,6 +96,7 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `GET`    | `/api/v1/admin/users/{id}/publications`                          | List a user's publications                                       |
 | `GET`    | `/api/v1/admin/users/{id}/comments`                              | List a user's comments                                           |
 | `GET`    | `/api/v1/admin/users/{id}/orgs`                                  | List a user's organizations                                      |
+| `GET`    | `/api/v1/importers`                                              | Get what can be imported                                         |
 
 <!-- v1-endpoints:end -->
 

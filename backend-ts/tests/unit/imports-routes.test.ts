@@ -40,7 +40,55 @@ describe("import routes", () => {
     };
 
     expect(spec.paths["/imports"]?.post?.summary).toBe("Import a publication");
-    expect(spec.paths["/importers"]).toBeUndefined();
+    expect(spec.paths["/importers"]?.get?.summary).toBe(
+      "Get what can be imported"
+    );
+  });
+
+  it("documents fixable errors' resolutions as a discriminated union", async () => {
+    const res = await app.request("/api/v1/openapi.json");
+    const spec = (await res.json()) as {
+      paths: Record<string, Record<string, unknown>>;
+      components: { schemas: Record<string, unknown> };
+    };
+    const { schemas } = spec.components;
+
+    expect(schemas.AccessOption).toMatchObject({
+      oneOf: [
+        { $ref: "#/components/schemas/ShareAccessOption" },
+        { $ref: "#/components/schemas/MakePublicAccessOption" },
+      ],
+      discriminator: {
+        propertyName: "type",
+        mapping: {
+          share: "#/components/schemas/ShareAccessOption",
+          "make-public": "#/components/schemas/MakePublicAccessOption",
+        },
+      },
+    });
+    const errorsOf = (status: string) =>
+      (
+        spec.paths["/imports"]?.post as {
+          responses: Record<
+            string,
+            {
+              content: {
+                "application/json": {
+                  schema: { properties: { errors: unknown } };
+                };
+              };
+            }
+          >;
+        }
+      ).responses[status]?.content["application/json"].schema.properties.errors;
+    for (const status of ["403", "404"]) {
+      expect(errorsOf(status)).toMatchObject({
+        minProperties: 1,
+        properties: {
+          source: { $ref: "#/components/schemas/ResolvableError" },
+        },
+      });
+    }
   });
 
   it("documents the source, format and target unions as discriminated unions", async () => {
@@ -99,6 +147,10 @@ describe("import routes", () => {
         },
       },
     });
+  });
+
+  it("requires a session to see what can be imported", async () => {
+    expect((await app.request("/api/v1/importers")).status).toBe(401);
   });
 
   it("requires a session to import", async () => {

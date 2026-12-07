@@ -2,6 +2,7 @@ import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
   applicationError,
   errorContent,
+  withResolutions,
 } from "#v1/lib/route-responses/error-content.js";
 import { ulidSchema } from "#v1/lib/schemas/ulid-schema.js";
 import {
@@ -44,8 +45,19 @@ export const postVersionRoute = createAuthedRoute({
     },
     400: {
       description:
-        "The draft's `body` field could not be persisted, e.g. embedded " +
-        "media in the body failed to upload.",
+        "The draft's `body` field could not be persisted because embedded " +
+        "media in it can't be copied, e.g. it's private or no longer " +
+        "exists. Retrying won't help until the media is fixed. For a " +
+        "private Google Drive file, `errors.mediaAssets.resolutions` lists " +
+        "how the user can give the server access.",
+      content: withResolutions(errorContent("mediaAssets"), "mediaAssets"),
+    },
+    503: {
+      description:
+        "Embedded media in the draft's `body` couldn't be copied because of " +
+        "a failure that may clear up on its own, e.g. its host is " +
+        "unavailable or rate-limiting the server, or the server couldn't " +
+        "authenticate to Google Drive. Nothing was published; retry later.",
       content: errorContent("mediaAssets"),
     },
     403: {
@@ -79,6 +91,8 @@ export async function postVersionHandler(
   if (result.status === "error") {
     if (result.code === 400)
       return c.json(applicationError(result.errors), 400);
+    if (result.code === 503)
+      return c.json(applicationError(result.errors), 503);
     if (result.code === 403)
       return c.json(applicationError(result.errors), 403);
     return c.json(applicationError(result.errors), 404);

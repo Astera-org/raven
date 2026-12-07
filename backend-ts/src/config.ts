@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "smol-toml";
+import { z } from "zod";
+import { logger } from "./lib/logger.js";
 
 export class ConfigError extends Error {
   override name = "ConfigError";
@@ -42,6 +44,7 @@ export interface Config {
   ORCID_REDIRECT_URI_BASE: string | undefined;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
+  GOOGLE_SERVICE_ACCOUNT_KEY_JSON: GoogleServiceAccountKey | null;
   AWS_S3_BUCKET_NAME: string;
   AWS_ACCESS_KEY_ID: string;
   AWS_SECRET_ACCESS_KEY: string;
@@ -76,7 +79,25 @@ export interface Config {
   EXTRA_ALLOWED_ORIGIN_PATTERN: string;
   DEV_MEDIA_ORIGIN_OVERRIDE: string;
   DEV_GOOGLE_DOCS_ORIGIN_OVERRIDE: string;
+  DEV_GOOGLE_OAUTH_ORIGIN_OVERRIDE: string;
 }
+
+const GoogleServiceAccountKeySchema = z.object({
+  type: z.literal("service_account").optional(),
+  project_id: z.string().optional(),
+  private_key_id: z.string().optional(),
+  private_key: z.string(),
+  client_email: z.string(),
+  client_id: z.string().optional(),
+  auth_uri: z.string().optional(),
+  token_uri: z.string().optional(),
+  auth_provider_x509_cert_url: z.string().optional(),
+  client_x509_cert_url: z.string().optional(),
+  universe_domain: z.string().optional(),
+});
+export type GoogleServiceAccountKey = z.infer<
+  typeof GoogleServiceAccountKeySchema
+>;
 
 const PLACEHOLDER_SECRETS = {
   JWT_SECRET_KEY: "dev-secret-key-change-in-production",
@@ -237,12 +258,34 @@ function orcidConfigFromRecord(data: Record<string, unknown>) {
   };
 }
 
+function googleServiceAccountKeyFromRecord(
+  data: Record<string, unknown>
+): GoogleServiceAccountKey | null {
+  const keyJsonStr = str(data["GOOGLE_SERVICE_ACCOUNT_KEY_JSON"]);
+  if (keyJsonStr.length === 0) {
+    return null;
+  }
+
+  try {
+    const object = JSON.parse(keyJsonStr);
+    const key = GoogleServiceAccountKeySchema.parse(object);
+    return key;
+  } catch {
+    logger.warn(
+      { expectedSchema: z.toJSONSchema(GoogleServiceAccountKeySchema) },
+      "Improper format for GOOGLE_SERVICE_ACCOUNT_KEY_JSON, ignoring."
+    );
+    return null;
+  }
+}
+
 function fromRecord(data: Record<string, unknown>): Config {
   // In the future, we should move to using the structure sub-configs rather than the big flat one.
   const baseConfig = baseConfigFromRecord(data);
   const awsConfig = awsConfigFromRecord(data);
   const dataciteConfig = dataciteConfigFromRecord(data);
   const orcidConfig = orcidConfigFromRecord(data);
+  const googleServiceAccountKey = googleServiceAccountKeyFromRecord(data);
   const cfg: Config = {
     DATABASE_URI: baseConfig.DATABASE_URI,
     MIGRATION_DATABASE_URI: baseConfig.MIGRATION_DATABASE_URI,
@@ -278,6 +321,7 @@ function fromRecord(data: Record<string, unknown>): Config {
     ORCID_REDIRECT_URI_BASE: orcidConfig.ORCID_REDIRECT_URI_BASE,
     GOOGLE_CLIENT_ID: str(data["GOOGLE_CLIENT_ID"]),
     GOOGLE_CLIENT_SECRET: str(data["GOOGLE_CLIENT_SECRET"]),
+    GOOGLE_SERVICE_ACCOUNT_KEY_JSON: googleServiceAccountKey,
     AWS_S3_BUCKET_NAME: awsConfig.AWS_S3_BUCKET_NAME,
     AWS_ACCESS_KEY_ID: awsConfig.AWS_ACCESS_KEY_ID,
     AWS_SECRET_ACCESS_KEY: awsConfig.AWS_SECRET_ACCESS_KEY,
@@ -343,6 +387,11 @@ function fromRecord(data: Record<string, unknown>): Config {
     // (e.g. the integration tests' mock). Ignored in production.
     DEV_GOOGLE_DOCS_ORIGIN_OVERRIDE: str(
       data["DEV_GOOGLE_DOCS_ORIGIN_OVERRIDE"]
+    ),
+    // Local dev only: fetch Google OAuth from this origin instead
+    // (e.g. the integration tests' mock). Ignored in production.
+    DEV_GOOGLE_OAUTH_ORIGIN_OVERRIDE: str(
+      data["DEV_GOOGLE_OAUTH_ORIGIN_OVERRIDE"]
     ),
   };
   return cfg;

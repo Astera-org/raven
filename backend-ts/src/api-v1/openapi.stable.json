@@ -7,6 +7,20 @@
   },
   "components": {
     "schemas": {
+      "AccessOption": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/ShareAccessOption" },
+          { "$ref": "#/components/schemas/MakePublicAccessOption" }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "share": "#/components/schemas/ShareAccessOption",
+            "make-public": "#/components/schemas/MakePublicAccessOption"
+          }
+        },
+        "description": "One way to let the server read a file. Clients should ignore options with a `type` they don't know, as more may be added."
+      },
       "AutoImportFormat": {
         "type": "object",
         "properties": { "type": { "type": "string", "enum": ["auto"] } },
@@ -515,6 +529,19 @@
         },
         "required": ["rel", "href"]
       },
+      "MakePublicAccessOption": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["make-public"] },
+          "provider": {
+            "type": "string",
+            "description": "Whose sharing rules apply to the file, e.g. `google`. Matches an `id` in `GET /importers`' `providers`.",
+            "example": "google"
+          }
+        },
+        "required": ["type", "provider"],
+        "description": "Let anyone with the link view the file, e.g. Google's “Anyone with the link can view”."
+      },
       "MediaUploadBytesSource": {
         "type": "object",
         "properties": {
@@ -537,12 +564,19 @@
               "retries-exhausted",
               "failed",
               "media-type-mismatch",
-              "too-large"
+              "too-large",
+              "download-blocked",
+              "download-quota-exceeded"
             ]
           },
           "message": {
             "type": "string",
             "description": "Can be shown to the user."
+          },
+          "resolutions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AccessOption" },
+            "description": "Ways the user can fix the error; any one of them is enough. Listed in the order we recommend. Only options that would work on this server are listed, e.g. `share` only when it has a working service account."
           }
         },
         "required": ["code", "message"],
@@ -670,6 +704,37 @@
         },
         "required": ["id", "username", "firstName", "lastName", "iconColor"],
         "additionalProperties": false
+      },
+      "ResolvableError": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string" },
+          "resolutions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AccessOption" },
+            "description": "Ways the user can fix the error; any one of them is enough. Listed in the order we recommend. Only options that would work on this server are listed, e.g. `share` only when it has a working service account."
+          }
+        },
+        "required": ["message"],
+        "description": "An error the user may be able to fix themselves, e.g. by sharing a file. `resolutions` is absent when we know of no fix."
+      },
+      "ShareAccessOption": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["share"] },
+          "provider": {
+            "type": "string",
+            "description": "Whose sharing rules apply to the file, e.g. `google`. Matches an `id` in `GET /importers`' `providers`.",
+            "example": "google"
+          },
+          "principal": {
+            "type": "string",
+            "description": "Who to share the file with, e.g. an email address.",
+            "example": "importer@project.iam.gserviceaccount.com"
+          }
+        },
+        "required": ["type", "provider", "principal"],
+        "description": "Share the file with `principal` (view access is enough). The file can stay private to everyone else."
       },
       "UrlImportSource": {
         "type": "object",
@@ -2905,9 +2970,7 @@
                       "type": "object",
                       "properties": {
                         "mediaAssets": {
-                          "type": "object",
-                          "properties": { "message": { "type": "string" } },
-                          "required": ["message"]
+                          "$ref": "#/components/schemas/ResolvableError"
                         }
                       },
                       "required": ["mediaAssets"],
@@ -6974,7 +7037,7 @@
             }
           },
           "403": {
-            "description": "The caller can't create publications (or edit the target publication), or the source document isn't accessible to Raven (e.g. a private document).",
+            "description": "The caller can't create publications (or edit the target publication), or the server can't read the source document (e.g. it's private). `errors.source.resolutions` lists how the user can give the server access.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6990,9 +7053,7 @@
                           "required": ["message"]
                         },
                         "source": {
-                          "type": "object",
-                          "properties": { "message": { "type": "string" } },
-                          "required": ["message"]
+                          "$ref": "#/components/schemas/ResolvableError"
                         }
                       },
                       "minProperties": 1
@@ -7004,7 +7065,7 @@
             }
           },
           "404": {
-            "description": "The source document doesn't exist, or the target publication or its draft doesn't (including a draft published or deleted while the document was being converted).",
+            "description": "The source document doesn't exist, or the target publication or its draft doesn't (including a draft published or deleted while the document was being converted). Google may report a document that isn't shared with the server as not found, so `errors.source.resolutions` may list how to give the server access.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7015,9 +7076,7 @@
                       "type": "object",
                       "properties": {
                         "source": {
-                          "type": "object",
-                          "properties": { "message": { "type": "string" } },
-                          "required": ["message"]
+                          "$ref": "#/components/schemas/ResolvableError"
                         },
                         "publication": {
                           "type": "object",

@@ -7,6 +7,7 @@ import { applicationError } from "#v1/lib/route-responses/error-content.js";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { HTTPException } from "hono/http-exception";
 import adminRouter from "./admin/admin-router.js";
+import importersRouter from "./importers/importers-router.js";
 import importsRouter from "./imports/imports-router.js";
 import orgsRouter from "./orgs/orgs-router.js";
 import publicationsRouter from "./publications/publications-router.js";
@@ -66,7 +67,8 @@ export function createV1App() {
     .route("/publications", publicationsRouter)
     .route("/users", usersRouter)
     .route("/admin", adminRouter)
-    .route("/imports", importsRouter);
+    .route("/imports", importsRouter)
+    .route("/importers", importersRouter);
 
   // Protected routes authenticate with a Better Auth bearer session token
   // (see lib/auth.ts's `bearer` plugin); register the scheme so Scalar can

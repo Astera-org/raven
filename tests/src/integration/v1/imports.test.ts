@@ -26,6 +26,15 @@ const GOOGLE_DOC = urlSource("https://docs.google.com/document/d/abc/edit");
 const googleDoc = (id: string) =>
   urlSource(`https://docs.google.com/document/d/${id}/edit`);
 
+// backend-test's service account (docker-compose.test.yml). Sharing is offered
+// only once it has a token, which media-mock grants for a correctly signed key.
+const SERVICE_ACCOUNT_EMAIL =
+  "integration-tests@raven-test.iam.gserviceaccount.com";
+const GOOGLE_ACCESS_OPTIONS = [
+  { type: "share", provider: "google", principal: SERVICE_ACCOUNT_EMAIL },
+  { type: "make-public", provider: "google" },
+];
+
 const countPublications = () =>
   query("SELECT COUNT(*) AS count FROM publications");
 
@@ -207,21 +216,37 @@ describe("v1 imports: created draft", () => {
     await expectImportedDraft(client, userIds.id, resp, undefined, true);
   });
 
-  it("returns 404 for a document that doesn't exist", async () => {
+  it("lists sharing with the service account as a way to give access", async () => {
+    const { client } = await loggedInAdmin();
+    const resp = await client.get("/api/v1/importers");
+    expect(resp.status).toBe(200);
+    expect(resp.body.providers).toEqual([
+      expect.objectContaining({ id: "google", access: GOOGLE_ACCESS_OPTIONS }),
+    ]);
+  });
+
+  // Google may report a document that isn't shared as not found.
+  it("returns 404 with ways to give access for a document that doesn't exist", async () => {
     const { client } = await loggedInAdmin();
     const before = await countPublications();
     const resp = await client.post(IMPORTS).send(googleDoc("does-not-exist"));
     expect(resp.status).toBe(404);
-    expect(resp.body.errors.source).toBeDefined();
+    expect(resp.body.errors.source).toEqual({
+      message: expect.stringContaining("isn't shared with our service account"),
+      resolutions: GOOGLE_ACCESS_OPTIONS,
+    });
     expect(await countPublications()).toEqual(before);
   });
 
-  it("returns 403 for a document Raven can't access", async () => {
+  it("returns 403 with ways to give access for a document the server can't access", async () => {
     const { client } = await loggedInAdmin();
     const before = await countPublications();
     const resp = await client.post(IMPORTS).send(googleDoc("private"));
     expect(resp.status).toBe(403);
-    expect(resp.body.errors.source).toBeDefined();
+    expect(resp.body.errors.source).toEqual({
+      message: expect.stringContaining("Share it with our service account"),
+      resolutions: GOOGLE_ACCESS_OPTIONS,
+    });
     expect(await countPublications()).toEqual(before);
   });
 

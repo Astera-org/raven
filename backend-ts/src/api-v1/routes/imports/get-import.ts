@@ -1,6 +1,7 @@
 import { ValidationIssuesResponse } from "#src/lib/middleware/validation-errors.js";
 import { Repositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
+import { getGoogleAccessOptions } from "#v1/lib/get-google-access-options.js";
 import {
   applicationError,
   errorContent,
@@ -74,11 +75,13 @@ export async function getImportHandler(
   }
 
   const batch = await repos.imports.findMediaImportBatchByImportId(importId);
-  const uploads = batch
-    ? (await repos.imports.listMediaImportItems(batch.id)).map(
-        buildMediaUploadResponse
-      )
+  const items = batch ? await repos.imports.listMediaImportItems(batch.id) : [];
+  const driveAccessOptions = items.some((item) => item.status === "failed")
+    ? await getGoogleAccessOptions({ driveMedia: true })
     : [];
+  const uploads = items.map((item) =>
+    buildMediaUploadResponse(item, driveAccessOptions)
+  );
 
   return c.json(
     {

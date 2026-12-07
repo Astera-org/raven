@@ -1,4 +1,4 @@
-import { UnsupportedMediaError } from "#src/lib/errors/unsupported-media-error.js";
+import { UnsupportedMediaError } from "#src/lib/errors/media-errors.js";
 import { type Repositories } from "#v1/db-repositories/index.js";
 import { type FigureType } from "@raven/core-import-format";
 import { _s3BucketName } from "./s3-bucket-name.js";

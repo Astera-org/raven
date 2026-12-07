@@ -1,9 +1,13 @@
 import { ConfigError } from "#src/config.js";
 import { MalformedInputError } from "#src/lib/errors/malformed-input.js";
-import { MediaTooLargeError } from "#src/lib/errors/media-too-large-error.js";
-import { MediaTypeMismatchError } from "#src/lib/errors/media-type-mismatch-error.js";
-import { MediaUnavailableError } from "#src/lib/errors/media-unavailable-error.js";
-import { UnsupportedMediaError } from "#src/lib/errors/unsupported-media-error.js";
+import {
+  MediaDownloadBlockedError,
+  MediaDownloadQuotaError,
+  MediaTooLargeError,
+  MediaTypeMismatchError,
+  MediaUnavailableError,
+  UnsupportedMediaError,
+} from "#src/lib/errors/media-errors.js";
 import { DriveAccessError } from "#src/lib/media/get-google-drive-filename.js";
 import {
   MEDIA_IMPORT_FINALIZE,
@@ -130,6 +134,16 @@ describe(MEDIA_TRANSFER, () => {
       "media-type-mismatch",
     ],
     ["DriveAccessError", new DriveAccessError("private"), "unavailable"],
+    [
+      "MediaDownloadBlockedError",
+      new MediaDownloadBlockedError("downloads off"),
+      "download-blocked",
+    ],
+    [
+      "MediaDownloadQuotaError",
+      new MediaDownloadQuotaError("quota"),
+      "download-quota-exceeded",
+    ],
     [
       "ConfigError",
       new ConfigError("AWS_S3_BUCKET_NAME", "no bucket"),

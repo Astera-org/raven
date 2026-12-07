@@ -116,3 +116,6 @@ AWS_S3_PUBLIC_BASE_URL = "http://raven-dev-media.web.localhost:3902"
 # Seconds a password confirmation (POST /api/auth2/elevate-session) lasts
 # before routes that require an elevated session ask for it again.
 # SESSION_ELEVATION_MAX_AGE_SEC = 600
+
+# Service account setup for private documents. This can be produced with ` jq . -c [path to key]`
+# GOOGLE_SERVICE_ACCOUNT_KEY_JSON='{"private_key":"-----BEGIN PRIVATE KEY-----\nfakeprivatekey\ndontusethisone\nitwontbehelpful\nsoensureyouusetherealone\n-----END PRIVATE KEY-----\n","client_email":"service-account@my-project-123456-k1.iam.gserviceaccount.com"}'

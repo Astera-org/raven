@@ -15,10 +15,12 @@ import { _applyDevGoogleDocsOriginOverride } from "./helpers/apply-dev-google-do
  * format, without going through the plugin registry.
  */
 export async function runGoogleDocImport({
+  fetch: fetchFn = globalThis.fetch,
   url,
   signal,
   options,
 }: {
+  fetch?: typeof globalThis.fetch;
   url: URL;
   signal: AbortSignal;
   options?: GoogleDocImportOptions;
@@ -27,7 +29,7 @@ export async function runGoogleDocImport({
     url,
     {
       fetch: (input, init) =>
-        globalThis.fetch(
+        fetchFn(
           input instanceof Request
             ? input
             : _applyDevGoogleDocsOriginOverride(input.toString()),

@@ -82,6 +82,8 @@ export const MEDIA_IMPORT_ERROR_CODES = [
   "failed",
   "media-type-mismatch",
   "too-large",
+  "download-blocked",
+  "download-quota-exceeded",
 ] as const;
 export type MediaImportErrorCode = (typeof MEDIA_IMPORT_ERROR_CODES)[number];
 

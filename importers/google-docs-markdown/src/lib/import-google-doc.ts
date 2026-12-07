@@ -9,6 +9,13 @@ import {
 
 const GOOGLE_DOC_PATH = /^\/document\/d\/[^/]+/;
 
+/**
+ * The URLs `isGoogleDocUrl` accepts, in URLPattern syntax, for clients to
+ * check a link before importing it. Keep the two in step.
+ */
+export const GOOGLE_DOC_URL_PATTERN =
+  "https://docs.google.com/document/d/:id{/*}?";
+
 export function isGoogleDocUrl(url: URL): boolean {
   return (
     url.hostname === "docs.google.com" && GOOGLE_DOC_PATH.test(url.pathname)

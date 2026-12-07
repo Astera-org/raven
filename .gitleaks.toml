@@ -1,0 +1,8 @@
+[extend]
+useDefault = true   # keep all the built-in rules
+
+[[allowlists]]
+description = "Placeholder service account key in example config"
+targetRules = ["private-key"]
+regexTarget = "match"
+regexes = ['''fakeprivatekey''']

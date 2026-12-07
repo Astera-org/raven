@@ -132,6 +132,19 @@ services:
       PORT: "80"
       FIXTURES_DIR: "/fixtures"
       GOOGLE_DOCS_FIXTURES_DIR: "/google-docs-fixtures"
+      # Checks the token requests of backend-test's service account. Must match
+      # GOOGLE_SERVICE_ACCOUNT_KEY_JSON there, whose private key this verifies.
+      SERVICE_ACCOUNT_EMAIL: "integration-tests@raven-test.iam.gserviceaccount.com"
+      SERVICE_ACCOUNT_PUBLIC_KEY: |
+        -----BEGIN PUBLIC KEY-----
+        MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA256/v/Y/5JuQ51L2Y1p5
+        HEkRv10/f0jHyJAZhQHCynBdzeUHxxdJVRT1aCJvpn/FuHai8Vgj/XhqkccRBDN+
+        fcwn02OzveJOoE9E94i5DyiQanBin3gd4kMhsGmtaluzz9SRdflqqYN9Fc/OLNIR
+        soasVUXS7l9xa7e0TP1qW4MlZPSRPDoXw282LVL9bD+fn1Vka/UsOkst4X07iYE0
+        GhA8EzcgSM6phdbMoDcAxlUoQi1ju/yrIdf+cnagDSocCOIZfYMPv1mUfr2+2zWf
+        Bgph6BFMKX3h/2Vt5Nh10VUKKIn5k7AjRHxsmSUi16oxOJjxn8SCIGJYiStxxJj4
+        sQIDAQAB
+        -----END PUBLIC KEY-----
     volumes:
       - ./media-mock/server.js:/mock/server.js:ro
       - ./fixtures/media:/fixtures:ro
@@ -201,6 +214,11 @@ services:
       BIBLIOGRAPHY_MAX_BYTES: "65536"
       # Google Docs exports come from media-mock (see media-mock/server.js).
       DEV_GOOGLE_DOCS_ORIGIN_OVERRIDE: "http://media-mock"
+      # A throwaway key made for these tests, so the service account gets real
+      # tokens from media-mock's token endpoint. Its public key is media-mock's
+      # SERVICE_ACCOUNT_PUBLIC_KEY.
+      GOOGLE_SERVICE_ACCOUNT_KEY_JSON: '{"type":"service_account","private_key":"-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDbnr+/9j/km5Dn\nUvZjWnkcSRG/XT9/SMfIkBmFAcLKcF3N5QfHF0lVFPVoIm+mf8W4dqLxWCP9eGqR\nxxEEM359zCfTY7O94k6gT0T3iLkPKJBqcGKfeB3iQyGwaa1qW7PP1JF1+Wqpg30V\nz84s0hGyhqxVRdLuX3Frt7RM/WpbgyVk9JE8OhfDbzYtUv1sP5+fVWRr9Sw6Sy3h\nfTuJgTQaEDwTNyBIzqmF1sygNwDGVShCLWO7/Ksh1/5ydqANKhwI4hl9gw+/WZR+\nvb7bNZ8GCmHoEUwpfeH/ZW3k2HXRVQooifmTsCNEfGyZJSLXqjE4mPGfxIIgYliJ\nK3HEmPixAgMBAAECggEAIjU36M6SZSlWCLIDbrZI5v76pLQBj/HmLHdFglIj5SRb\neBaUf45A/d+l2fKDMYv1YCYaez0fXfvDnbFEFUNwEGgcS/Dbrlfxp0axl1zUdmf7\nFpkqw2wSO4v5U2Eigc6G03hor9eJpZ21fhBALPsLhqMzdJTLphV3tS+IBfXy+w3I\nhV45YHhrSwAI6Culap6KKWsPI+VDTzdyaR2Z7BqD0/lmG4567EZ7L+KkF3tLL20U\nXMqEgK9xi8VsqegxyShU6uTKPlsV31H0oM+iNcrIVaCwMpIezo/x2ej41pCVybK2\nxuaMoLj2OXeTtesFigXpuBS5o2MwcGrJACDFxw7RgQKBgQDwuO9CC5HAGMgwQrhJ\nDh+4Z/p7q/ASWgyu3iJMxmXNcA/Ehv004cnIOUA+J98GMBu+CP5JLwihwT0W0o0u\n06bC/VtAp4pcFlzWBnCEajgPgWkU2Njjsbq2I1YF3+GriYUcPdM1ioIKKztwtSTo\nPiettH8awwNpuPonnMAZl8nG+wKBgQDpjvYX2Ypaynf6ebzfJQwfMTSTTyg7EVQf\ngCUWpObWptyApv7F0Oo1zdip5xrr33JMSHWxJCCFFWVTlCdX6Wjp0Rn6dlbj82yY\nSAtYzPP6Pch6UcU2sfm7Quk34WrYEQdKXYojWhfa1+eTOeapntcVn2zbEpoT5lKw\nP6KRwlyfQwKBgHh+ydzQd7ulbAekTiTbegtPmPVw4nH9O14I+ThfEzRbhLkGLRbc\ncqnT5pF2Wc/6ItjkHY06iuKVHOQgruUistXmBlh9xOdFlmDXxlix5q/0QkpaJW8M\nVv62/2dfYtH/u26gj+m8FE3MyCspsXjDLA9qSzl1Jm80VZugfhQRg8IjAoGAHv9k\nVgH/RNF+XvXtRUhrdXBYY/yrgDtqiMu/IGQ+Ztq6hTCku6hgjUeGq/YKMqfzSYCM\nbjg3QLJ4QkF1f0txKycfZYhzO8nA7e0R5HU/JEUy6FkV7Y5tcJcO0OXQAmEwMIR9\noveAFwF0sKuMm5KDRVFlZyXu4Rk+fDnV37aGCHUCgYAXpUgTUkKfW/tULJQEhONS\nB2GSstSISvnhwaeCfZ6AkoOcRGB+5kHKHbiFR08ilF86+gx3Q/naFM0Em8e/WvYG\nE+A7PRHwcqM2Z9MfYHPsSM7xOIzOIMPbB6ie5vkhpx6zgd3I9Q8MhTusHMm6jqhN\nSJD7YXo70S3k9czHeAXROg==\n-----END PRIVATE KEY-----\n","client_email":"integration-tests@raven-test.iam.gserviceaccount.com"}' # gitleaks:allow trufflehog:ignore
+      DEV_GOOGLE_OAUTH_ORIGIN_OVERRIDE: "http://media-mock"
     volumes:
       - ../backend-ts/tests/raven.test.toml:/app/raven.toml:ro
     healthcheck:

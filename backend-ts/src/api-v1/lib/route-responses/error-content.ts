@@ -1,6 +1,7 @@
 import { z } from "@hono/zod-openapi";
 import { type SchemaObject } from "openapi31-ts";
 import { type ZodObject, type ZodOptional, type ZodString } from "zod";
+import { ResolutionsSchema } from "./access-option.js";
 
 export type ResponseErrorSchemaType = ZodObject<{ message: ZodString }>;
 export type OptionalResponseErrorSchemaType =
@@ -181,4 +182,67 @@ export function applicationError<
   TErrors extends Record<string, z.infer<ResponseErrorSchemaType>>,
 >(errors: TErrors): { type: "application_error"; errors: TErrors } {
   return { type: "application_error", errors };
+}
+
+export const ResolvableErrorSchema = z
+  .object({ message: z.string(), resolutions: ResolutionsSchema.optional() })
+  .openapi("ResolvableError", {
+    description:
+      "An error the user may be able to fix themselves, e.g. by sharing a " +
+      "file. `resolutions` is absent when we know of no fix.",
+  });
+type ResolvableErrorSchemaType = typeof ResolvableErrorSchema;
+
+type ErrorEntries = Record<
+  string,
+  ResponseErrorSchemaType | OptionalResponseErrorSchemaType
+>;
+
+type ErrorContent<TEntries extends z.ZodRawShape> = {
+  "application/json": {
+    schema: z.ZodObject<{
+      type: z.ZodLiteral<"application_error">;
+      errors: z.ZodObject<TEntries>;
+    }>;
+  };
+};
+
+type WithResolutions<TEntries extends ErrorEntries, TKey> = {
+  [K in keyof TEntries]: K extends TKey
+    ? TEntries[K] extends OptionalResponseErrorSchemaType
+      ? z.ZodOptional<ResolvableErrorSchemaType>
+      : ResolvableErrorSchemaType
+    : TEntries[K];
+};
+
+/**
+ * Lets the given keys of an `errorContent(...)` carry `resolutions`, for
+ * errors the user can fix, e.g. `withResolutions(errorContent("auth",
+ * "source"), "source")`. Each key stays required or optional as before.
+ */
+export function withResolutions<
+  TEntries extends ErrorEntries,
+  TKey extends keyof TEntries & string,
+>(
+  content: ErrorContent<TEntries>,
+  ...keys: [TKey, ...TKey[]]
+): ErrorContent<WithResolutions<TEntries, TKey>> {
+  const { schema } = content["application/json"];
+  const errors = schema.shape.errors;
+  const resolvable: z.ZodRawShape = Object.fromEntries(
+    keys.map((key) => [
+      key,
+      errors.shape[key] instanceof z.ZodOptional
+        ? ResolvableErrorSchema.optional()
+        : ResolvableErrorSchema,
+    ])
+  );
+  // zod can't infer the shape from keys known only at runtime; the
+  // WithResolutions type states it.
+  const extended = schema.extend({
+    errors: errors.extend(resolvable).openapi({ minProperties: 1 }),
+  }) as z.ZodObject as ErrorContent<
+    WithResolutions<TEntries, TKey>
+  >["application/json"]["schema"];
+  return { "application/json": { schema: extended } };
 }

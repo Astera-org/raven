@@ -274,6 +274,13 @@
       "when": 1796054045985,
       "tag": "0038_version_import_body_nullable",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "5",
+      "when": 1796328963462,
+      "tag": "0039_media_import_item_drive_download_errors",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,9 @@
 import { getConfig } from "#src/config.js";
 import { MalformedInputError } from "#src/lib/errors/malformed-input.js";
-import { MediaTooLargeError } from "#src/lib/errors/media-too-large-error.js";
-import { UnsupportedMediaError } from "#src/lib/errors/unsupported-media-error.js";
+import {
+  MediaTooLargeError,
+  UnsupportedMediaError,
+} from "#src/lib/errors/media-errors.js";
 import { mediaS3Key } from "#src/lib/media/media-s3-key.js";
 import { storeMedia } from "#src/lib/media/store-media.js";
 import { ValidationIssuesResponse } from "#src/lib/middleware/validation-errors.js";

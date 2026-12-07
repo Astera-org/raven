@@ -3,10 +3,12 @@
 import { type Repositories } from "#src/api-v1/db-repositories/index.js";
 import { ConfigError, initConfig } from "#src/config.js";
 import { MalformedInputError } from "#src/lib/errors/malformed-input.js";
-import { MediaTooLargeError } from "#src/lib/errors/media-too-large-error.js";
-import { MediaTypeMismatchError } from "#src/lib/errors/media-type-mismatch-error.js";
-import { MediaUnavailableError } from "#src/lib/errors/media-unavailable-error.js";
-import { UnsupportedMediaError } from "#src/lib/errors/unsupported-media-error.js";
+import {
+  MediaTooLargeError,
+  MediaTypeMismatchError,
+  MediaUnavailableError,
+  UnsupportedMediaError,
+} from "#src/lib/errors/media-errors.js";
 import { _applyDevMediaOriginOverride } from "#src/lib/media/apply-dev-media-origin-override.js";
 import { _downloadBase64Image } from "#src/lib/media/download-base64-image.js";
 import { _downloadMedia } from "#src/lib/media/download-media.js";
@@ -438,6 +440,37 @@ describe("_getGoogleDriveFilename", () => {
     );
   });
 
+  it("throws on Drive's own sign-in page title", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        mockResponse({
+          url: "https://drive.google.com/file/d/abc123/view",
+          body: "<html><head><title>Google Drive: Sign-in</title></head></html>",
+        })
+      )
+    );
+    await expect(_getGoogleDriveFilename("abc123")).rejects.toThrow(
+      /not publicly accessible/i
+    );
+  });
+
+  it.each(["signing.png", "login-demo.mp4"])(
+    "returns filenames that merely contain sign-in words: %s",
+    async (filename) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          mockResponse({
+            url: "https://drive.google.com/file/d/abc123/view",
+            body: `<html><head><title>${filename} - Google Drive</title></head></html>`,
+          })
+        )
+      );
+      expect(await _getGoogleDriveFilename("abc123")).toBe(filename);
+    }
+  );
+
   it("returns null (not an error) when no filename can be determined", async () => {
     vi.stubGlobal(
       "fetch",
@@ -523,7 +556,7 @@ describe("_downloadMedia", () => {
       );
 
       await expect(
-        _downloadMedia("https://docs.google.com/a.png", 10)
+        _downloadMedia("https://docs.google.com/a.png", { maxBytes: 10 })
       ).rejects.toThrow(MediaTooLargeError);
       expect(body).not.toHaveBeenCalled();
     });
@@ -540,7 +573,7 @@ describe("_downloadMedia", () => {
       );
 
       await expect(
-        _downloadMedia("https://docs.google.com/a.png", 10)
+        _downloadMedia("https://docs.google.com/a.png", { maxBytes: 10 })
       ).rejects.toThrow(MediaTooLargeError);
     });
 
@@ -555,16 +588,15 @@ describe("_downloadMedia", () => {
         )
       );
 
-      const { buffer } = await _downloadMedia(
-        "https://docs.google.com/a.png",
-        10
-      );
+      const { buffer } = await _downloadMedia("https://docs.google.com/a.png", {
+        maxBytes: 10,
+      });
       expect(buffer.length).toBe(10);
     });
 
     it("rejects a data URI over the limit", async () => {
       const dataUri = `data:image/png;base64,${Buffer.from("x".repeat(11)).toString("base64")}`;
-      await expect(_downloadMedia(dataUri, 10)).rejects.toThrow(
+      await expect(_downloadMedia(dataUri, { maxBytes: 10 })).rejects.toThrow(
         MediaTooLargeError
       );
     });
