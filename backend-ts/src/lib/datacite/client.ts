@@ -1492,7 +1492,6 @@ async function updateDois(
     VersionMetadataSubsequent | UpdateDraftVersionMetadataSubsequent;
   let canonicalMeta: CanonicalMetadata | UpdateDraftCanonicalMetadata;
   let prevRow: PublishedVersionRow | null = null;
-  let allPublished: PublishedVersionRow[] = [];
 
   if (opts.versionNumber === 1) {
     versionMeta = {
@@ -1522,7 +1521,7 @@ async function updateDois(
       dates: [{ date: opts.publishDate ?? undefined, dateType: "Issued" }],
     };
   } else {
-    const [publishedRows, allCreatorRows, allReferences, allSupplements] =
+    const [allPublished, allCreatorRows, allReferences, allSupplements] =
       await Promise.all([
         fetchAllPublishedVersions(repos, publicationId),
         fetchAllCreators(repos, publicationId),
@@ -1531,7 +1530,6 @@ async function updateDois(
       ]);
     const [allCreators, allContributors] =
       buildCreatorsMetadata(allCreatorRows);
-    allPublished = publishedRows;
     for (const v of allPublished) {
       if (v.versionNumber < opts.versionNumber && v.doi) prevRow = v;
     }

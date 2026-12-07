@@ -1802,7 +1802,6 @@ export function extractAttrsFromNode(node: MystDirective): {
 } {
   const attrs: MystAttrs = {};
   const nonAttrChildren: MystNode[] = [];
-  let match;
 
   // NB: GDocs may auto-convert URLs to links, so we might have:
   //   { type: paragraph, children: [{ type: text, value: ":src:" }, { type: link, value: <url> }] }
@@ -1810,16 +1809,13 @@ export function extractAttrsFromNode(node: MystDirective): {
   // NB: GDocs may use line breaks (shift+enter) to separate attributes, so we need to split paragraphs on breaks and extract attributes from each segment.
   const children = node.children || [];
   for (const c of children) {
-    if (
-      c.type === "paragraph" &&
-      (match = toString(c).text?.match(ATTR_REGEX))
-    ) {
+    if (c.type === "paragraph" && toString(c).text?.match(ATTR_REGEX)) {
       // If the paragraph is separated by breaks, we need to split it into multiple paragraphs and extract attributes from each one.
       const childrenGroups = splitParagraphOnBreaks(c);
       const nonAttrGroups: Paragraph[] = [];
       // Iterate over each group of children and extract attributes if they exist.
       for (const child of childrenGroups) {
-        match = toString(child).text?.match(ATTR_REGEX);
+        const match = toString(child).text?.match(ATTR_REGEX);
         if (match) {
           attrs[match[1]!] = match[2]!.trim();
         } else {
@@ -1886,11 +1882,10 @@ function processDetails(node: MystDirective): VisitorResult {
     // Process children in reverse order so we can safely remove items
     for (let i = node.children.length - 1; i >= 0; i--) {
       const child = node.children[i]!;
-      let line = "";
 
       if (child.type === "paragraph") {
         const result = toString(child);
-        line = result.text.trim();
+        const line = result.text.trim();
         const match = line.match(/^:open:\s*(\S*)\s*$/);
 
         if (match) {

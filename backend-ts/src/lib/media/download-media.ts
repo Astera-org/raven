@@ -160,7 +160,8 @@ export async function _downloadMedia(
       if (e instanceof MediaTooLargeError) throw e;
       log.error(`Failed to read media ${url}: ${e}`);
       throw new Error(
-        `Failed to download ${url}. The download timed out or was interrupted; very large files may need to be compressed or hosted elsewhere.`
+        `Failed to download ${url}. The download timed out or was interrupted; very large files may need to be compressed or hosted elsewhere.`,
+        { cause: e }
       );
     }
     return { buffer, extension };

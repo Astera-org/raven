@@ -29,15 +29,13 @@ export function createApp() {
 
   app.use("*", async (c, next) => {
     const start = Date.now();
-    let status = 500;
     try {
       await next();
-      status = c.res.status;
       c.var.logger.info(
         {
           method: c.req.method,
           path: c.req.path,
-          status,
+          status: c.res.status,
           ms: Date.now() - start,
         },
         "HTTP request"
