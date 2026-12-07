@@ -40,7 +40,7 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `POST`   | `/api/v1/imports`                                        | Import a publication                                  |
 | `GET`    | `/api/v1/imports/{id}`                                   | Get import status                                     |
 
-### Alpha (51)
+### Alpha (52)
 
 | Method   | Path                                                             | Summary                                                          |
 | -------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -66,6 +66,7 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `POST`   | `/api/v1/publications/id/{id}/draft/media-assets`                | Upload a file for the draft                                      |
 | `POST`   | `/api/v1/publications/id/{id}/versions`                          | Publish a publication's draft as a new version                   |
 | `GET`    | `/api/v1/publications/id/{id}/versions/{versionNumber}`          | Get a publication version by ID                                  |
+| `GET`    | `/api/v1/publications/{idOrSlug}/comments`                       | List a publication's comments                                    |
 | `GET`    | `/api/v1/publications/{idOrSlug}/doi`                            | Get a publication's DOI                                          |
 | `GET`    | `/api/v1/users/me`                                               | Get the current user                                             |
 | `GET`    | `/api/v1/users/me/publications`                                  | List the caller's own publications                               |

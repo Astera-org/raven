@@ -18,9 +18,12 @@ import {
   type PublicationInsert,
   type PublicationState,
   type PublicationUpdate,
+  type User,
   type Version,
 } from "#src/db/schema.js";
+import { dbDateToIso8601 } from "#src/lib/dates.js";
 import { escapeLike } from "#src/lib/utils/escape-like.js";
+import { generateColorFromId } from "#src/lib/utils/generate-color-from-id.js";
 import { getPagination } from "#src/lib/utils/get-pagination.js";
 import { type PaginationQueryRequest } from "#v1/lib/route-requests/pagination.js";
 import { type PaginatedResponseV1 } from "#v1/lib/route-responses/pagination.js";
@@ -28,6 +31,11 @@ import { ulidSchema } from "#v1/lib/schemas/ulid-schema.js";
 import { type DoiComparisonType } from "#v1/routes/admin/doi-audits/route-requests/get-doi-comparison.js";
 import { type AdminScope } from "#v1/routes/admin/middleware/require-admin-scope.js";
 import { type AdminPublicationStateFilter } from "#v1/routes/admin/publications/route-requests/get-admin-publication-list.js";
+import {
+  MAX_COMMENT_ANCESTOR_DEPTH,
+  type PublicationCommentListResponse,
+  type PublicationCommentResponse,
+} from "#v1/routes/publications/route-responses/comment.js";
 import {
   type PublicationListItemResponse,
   type PublicationListOrgResponse,
@@ -42,6 +50,7 @@ import {
   gt,
   inArray,
   isNotNull,
+  isNull,
   like,
   ne,
   not,
@@ -98,6 +107,136 @@ const ADMIN_STATE_FILTER_STATES: Record<
 };
 
 const publicationUlid = ulidSchema();
+
+const VISIBLE_COMMENT_STATES = ["PUBLISHED", "WITHDRAWN"] as const;
+const HIDDEN_AUTHOR_STATES: readonly User["state"][] = ["MODERATED", "DELETED"];
+const WITHDRAWN_COMMENT_BODY = "Comment has been withdrawn by the author";
+const HIDDEN_AUTHOR_COMMENT_BODY = "Comment is unavailable";
+
+const commentColumns = {
+  id: comments.id,
+  parentId: comments.parentId,
+  versionId: comments.versionId,
+  body: comments.body,
+  state: comments.state,
+  anchorText: comments.anchorText,
+  preText: comments.preText,
+  postText: comments.postText,
+  createdAt: comments.createdAt,
+  authorId: users.id,
+  authorState: users.state,
+  firstName: users.firstName,
+  lastName: users.lastName,
+  avatar: users.image,
+  orcid: users.orcid,
+};
+
+type CommentRow = Pick<
+  typeof comments.$inferSelect,
+  | "id"
+  | "parentId"
+  | "versionId"
+  | "body"
+  | "state"
+  | "anchorText"
+  | "preText"
+  | "postText"
+  | "createdAt"
+> & {
+  authorId: User["id"];
+  authorState: User["state"];
+  firstName: User["firstName"];
+  lastName: User["lastName"];
+  avatar: User["image"];
+  orcid: User["orcid"];
+};
+
+/**
+ * Withdrawn comments, and those of moderated or deleted authors, lose their
+ * author, body and anchor.
+ */
+function toPublicationComment({
+  authorId,
+  authorState,
+  firstName,
+  lastName,
+  avatar,
+  orcid,
+  state,
+  ...comment
+}: CommentRow): PublicationCommentResponse {
+  const shared = {
+    ...comment,
+    createdAt: dbDateToIso8601(comment.createdAt),
+  };
+  const redacted = {
+    anchorText: null,
+    preText: null,
+    postText: null,
+    author: null,
+  };
+  if (state === "WITHDRAWN") {
+    return {
+      ...shared,
+      ...redacted,
+      state,
+      body: WITHDRAWN_COMMENT_BODY,
+    };
+  }
+  if (HIDDEN_AUTHOR_STATES.includes(authorState)) {
+    return {
+      ...shared,
+      ...redacted,
+      state: "PUBLISHED",
+      body: HIDDEN_AUTHOR_COMMENT_BODY,
+    };
+  }
+  return {
+    ...shared,
+    state: "PUBLISHED",
+    author: {
+      id: authorId,
+      firstName,
+      lastName,
+      avatar,
+      iconColor: generateColorFromId(authorId),
+      orcid,
+    },
+  };
+}
+
+type LoadedComment = Pick<CommentRow, "parentId"> & { isVisible: boolean };
+
+function parentIdsNotIn(
+  rows: Pick<CommentRow, "parentId">[],
+  loaded: ReadonlyMap<string, LoadedComment>
+): string[] {
+  return [
+    ...new Set(
+      rows.flatMap(({ parentId }) =>
+        parentId && !loaded.has(parentId) ? [parentId] : []
+      )
+    ),
+  ];
+}
+
+/**
+ * The closest loaded ancestor that is visible, skipping hidden ones, or null
+ * when the chain ends or leaves what was loaded before reaching one.
+ */
+function nearestVisibleAncestor(
+  parentId: string | null,
+  loaded: ReadonlyMap<string, LoadedComment>
+): string | null {
+  let ancestorId = parentId;
+  for (let steps = 0; ancestorId && steps <= loaded.size; steps++) {
+    const ancestor = loaded.get(ancestorId);
+    if (!ancestor) return null;
+    if (ancestor.isVisible) return ancestorId;
+    ancestorId = ancestor.parentId;
+  }
+  return null;
+}
 
 export type FindPublicationOptions = {
   includeDeleted?: boolean;
@@ -706,6 +845,98 @@ export class PublicationsRepository extends BaseRepository {
           .where(eq(comments.publicationId, publicationId))
       )[0]?.total ?? 0
     );
+  }
+
+  /**
+   * A page of the publication's PUBLISHED and WITHDRAWN comments, newest
+   * first, followed by the visible ancestors of replies on the page that are
+   * not on it, up to `MAX_COMMENT_ANCESTOR_DEPTH` levels up, so reply chains
+   * stay intact. Hidden ancestors are walked through but not returned, and
+   * each `parentId` points to the nearest visible ancestor, or is null. A page
+   * can therefore hold more than `perPage` items; `total` counts only the
+   * paginated comments. A comment on a version is visible only if that
+   * version belongs to this publication, and, unless
+   * `includeUnpublishedVersions`, is published.
+   */
+  async listVisibleComments(
+    publicationId: string,
+    pagination: PaginationQueryRequest,
+    { includeUnpublishedVersions }: { includeUnpublishedVersions: boolean }
+  ): Promise<PublicationCommentListResponse> {
+    const { page, perPage, offset } = getPagination(pagination);
+    const ofPublication = eq(comments.publicationId, publicationId);
+    const versionOfPublication = and(
+      eq(versions.id, comments.versionId),
+      eq(versions.publicationId, publicationId),
+      includeUnpublishedVersions ? undefined : eq(versions.state, "PUBLISHED")
+    );
+    const isVisible = and(
+      inArray(comments.state, VISIBLE_COMMENT_STATES),
+      or(
+        isNull(comments.versionId),
+        exists(
+          this.db
+            .select({ one: sql<number>`1` })
+            .from(versions)
+            .where(versionOfPublication)
+        )
+      )
+    );
+
+    const [pageRows, [totalRow]] = await Promise.all([
+      this.db
+        .select(commentColumns)
+        .from(comments)
+        .innerJoin(users, eq(users.id, comments.userId))
+        .where(and(ofPublication, isVisible))
+        .orderBy(desc(comments.createdAt), desc(comments.id))
+        .limit(perPage)
+        .offset(offset),
+      this.db
+        .select({ total: count() })
+        .from(comments)
+        .where(and(ofPublication, isVisible)),
+    ]);
+
+    const rows: CommentRow[] = [...pageRows];
+    const loaded = new Map<string, LoadedComment>(
+      pageRows.map(({ id, parentId }) => [id, { parentId, isVisible: true }])
+    );
+    let parentIds = parentIdsNotIn(pageRows, loaded);
+    for (
+      let depth = 0;
+      depth < MAX_COMMENT_ANCESTOR_DEPTH && parentIds.length > 0;
+      depth++
+    ) {
+      const parents = await this.db
+        .select({
+          ...commentColumns,
+          isVisible: sql<boolean>`${isVisible}`.mapWith(
+            (value) => Number(value) === 1
+          ),
+        })
+        .from(comments)
+        .innerJoin(users, eq(users.id, comments.userId))
+        .where(and(ofPublication, inArray(comments.id, parentIds)));
+      for (const { isVisible: parentIsVisible, ...parent } of parents) {
+        loaded.set(parent.id, {
+          parentId: parent.parentId,
+          isVisible: parentIsVisible,
+        });
+        if (parentIsVisible) rows.push(parent);
+      }
+      parentIds = parentIdsNotIn(parents, loaded);
+    }
+
+    return {
+      pagination: { total: totalRow?.total ?? 0, page, perPage },
+      items: rows.map(({ parentId, ...row }) =>
+        toPublicationComment({
+          ...row,
+          parentId: nearestVisibleAncestor(parentId, loaded),
+        })
+      ),
+    };
   }
 
   /** The contributors on the publication's latest version. */

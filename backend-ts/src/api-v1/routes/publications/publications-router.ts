@@ -33,6 +33,10 @@ import {
   getPublicationBySlugRoute,
 } from "./get-publication-by-slug.js";
 import {
+  getPublicationCommentListHandler,
+  getPublicationCommentListRoute,
+} from "./get-publication-comment-list.js";
+import {
   getPublicationDoiHandler,
   getPublicationDoiRoute,
 } from "./get-publication-doi.js";
@@ -152,10 +156,12 @@ const publicationsRouter = app
 
   /**
    * Existing publication by ID or slug. Registered last so `GET /id/doi`,
-   * `GET /p/doi`, `GET /id/draft` and `GET /p/draft` keep reaching the routes
-   * above.
+   * `GET /p/doi`, `GET /id/draft`, `GET /p/draft`, `GET /id/comments` and
+   * `GET /p/comments` keep reaching the routes above.
    */
 
+  // GET /{idOrSlug}/comments
+  .openapi(getPublicationCommentListRoute, getPublicationCommentListHandler)
   // GET /{idOrSlug}/doi
   .openapi(getPublicationDoiRoute, getPublicationDoiHandler)
   // GET /{idOrSlug}/draft
