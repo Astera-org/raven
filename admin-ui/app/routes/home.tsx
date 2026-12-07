@@ -14,7 +14,7 @@ export default function Home() {
 
   useEffect(() => {
     if (user) {
-      navigate("/dashboard", { replace: true });
+      void navigate("/dashboard", { replace: true });
     }
   }, [user, navigate]);
 

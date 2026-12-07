@@ -24,9 +24,9 @@ export default function Layout() {
 
   useEffect(() => {
     if (!isPending && !user && !error) {
-      navigate("/login", { replace: true, state: { from: location } });
+      void navigate("/login", { replace: true, state: { from: location } });
     } else if (!isPending && user && !authorized) {
-      navigate("/unauthorized", { replace: true });
+      void navigate("/unauthorized", { replace: true });
     }
   }, [user, isPending, error, authorized, navigate, location]);
 

@@ -40,6 +40,7 @@ const config: ConfigArray = [
         { prefer: "type-imports", fixStyle: "inline-type-imports" },
       ],
       "no-console": "error",
+      "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {

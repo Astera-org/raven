@@ -241,7 +241,7 @@ export default function NewOrgPanel({
             checked={field.value}
             onChange={() => {
               field.onChange(!field.value);
-              trigger("doiPrefix");
+              void trigger("doiPrefix");
             }}
           />
         )}

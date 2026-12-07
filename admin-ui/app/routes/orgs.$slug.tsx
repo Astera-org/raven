@@ -667,7 +667,7 @@ function OrgDetail({
           setIsEditOrgOpen(false);
           // Not as pretty, but effective. No need to query the slug to see what
           // eventually settled to, in case that one is already taken
-          navigate(`/orgs/${org.id}`, { replace: true });
+          void navigate(`/orgs/${org.id}`, { replace: true });
           refreshOrg();
         }}
       />

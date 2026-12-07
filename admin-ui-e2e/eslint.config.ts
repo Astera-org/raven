@@ -8,6 +8,8 @@ const config: ConfigArray = [
     files: ["**/*.ts", "eslint.config.ts"],
     rules: {
       "no-console": "off",
+      // Needs type-aware linting, which this package doesn't set up.
+      "@typescript-eslint/no-floating-promises": "off",
     },
     languageOptions: {
       parserOptions: {

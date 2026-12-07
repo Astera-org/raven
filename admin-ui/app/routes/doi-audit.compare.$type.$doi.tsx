@@ -267,7 +267,7 @@ export default function DoiAuditCompare({ loaderData }: Route.ComponentProps) {
     }
     setIsPushDialogOpen(false);
     skipRecheckToastRef.current = true;
-    revalidator.revalidate();
+    void revalidator.revalidate();
   }
 
   if (!detail) {

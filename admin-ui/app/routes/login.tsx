@@ -18,7 +18,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (user) navigate("/dashboard", { replace: true });
+    if (user) void navigate("/dashboard", { replace: true });
   }, [user, navigate]);
 
   if (user) return null;
