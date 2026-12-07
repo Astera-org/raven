@@ -66,20 +66,20 @@ $$
 
 C1. Code stays code: `$HOME` and `cost = $5`.
 
-C2. The figure ([Figure 1](#math-test-fig)) and table ([Table 1](#math-test-table)) captions below hold math.
+C2. The figure ([Figure 1](#math-test-fig)) and table ([Table 1](#math-test-table)) captions below hold math.
 
-::::::figure{#math-test-fig align="center" type="image" label="Figure 1"}
+::::::figure{#math-test-fig align="center" type="image" label="Figure 1"}
 
 :::::image{width="50%" alt="Test image" src="raven-media://media-1"}
 :::::
 
 :::::figcaption
-**Figure 1.** Fit of $K_\mathrm{d}$ by _α_. The curve shows $y = \beta_0 + \beta_1 x$ with _R_² = 0.91.
+**Figure 1.** Fit of $K_\mathrm{d}$ by _α_. The curve shows $y = \beta_0 + \beta_1 x$ with _R_² = 0.91.
 :::::
 
 ::::::
 
-::::::figure{#math-test-table type="table" label="Table 1"}
+::::::figure{#math-test-table type="table" label="Table 1"}
 | **Symbol**      | **Value** |
 | --------------- | --------- |
 | $\alpha$        | 0.05      |
@@ -87,7 +87,7 @@ C2. The figure ([Figure 1](#math-test-fig)) and table ([Table 1](#math-test-tabl
 | $R^2$           | 0.91      |
 
 :::::figcaption
-**Table 1.** **Table with $\alpha$ in the title.** Body with $n = 12$ and _p_ < 0.001.
+**Table 1.** **Table with $\alpha$ in the title.** Body with $n = 12$ and _p_ < 0.001.
 :::::
 
 ::::::

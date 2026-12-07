@@ -60,7 +60,7 @@ Consectetur, adipiscing elit sed do eiusmod tempor-incididunt ut. Labore et dolo
 
 ## Id est laborum lorem ipsum
 
-Dolor sit amet consectetur adipiscing ([Figure 1](#train-set)) elit Sed2-do eiusmod :[tempor](https://doi.org/10.5555/mock.30) incididunt Ut labore et dolore magna Aliqua ut enim Ad00813 :[minim](https://example.com/mock/link-10). Veniam quis 2,323 nostrud exercitation, ullamco laboris nisi ut aliquip ex ea commodo consequat, duis aute irure 150 dolor 450 in. Reprehenderit in voluptate velit 2,032 esse cillum dolore eu fugiat nulla pariatur excepteur-sint occaecat cupidatat, non proident sunt in culpa 5qui officia 95deserunt mollit anim id est. Laborum lorem ipsum dolor 1,830 sit (1,288 amet, 522 consectetur, adipiscing 20 elit). Sed Do eiusmod tempor incididunt ut, 1,776 labore et 1,830 dolore magna aliqua; ut enim 54 ad minim veniam quis nostrud exercitation-ullamco laboris ([Figure 2](#prot-filter)). Nisi ut aliquip ex ea Commodo consequat; duis aute irure dolor in reprehenderit. In voluptate velit esse cillum 21%. Dolore eu fugiat nulla pariatur excepteur Sint-occaecat cupidatat Non00813 proident 0.91, sunt in culpa qui officia deserunt mollit 25% (anim id est laborum lorem ipsum dolor). Sit amet consectetur adipiscing elit sed, do eiusmod 70% tempor incididunt (1,288 ut 1,830 [Figure 1](#train-set)).
+Dolor sit amet consectetur adipiscing ([Figure 1](#train-set)) elit Sed2-do eiusmod :[tempor](https://doi.org/10.5555/mock.30) incididunt Ut labore et dolore magna Aliqua ut enim Ad00813 :[minim](https://example.com/mock/link-10). Veniam quis 2,323 nostrud exercitation, ullamco laboris nisi ut aliquip ex ea commodo consequat, duis aute irure 150 dolor 450 in. Reprehenderit in voluptate velit 2,032 esse cillum dolore eu fugiat nulla pariatur excepteur-sint occaecat cupidatat, non proident sunt in culpa 5qui officia 95deserunt mollit anim id est. Laborum lorem ipsum dolor 1,830 sit (1,288 amet, 522 consectetur, adipiscing 20 elit). Sed Do eiusmod tempor incididunt ut, 1,776 labore et 1,830 dolore magna aliqua; ut enim 54 ad minim veniam quis nostrud exercitation-ullamco laboris ([Figure 2](#prot-filter)). Nisi ut aliquip ex ea Commodo consequat; duis aute irure dolor in reprehenderit. In voluptate velit esse cillum 21%. Dolore eu fugiat nulla pariatur excepteur Sint-occaecat cupidatat Non00813 proident 0.91, sunt in culpa qui officia deserunt mollit 25% (anim id est laborum lorem ipsum dolor). Sit amet consectetur adipiscing elit sed, do eiusmod 70% tempor incididunt (1,288 ut 1,830 [Figure 1](#train-set)).
 
 ::::::figure{type="img"}
 
@@ -69,13 +69,13 @@ Dolor sit amet consectetur adipiscing ([Figure 1](#train-set)) elit Sed2-do eius
 
 ::::::
 
-::::::figure{#train-set align="Set figure alignment: center, left, or right" type="image" label="Figure 1"}
+::::::figure{#train-set align="Set figure alignment: center, left, or right" type="image" label="Figure 1"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="Labore et dolore magna aliqua ut Enim ad minim veniam quis nostrud exercitation ullamco laboris nisi. (ut Aliquip↗)" src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 1.** **Ex-ea commodo**
+**Figure 1.** **Ex-ea commodo**
 
 (Consequat) Duis-aute irure dolor in reprehenderit in Voluptate velit esse cillum dolore eu, fugiat nulla pariatur, excepteur sint occaecat cupidatat non proident sunt in; (Culpa) qui officia (1,288 deserunt, 522 mollit, 20 anim).
 :::::
@@ -89,13 +89,13 @@ Dolor sit amet consectetur adipiscing ([Figure 1](#train-set)) elit Sed2-do eius
 
 ::::::
 
-::::::figure{#prot-filter align="Set figure alignment: center, left, or right" type="image" label="Figure 2"}
+::::::figure{#prot-filter align="Set figure alignment: center, left, or right" type="image" label="Figure 2"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="Id est laborum lorem ipsum dolor sit amet consectetur: 2,323 adipiscing elit 1,776 sed do; 3,197 eiusmod tempor 24 incididunt. (ut Labore↗)" src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 2.** **Et dolore/magna.**
+**Figure 2.** **Et dolore/magna.**
 
 **Aliqua ut enim ad.** (Minim) Veniam Quis nostrud exercitation ullamco laboris nisi 2,323 Ut aliquip ex 2,032 ea commodo consequat 150–450-duis aute irure, 1,830 dolor in-reprehenderit in voluptate, velit 1,776 esse cillum Dolore eu fugiat nulla pariatur. (Excepteur) Sint 3,197 occaecat cupidatat, 3,132 non proident Sunt in; culpa qui officia deserunt mollit. Anim id 24 est laborum-lorem ipsum dolor sit amet consectetur adipiscing elit. Sed 3,197 do eiusmod tempor incididunt ut; 65 labore et dolore magna aliqua ut.
 :::::
@@ -104,7 +104,7 @@ Dolor sit amet consectetur adipiscing ([Figure 1](#train-set)) elit Sed2-do eius
 
 Enim ad minim veniam quis nostrud exercitation, ullamco laboris nisi :[ut](https://doi.org/10.5555/mock.35), aliquip ex ea commodo consequat, duis aute irure dolor in (reprehenderit in voluptate), velit esse cillum dolore eu fugiat 10 nulla pariatur excepteur sint (occaecat cupidatat 10-non- proident sunt). In culpa qui officia 27-deserunt mollit anim id est laborum lorem ipsum dolor sit amet Consectetur :[adipiscing](https://doi.org/10.5555/mock.36) elit 18 Sed do-eiusmod tempor incididunt ut labore et_2016 dolore magna :[aliqua](https://doi.org/10.5555/mock.37); Ut 1 enim ad 27. Minim veniam quis nostrud 37-exercitation ullamco laboris nisi ut aliquip 24-ex ea Commodo-Consequat duis aute irure dolor in :[reprehenderit](https://doi.org/10.5555/mock.38), in 8-voluptate velit esse cillum dolore eu :[fugiat](https://doi.org/10.5555/mock.39), nulla pariatur 5-excepteur sint occaecat cupidatat non proident sunt (in-culpa, qui, officia, deserunt, mollit anim-id). Est laborum lorem ipsum dolor sit amet consectetur 20 adipiscing elit sed do eiusmod tempor-incididunt ut. Labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation 27 ullamco laboris, nisi ut aliquip ex ea commodo consequat duis-aute irure dolor in reprehenderit-in voluptate velit. Esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident/sunt in culpa, qui officia deserunt mollit anim id est laborum lorem ipsum dolor.
 
-::::::figure{id="node_feats Give the table a brief working name, e.g., “strains,” and add inline fig refs as  (e.g., ) — avoid “Table X” in case order changes" type="table" label="Table 1"}
+::::::figure{id="node_feats Give the table a brief working name, e.g., “strains,” and add inline fig refs as  (e.g., ) — avoid “Table X” in case order changes" type="table" label="Table 1"}
 | **Sit**    | **Amet**                         | **Consectetur adipiscing elit**                                                     |
 | ---------- | -------------------------------- | ----------------------------------------------------------------------------------- |
 | Sed        | `do`                           | eiusmod tempor incididunt φ                                                         |
@@ -136,7 +136,7 @@ Enim ad minim veniam quis nostrud exercitation, ullamco laboris nisi :[ut](https
 | Cupidatat  | `non`                          | proident sunt in-culpa Qui officia                                                  |
 
 :::::figcaption
-**Table 1.** **Deserunt mollit anim id**
+**Table 1.** **Deserunt mollit anim id**
 
 Est laborum lorem ipsum 27 dolor: sit amet Consectetur :[adipiscing](https://doi.org/10.5555/mock.36), elit sed do, eiusmod 18 tempor-incididunt ut labore et Dolore magna_2016 aliqua ut :[enim](https://doi.org/10.5555/mock.37). Ad minim Veniam quis, nostrud exercitation ullamco laboris nisi ut aliquip *_ex_ea.commodo consequat duis aute, irure_dolor13 in reprehenderit_in voluptate velit esse cillum dolore eu fugiat, nulla pariatur excepteur sint occaecat cupidatat-non proident, sunt in culpa qui officia deserunt mollit.
 :::::
@@ -145,7 +145,7 @@ Est laborum lorem ipsum 27 dolor: sit amet Consectetur :[adipiscing](https://doi
 
 ## Anim Id est
 
-Laborum ([Figure 3](#model-arch)) lorem ipsum dolor-sit amet consectetur adipiscing elit sed do eiusmod (Tempor; :[incididunt](https://doi.org/10.5555/mock.40)) ut labore et dolore magna aliqua :[ut](https://doi.org/10.5555/mock.34). Enim ad minim veniam quis nostrud exercitation, ullamco laboris nisi ut aliquip, ex ea commodo consequat duis aute irure dolor in reprehenderit in, voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia. Deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et-dolore magna aliqua. Ut enim ad minim veniam quis nostrud exercitation Ullamco laboris nisi ut aliquip ex ea commodo; consequat duis aute irure dolor in reprehenderit(in | voluptate). Velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat'non proident-sunt in culpa qui officia deserunt mollit ([Figure 1](#train-set)). Anim 2 id Est'laborum lorem ipsum dolor sit.
+Laborum ([Figure 3](#model-arch)) lorem ipsum dolor-sit amet consectetur adipiscing elit sed do eiusmod (Tempor; :[incididunt](https://doi.org/10.5555/mock.40)) ut labore et dolore magna aliqua :[ut](https://doi.org/10.5555/mock.34). Enim ad minim veniam quis nostrud exercitation, ullamco laboris nisi ut aliquip, ex ea commodo consequat duis aute irure dolor in reprehenderit in, voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia. Deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et-dolore magna aliqua. Ut enim ad minim veniam quis nostrud exercitation Ullamco laboris nisi ut aliquip ex ea commodo; consequat duis aute irure dolor in reprehenderit(in | voluptate). Velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat'non proident-sunt in culpa qui officia deserunt mollit ([Figure 1](#train-set)). Anim 2 id Est'laborum lorem ipsum dolor sit.
 
 ::::::figure{type="img"}
 
@@ -154,18 +154,18 @@ Laborum ([Figure 3](#model-arch)) lorem ipsum dolor-sit amet consectetur adipisc
 
 ::::::
 
-::::::figure{#model-arch align="Set figure alignment: center, left, or right" type="image" label="Figure 3"}
+::::::figure{#model-arch align="Set figure alignment: center, left, or right" type="image" label="Figure 3"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="Amet consectetur adipiscing Elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut." src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 3.** **Enim ad minim.** Veniam quis nostrud exercitation (Ullamco) laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor-in Reprehenderit in voluptate velit esse 128-cillum dolore. Eu fugiat nulla pariatur excepteur sint occaecat cupidatat-non Proident sunt in culpa qui Officia Deserunt mollit anim id est laborum lorem ipsum dolor sit μ amet consectetur-adipiscing. Elit sed do eiusmod = μ + Temporε ⊙ σ, incididunt ut labore et dolore magna, σ aliqua ut enim ad minim, ε veniam quis nostrud exercitation, ullamco Laboris nisi ut aliquip ex. Ea commodo consequat duis-aute irure, dolor in 27 reprehenderit in voluptate velit esse cillum dolore eu-fugiat nulla pariatur.
+**Figure 3.** **Enim ad minim.** Veniam quis nostrud exercitation (Ullamco) laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor-in Reprehenderit in voluptate velit esse 128-cillum dolore. Eu fugiat nulla pariatur excepteur sint occaecat cupidatat-non Proident sunt in culpa qui Officia Deserunt mollit anim id est laborum lorem ipsum dolor sit μ amet consectetur-adipiscing. Elit sed do eiusmod = μ + Temporε ⊙ σ, incididunt ut labore et dolore magna, σ aliqua ut enim ad minim, ε veniam quis nostrud exercitation, ullamco Laboris nisi ut aliquip ex. Ea commodo consequat duis-aute irure, dolor in 27 reprehenderit in voluptate velit esse cillum dolore eu-fugiat nulla pariatur.
 :::::
 
 ::::::
 
-::::::figure{id="arch-train Give the table a brief working name, e.g., “strains,” and add inline fig refs as  (e.g., ) — avoid “Table X” in case order changes" type="table" label="Table 2"}
+::::::figure{id="arch-train Give the table a brief working name, e.g., “strains,” and add inline fig refs as  (e.g., ) — avoid “Table X” in case order changes" type="table" label="Table 2"}
 | **Excepteur**   | **Sint**                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Occaecat        | Cupidatat (non proident Sunt)                                                                                                                                   |
@@ -186,7 +186,7 @@ Laborum ([Figure 3](#model-arch)) lorem ipsum dolor-sit amet consectetur adipisc
 | Incididunt (ut) | 50%, labore-et (10 dolore magna), aliqua ut enim ad                                                                                                             |
 
 :::::figcaption
-**Table 2.** **Minim veniam quis nostrud**
+**Table 2.** **Minim veniam quis nostrud**
 
 Exercitation Ullamco laboris nisi ut aliquip ex ea commodo Consequat duis aute, irure dolor in reprehenderit in (voluptate, velit esse, cillum dolore), eu fugiat nulla, pariatur excepteur sint occaecat. Cupidatat non proident sunt in culpa qui officia deserunt mollit anim id est laborum.
 :::::
@@ -288,7 +288,7 @@ Irure 3,197 dolor in 363 reprehenderit in voluptate velit esse cillum 20 dolore 
 
 ## Ad minim veniam quis nostrud exercitation ullamco laboris nisi ut
 
-Aliquip ex ea commodo, consequat duis aute 80.2% irure 99.7% dolor in reprehenderit in, voluptate velit esse 1 cillum 72 dolore. Eu, fugiat nulla pariatur excepteur sint occaecat cupidatat non, proident sunt in culpa qui 96.4% officia deserunt 2 mollit 94.1%, 91.0%, anim 88.3% id est 3, 4, laborum 5 lorem. Ipsum dolor sit amet consectetur  adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut-enim ad minim veniam quis nostrud exercitation ullamco laboris nisi-ut (aliquip ex 95.2%), ea commodo Consequat-duis-Aute irure dolor in reprehenderit in (90.5% voluptate 90.7%), velit esse-cillum dolore eu fugiat nulla pariatur excepteur (93.4%) sint occaecat cupidatat non proident ([Figure 4](#gen-div) [Figure 5](#mean-subst)).
+Aliquip ex ea commodo, consequat duis aute 80.2% irure 99.7% dolor in reprehenderit in, voluptate velit esse 1 cillum 72 dolore. Eu, fugiat nulla pariatur excepteur sint occaecat cupidatat non, proident sunt in culpa qui 96.4% officia deserunt 2 mollit 94.1%, 91.0%, anim 88.3% id est 3, 4, laborum 5 lorem. Ipsum dolor sit amet consectetur  adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut-enim ad minim veniam quis nostrud exercitation ullamco laboris nisi-ut (aliquip ex 95.2%), ea commodo Consequat-duis-Aute irure dolor in reprehenderit in (90.5% voluptate 90.7%), velit esse-cillum dolore eu fugiat nulla pariatur excepteur (93.4%) sint occaecat cupidatat non proident ([Figure 4](#gen-div) [Figure 5](#mean-subst)).
 
 ::::::figure{type="img"}
 
@@ -297,13 +297,13 @@ Aliquip ex ea commodo, consequat duis aute 80.2% irure 99.7% dolor in reprehende
 
 ::::::
 
-::::::figure{#gen-div align="Set figure alignment: center, left, or right" type="image" label="Figure 4"}
+::::::figure{#gen-div align="Set figure alignment: center, left, or right" type="image" label="Figure 4"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="Sunt in culpa qui officia deserunt mollit anim id est laborum lorem ipsum dolor sit-amet Consectetur." src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 4.** **Adipiscing elit sed do eiusmod-tempor.**
+**Figure 4.** **Adipiscing elit sed do eiusmod-tempor.**
 
 Incididunt ut labore et (dolore magna aliqua ut enim ad minim veniam quis) nostrud exercitation ullamco, laboris nisi ut, aliquip ex = ea commodo consequat duis = aute irure. Dolor in reprehenderit in voluptate, velit-esse cillum dolore eu fugiat nulla Pariatur-excepteur-Sint occaecat cupidatat non proident, sunt in 110 culpa qui officia deserunt mollit anim 73.
 :::::
@@ -317,13 +317,13 @@ Incididunt ut labore et (dolore magna aliqua ut enim ad minim veniam quis) nostr
 
 ::::::
 
-::::::figure{#mean-subst align="Set figure alignment: center, left, or right" type="image" label="Figure 5"}
+::::::figure{#mean-subst align="Set figure alignment: center, left, or right" type="image" label="Figure 5"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="Id est laborum lorem ipsum dolor sit 110 amet Consectetur-adipiscing-Elit sed do eiusmod tempor incididunt ut labore, et dolore-magna aliqua ut enim." src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 5.** **Ad minim veniam quis nostrud exercitation.**
+**Figure 5.** **Ad minim veniam quis nostrud exercitation.**
 
 Ullamco laboris nisi ut aliquip, ex ea commodo consequat duis aute irure dolor in reprehenderit in, voluptate velit esse cillum dolore eu fugiat nulla pariatur'excepteur ~100 sint, occaecat cupidatat non proident sunt. In culpa-qui officia deserunt mollit anim id est-laborum lorem Ipsum-dolor-Sit amet consectetur adipiscing elit, sed do 110 eiusmod tempor 73 incididunt.
 :::::
@@ -341,13 +341,13 @@ Minim veniam quis nostrud exercitation ullamco laboris nisi ut (:ref{subst-map})
 
 ::::::
 
-::::::figure{#subst-map align="Set figure alignment: center, left, or right" type="image" label="Figure 6"}
+::::::figure{#subst-map align="Set figure alignment: center, left, or right" type="image" label="Figure 6"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="Sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim." src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 6.** **Ad-minim veniam quis, nostrud exercitation ullamco laboris.**
+**Figure 6.** **Ad-minim veniam quis, nostrud exercitation ullamco laboris.**
 
 Nisi ut aliquip (ex ea commodo consequat); duis aute, irure dolor in reprehenderit in voluptate velit esse cillum-dolore eu fugiat nulla, pariatur excepteur sint occaecat cupidatat non proident sunt in culpa. Qui officia deserunt mollit (56, 57, 177, 194, 195, 225, 250) anim id est laborum lorem ipsum-dolor sit amet consectetur adipiscing (elit sed, do eiusmod tempor). Incididunt ut labore et dolore magna aliqua ut enim-ad: minim-veniam quis nostrud exercitation ullamco laboris nisi ut aliquip (ex ea ~0.17 commodo consequat-duis aute irure 73, ~0 dolor in 110), reprehenderit in-voluptate velit esse cillum dolore eu.
 :::::
@@ -365,13 +365,13 @@ Sint'occaecat cupidatat non proident sunt in culpa qui. Officia deserunt mollit-
 
 ::::::
 
-::::::figure{#subst-chem align="Set figure alignment: center, left, or right" type="image" label="Figure 7"}
+::::::figure{#subst-chem align="Set figure alignment: center, left, or right" type="image" label="Figure 7"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="Laboris-nisi ut aliquip ex ea commodo consequat duis aute irure dolor-in reprehenderit." src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 7.** **In voluptate.**
+**Figure 7.** **In voluptate.**
 
 Velit esse: (Cillum) dolore eu 20 × 20 fugiat-nulla pariatur excepteur, sint occaecat cupidatat non proident sunt in, culpa qui officia deserunt mollit anim id; (Est) laborum lorem ipsum dolor Sit62 amet consectetur adipiscing elit-sed do (Eiusmod ρ = 0.45, tempor); incididunt (Ut) labore 5 × 5 et dolore-magna aliqua (ut-enim).
 :::::
@@ -382,7 +382,7 @@ Velit esse: (Cillum) dolore eu 20 × 20 fugiat-nulla pariatur excepteur, sint oc
 
 Ea commodo'consequat duis aute irure dolor in reprehenderit in. Voluptate velit, esse cillum dolore eu fugiat 3,197 nulla, pariatur Excepteur sint occaecat cupidatat non (proident sunt ≥ 0.80) in culpa qui officia deserunt 3,132 mollit anim id est, laborum lorem 65 ipsum dolor sit amet consectetur Adipiscing elit sed do eiusmod tempor incididunt (Ut 2Labore). Et dolore magna 24 aliqua ut enim ad minim-veniam quis nostrud exercitation ullamco laboris nisi. Ut aliquip ex ea commodo consequat, duis 24 aute irure dolor in reprehenderit in voluptate'velit esse cillum'dolore eu fugiat nulla pariatur excepteur sint, occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit (Anim 8). Id est laborum lorem ipsum dolor-sit-amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut: labore et-dolore-magna aliqua ut enim ad (minim veniam quis nostrud exercitation ullamco laboris-nisi ut aliquip ex 38.8 ea commodo consequat duis 5.80), aute 96% irure 93% dolor in reprehenderit in voluptate velit.
 
-::::::figure{id="prot_val_filt Give the table a brief working name, e.g., “strains,” and add inline fig refs as  (e.g., ) — avoid “Table X” in case order changes" type="table" label="Table 3"}
+::::::figure{id="prot_val_filt Give the table a brief working name, e.g., “strains,” and add inline fig refs as  (e.g., ) — avoid “Table X” in case order changes" type="table" label="Table 3"}
 | **Esse** | **Cillum**                    | **Dolore (Eu fugiat)**           | **Nulla pariatur**                                      |
 | -------- | ----------------------------- | -------------------------------- | ------------------------------------------------------- |
 | 1        | excepteur                     | sint occaecat                    | 3,197 / 3,197 (100%)                                    |
@@ -396,7 +396,7 @@ Ea commodo'consequat duis aute irure dolor in reprehenderit in. Voluptate velit,
 | ad       | minim veniam-quis             | 3 nostrud exercitation × ullamco | 24                                                      |
 
 :::::figcaption
-**Table 3.** **Laboris nisi ut aliquip ex**
+**Table 3.** **Laboris nisi ut aliquip ex**
 
 Ea 1 (commodo) consequat duis 2 (aute); irure dolor in reprehenderit in. Voluptate velit esse cillum dolore eu Fugiat nulla; pariatur excepteur sint occaecat cupidatat non proident sunt.
 :::::
@@ -417,13 +417,13 @@ Officia 24 deserunt mollit anim id est laborum 363 lorem ipsum, dolor sit 83.7% 
 Mollit anim __id, est, laborum lorem__ **ipsum** dolor Sit (Amet: _____).
 ::::::
 
-::::::figure{id="Give the figure a brief working name, e.g., “growth-curves,” and add inline fig refs as  (e.g., ) — avoid “Fig X” in case order changes" align="Set figure alignment: center, left, or right" type="image" label="Figure 8"}
+::::::figure{id="Give the figure a brief working name, e.g., “growth-curves,” and add inline fig refs as  (e.g., ) — avoid “Fig X” in case order changes" align="Set figure alignment: center, left, or right" type="image" label="Figure 8"}
 
 :::::image{width="Set figure display width, expressed as a %" alt="[Consectetur adipiscing] elit [sed do eiusmod] tempor [incididunt ut labore et]. (dolore Magna↗)" src="Paste the Google Drive URL of the image file, don't convert to smart chip"}
 :::::
 
 :::::figcaption
-**Figure 8.** **Aliqua ut/enim.**
+**Figure 8.** **Aliqua ut/enim.**
 
 Ad minim veniam quis.
 :::::

@@ -11,13 +11,13 @@ To hear what a tardigrade party might sound like, check out the speculative audi
 
 ::::::
 
-::::::figure{align="center" type="audio" label="Figure 1"}
+::::::figure{align="center" type="audio" label="Figure 1"}
 
 :::::audio{src="raven-media://media-1" width="100%"}
 :::::
 
 :::::figcaption
-**Figure 1.** **Same media as before, but with a caption this time.**
+**Figure 1.** **Same media as before, but with a caption this time.**
 
 Sometimes it is useful to have a caption with media. This should be possible.
 :::::
@@ -82,15 +82,15 @@ Here is a reference that has XML in the metadata you get from Crossref [](https:
 
 ## Specimen collection and preparation
 
-Eight species of tardigrades were collected from various habitats ([Table 1](#tardi-table)) and acclimated to laboratory conditions for 72 hours prior to the experiment. Each specimen was marked with a non-toxic fluorescent nano-tag for individual tracking.
+Eight species of tardigrades were collected from various habitats ([Table 1](#tardi-table)) and acclimated to laboratory conditions for 72 hours prior to the experiment. Each specimen was marked with a non-toxic fluorescent nano-tag for individual tracking.
 
 **_A plain table, no merged cells, you will see a merged version further down._**
 
-::::::figure{#tardi-table type="table" label="Table 1"}
+::::::figure{#tardi-table type="table" label="Table 1"}
 <table class="c58"><tbody><tr class="c44"><td class="c35" colspan="1" rowspan="1"><p><strong>Species</strong></p></td><td class="c9" colspan="1" rowspan="1"><p><strong>Common name</strong></p></td><td class="c38" colspan="1" rowspan="1"><p><strong>Habitat source</strong></p></td><td class="c15" colspan="1" rowspan="1"><p><strong>Number of specimens</strong></p></td></tr><tr class="c44"><td class="c35" colspan="1" rowspan="1"><p><em>Hypsibius dujardini</em></p></td><td class="c9" colspan="1" rowspan="1"><p>Common water bear</p></td><td class="c38" colspan="1" rowspan="1"><p>Pond moss</p></td><td class="c15" colspan="1" rowspan="1"><p>8e<sup>–12</sup></p></td></tr><tr class="c44"><td class="c35" colspan="1" rowspan="1"><p><em>Echiniscus testudo</em></p></td><td class="c9" colspan="1" rowspan="1"><p>Arctic water bear</p></td><td class="c38" colspan="1" rowspan="1"><p>Glacial runoff</p></td><td class="c15" colspan="1" rowspan="1"><p>6</p></td></tr><tr class="c44"><td class="c35" colspan="1" rowspan="1"><p><em>Milnesium tardigradum</em></p></td><td class="c9" colspan="1" rowspan="1"><p>Yellow water bear</p></td><td class="c38" colspan="1" rowspan="1"><p>Roof lichen</p></td><td class="c15" colspan="1" rowspan="1"><p>7</p></td></tr><tr class="c44"><td class="c59" colspan="4" rowspan="1"><p><strong>Special species</strong></p></td></tr><tr class="c44"><td class="c35" colspan="1" rowspan="1"><p><em>Paramacrobiotus richtersi</em></p></td><td class="c9" colspan="1" rowspan="1"><p>Party water bear</p></td><td class="c38" colspan="1" rowspan="1"><p>Urban gutter</p></td><td class="c15" colspan="1" rowspan="1"><p>7</p></td></tr><tr class="c40"><td class="c35" colspan="1" rowspan="1"><p><em>Macrobiotus hufelandi</em></p></td><td class="c9" colspan="1" rowspan="1"><p>Hufelandi's bear</p></td><td class="c38" colspan="1" rowspan="1"><p>Forest moss</p></td><td class="c15" colspan="1" rowspan="1"><p>3</p></td></tr><tr class="c40"><td class="c35" colspan="1" rowspan="1"><p><em>Adorybiotus granulatus</em></p></td><td class="c9" colspan="1" rowspan="1"><p>Granulated bear</p></td><td class="c38" colspan="1" rowspan="1"><p>Desert sand</p></td><td class="c15" colspan="1" rowspan="1"><p>4</p></td></tr><tr class="c44"><td class="c35" colspan="1" rowspan="1"><p><em>Pseudechiniscus suillus</em></p></td><td class="c9" colspan="1" rowspan="1"><p>Armored bear</p></td><td class="c38" colspan="1" rowspan="1"><p>Mountain lichen</p></td><td class="c15" colspan="1" rowspan="1"><p>2</p></td></tr></tbody></table>
 
 :::::figcaption
-**Table 1.** **Species and habitat origins of experimental subjects.**
+**Table 1.** **Species and habitat origins of experimental subjects.**
 :::::
 
 ::::::
@@ -178,15 +178,15 @@ We mostly write in Python but sometimes use R. You should be able to figure it o
 
 ## Attendance patterns
 
-Tardigrades demonstrated distinct temporal preferences for party participation, with activity peaking approximately 4.2 hours after introduction to the Party Arena ([Figure 2](#artsy)). _Paramacrobiotus richtersi_ showed the earliest and most consistent attendance, while _Echiniscus testudo_ specimens were consistently tardigrade to the party, arriving an average of 2.7 hours after the median arrival time (_p_ < 0.05). [](https://dx.doi.org/10.5555/mock.21)
+Tardigrades demonstrated distinct temporal preferences for party participation, with activity peaking approximately 4.2 hours after introduction to the Party Arena ([Figure 2](#artsy)). _Paramacrobiotus richtersi_ showed the earliest and most consistent attendance, while _Echiniscus testudo_ specimens were consistently tardigrade to the party, arriving an average of 2.7 hours after the median arrival time (_p_ < 0.05). [](https://dx.doi.org/10.5555/mock.21)
 
-::::::figure{#artsy type="img" align="center" label="Figure 2"}
+::::::figure{#artsy type="img" align="center" label="Figure 2"}
 
 :::::image{src="raven-media://media-2" width="50%"}
 :::::
 
 :::::figcaption
-**Figure 2.** **Quantitative analysis of tardigrade food station preferences and subsequent behavioral effects.**
+**Figure 2.** **Quantitative analysis of tardigrade food station preferences and subsequent behavioral effects.**
 
 Representative tracks of individual tardigrades (n = 5) during hour 1 (pre-consumption, gray lines) vs. hour 2 (post-Spirulina consumption, colored lines), illustrating enhanced movement complexity. Error bars represent standard error of mean across all specimens.
 :::::
@@ -197,7 +197,7 @@ Representative tracks of individual tardigrades (n = 5) during hour 1 (pre-consu
 
 ## Social clustering
 
-Significant non-random clustering was observed throughout the experiment. Cluster analysis via `py-mix-cluster` revealed three primary social groupings (see [Figure 10](#plotly)):
+Significant non-random clustering was observed throughout the experiment. Cluster analysis via `py-mix-cluster` revealed three primary social groupings (see [Figure 10](#plotly)):
 
 1. The "Dancing Queens" - predominantly _Paramacrobiotus richtersi_ and _Milnesium tardigradum_, remained near the dance floor
 2. The "Wallflowers" - mostly _Echiniscus testudo_ and _Pseudechiniscus suillus_, maintained peripheral positions
@@ -205,13 +205,13 @@ Significant non-random clustering was observed throughout the experiment. Cluste
 
 **_Unlike the species table earlier, this one uses real merged cells, a two-column header and a two-row header._**
 
-::::::figure{#cluster-arrival type="table" label="Table 2"}
+::::::figure{#cluster-arrival type="table" label="Table 2"}
 <table class="c75"><tbody><tr class="c48"><td class="c73" colspan="2" rowspan="1"><p>Social Cluster Members</p></td><td class="c47" colspan="1" rowspan="2"><p>Median Arrival Time (h)</p></td></tr><tr class="c76"><td class="c47" colspan="1" rowspan="1"><p>Primary Species</p></td><td class="c47" colspan="1" rowspan="1"><p>Secondary Species</p></td></tr><tr class="c65"><td class="c47" colspan="1" rowspan="1"><p>Paramacrobiotus richtersi</p></td><td class="c47" colspan="1" rowspan="1"><p>Milnesium tardigradum</p></td><td class="c47" colspan="1" rowspan="1"><p>1.8</p></td></tr><tr class="c65"><td class="c47" colspan="1" rowspan="1"><p>Echiniscus testudo</p></td><td class="c47" colspan="1" rowspan="1"><p>Pseudechiniscus suillus</p></td><td class="c47" colspan="1" rowspan="1"><p>4.5</p></td></tr><tr class="c65"><td class="c47" colspan="1" rowspan="1"><p>Hypsibius dujardini</p></td><td class="c47" colspan="1" rowspan="1"><ul>
 <li></li>
 </ul></td><td class="c47" colspan="1" rowspan="1"><p>3.1</p></td></tr></tbody></table>
 
 :::::figcaption
-**Table 2.** **Median arrival time by social cluster and species.**
+**Table 2.** **Median arrival time by social cluster and species.**
 :::::
 
 ::::::
@@ -223,13 +223,13 @@ Here some bullets:
 * **Bullet 1**
 * Bullet 2
 
-::::::figure{#animals align="left" type="image" label="Figure 3"}
+::::::figure{#animals align="left" type="image" label="Figure 3"}
 
 :::::image{src="raven-media://media-3" width="50%"}
 :::::
 
 :::::figcaption
-**Figure 3.** **Here is a LEFT aligned image which is followed by some text to showcase its left alignment. (And here is some math text, ± 10 cm**<sup><b>−1</b></sup>**)**
+**Figure 3.** **Here is a LEFT aligned image which is followed by some text to showcase its left alignment. (And here is some math text, ± 10 cm**<sup><b>−1</b></sup>**)**
 
 Species-specific arrival patterns shown as cumulative percentage over 24 hours. Note the statistically significant lag in E. testudo specimens (red line) compared to the party-oriented P. richtersi (blue line), which demonstrates clear "early arriver" behavior (p < 0.05). Shaded area represents 95% confidence intervals based on Monte Carlo simulations (n = 500). Here is a text with an exponent 2<sup><i>e</i></sup> head.
 :::::
@@ -238,13 +238,13 @@ Species-specific arrival patterns shown as cumulative percentage over 24 hours. 
 
 This delay persisted throughout the entire observation frame; tardy _E. testudo_ subjects consistently remained behind, seldom narrowing the separation with earlier cohorts throughout the study period.
 
-::::::figure{type="iframe" label="Figure 4"}
+::::::figure{type="iframe" label="Figure 4"}
 
 :::::iframe{src="https://example.com/mock/link-24" aspect-ratio="4/3"}
 :::::
 
 :::::figcaption
-**Figure 4.** **Interactive visualization highlighting behavioral movement vectors for each subject, color-coded according to _py-mix-cluster_ classifications (Dancing Queens, Wallflowers, and Foodies) (this embed sizes itself using :aspect-ratio:, rather than a fixed :height:).**
+**Figure 4.** **Interactive visualization highlighting behavioral movement vectors for each subject, color-coded according to _py-mix-cluster_ classifications (Dancing Queens, Wallflowers, and Foodies) (this embed sizes itself using :aspect-ratio:, rather than a fixed :height:).**
 :::::
 
 ::::::
@@ -256,48 +256,48 @@ Perhaps the most remarkable finding was the observation of synchronized leg move
 * **The Micro-Shuffle**: Small, alternating movements of the front limb pairs
 * **The Tardigroove**: Whole-body undulating motion while anchored with rear limbs
 * **The Cryptobiotic Slide**: Momentary suspension of movement followed by rapid lateral displacement
-* **The Water Bear Wave**: Sequential wave-like movement passing through all eight legs (see also [Figure 2](#artsy))
+* **The Water Bear Wave**: Sequential wave-like movement passing through all eight legs (see also [Figure 2](#artsy))
 
-::::::figure{type="image" label="Figure 5"}
+::::::figure{type="image" label="Figure 5"}
 
 :::::image{src="raven-media://media-3"}
 :::::
 
 :::::figcaption
-**Figure 5.** Revisiting earlier data: temporal distribution of arrival times, with _E. testudo_ (red curve) lagging behind _P. richtersi_ (blue curve), presented again for direct juxtaposition alongside spatial clustering trends below.
+**Figure 5.** Revisiting earlier data: temporal distribution of arrival times, with _E. testudo_ (red curve) lagging behind _P. richtersi_ (blue curve), presented again for direct juxtaposition alongside spatial clustering trends below.
 :::::
 
 ::::::
 
-::::::figure{type="image" label="Figure 6"}
+::::::figure{type="image" label="Figure 6"}
 
 :::::image{src="raven-media://media-4"}
 :::::
 
 :::::figcaption
-**Figure 6.** Revisiting earlier data: heat map illustrating subject density throughout the Party Arena (blue represents lower concentrations, red represents higher).
+**Figure 6.** Revisiting earlier data: heat map illustrating subject density throughout the Party Arena (blue represents lower concentrations, red represents higher).
 :::::
 
 ::::::
 
-::::::figure{type="image" label="Figure 7"}
+::::::figure{type="image" label="Figure 7"}
 
 :::::image{src="raven-media://media-3"}
 :::::
 
 :::::figcaption
-**Figure 7.** Identical arrival-time curves as above, included once more to finalize this series—the pronounced delay in _E. testudo_ (red) relative to _P. richtersi_ (blue) remains the primary observation.
+**Figure 7.** Identical arrival-time curves as above, included once more to finalize this series—the pronounced delay in _E. testudo_ (red) relative to _P. richtersi_ (blue) remains the primary observation.
 :::::
 
 ::::::
 
-::::::figure{align="right" type="video" label="Video 1"}
+::::::figure{align="right" type="video" label="Video 1"}
 
 :::::video{src="https://example.com/mock/link-01.mp4" width="50%"}
 :::::
 
 :::::figcaption
-**Video 1.** Representative recording illustrating observed movement dynamics as a right aligned video.
+**Video 1.** Representative recording illustrating observed movement dynamics as a right aligned video.
 :::::
 
 ::::::
@@ -329,13 +329,13 @@ Notably, not a single specimen entered the cryptobiotic tun state during the par
 The original doc didn’t contain a video, but we’re adding one here for illustration.
 ::::::
 
-::::::figure{#video-example type="video" label="Video 2"}
+::::::figure{#video-example type="video" label="Video 2"}
 
 :::::video{src="https://example.com/mock/link-01.mp4"}
 :::::
 
 :::::figcaption
-**Video 2.** This is the video caption.
+**Video 2.** This is the video caption.
 :::::
 
 ::::::
@@ -359,7 +359,7 @@ The above file contains all the data we collected in the field between June 2, 1
 The above text was originally part of the File building block, but The Stacks currently doesn’t support captions for file directives, so it appears as regular text here.
 ::::::
 
-The clear demonstration of species-specific party preferences suggests evolutionary divergence in social behavior that may parallel the well-documented divergence in survival mechanisms. For example, the "Party water bear" (_Paramacrobiotus richtersi_) showed remarkably advanced socialization patterns despite having less extreme survival capabilities than some other species studied ([Figure 2](#artsy)).
+The clear demonstration of species-specific party preferences suggests evolutionary divergence in social behavior that may parallel the well-documented divergence in survival mechanisms. For example, the "Party water bear" (_Paramacrobiotus richtersi_) showed remarkably advanced socialization patterns despite having less extreme survival capabilities than some other species studied ([Figure 2](#artsy)).
 
 The absence of tun formation during the party environment is particularly intriguing, as it suggests that social engagement may temporarily override self-preservation instincts. This phenomenon, which we have termed "FOMO-biosis," warrants further investigation as it may reveal previously unknown neural priorities in tardigrade behavior.
 
@@ -374,13 +374,13 @@ Several limitations of this study must be acknowledged:
 
 Future research should explore seasonal variations in party preferences, potential mating behaviors linked to recreational activities, and the neurological mechanisms behind FOMO-biosis.
 
-::::::figure{type="iframe" label="Figure 8"}
+::::::figure{type="iframe" label="Figure 8"}
 
 :::::iframe{src="https://example.com/mock/link-25" height="800px"}
 :::::
 
 :::::figcaption
-**Figure 8.** Interested specimens (or their handlers) may register here for consideration in our next round of Party Arena trials, via this embedded Airtable form. Fields marked required are, in fact, required — FOMO-biosis waits for no one.
+**Figure 8.** Interested specimens (or their handlers) may register here for consideration in our next round of Party Arena trials, via this embedded Airtable form. Fields marked required are, in fact, required — FOMO-biosis waits for no one.
 :::::
 
 ::::::
@@ -504,15 +504,15 @@ Classifications were cross-validated through iterative sampling, remaining highl
 
 This pioneering study demonstrates that tardigrades engage in complex social recreational behaviors when placed in appropriate party conditions. The observed "partigrade" behaviors suggest sophisticated social dynamics previously unrecognized in microfauna.
 
-For an interactive version of our data, check this out ([Figure 9](#interactive)):
+For an interactive version of our data, check this out ([Figure 9](#interactive)):
 
-::::::figure{#interactive type="iframe" label="Figure 9"}
+::::::figure{#interactive type="iframe" label="Figure 9"}
 
 :::::iframe{src="raven-media://media-5" width="100%" height="650px"}
 :::::
 
 :::::figcaption
-**Figure 9.** **Interactive visualization of Tardigrada social behaviors.**
+**Figure 9.** **Interactive visualization of Tardigrada social behaviors.**
 
 Specimens maintain C6H12O6 energy levels while achieving 95% dance participation rates at hour four, demonstrating remarkable social coordination.
 :::::
@@ -523,13 +523,13 @@ The species-specific nature of these behaviors implies evolutionary significance
 
 We propose that the field of micro-recreation studies demands further scientific attention and suggest that the social lives of tardigrades may be nearly as remarkable as their survival capabilities. Also look at this unrelated data from another pub that consists of an HTML file sitting in the Figures Google Drive folder for this pub:
 
-::::::figure{#plotly align="center" type="iframe" label="Figure 10"}
+::::::figure{#plotly align="center" type="iframe" label="Figure 10"}
 
 :::::iframe{src="raven-media://media-6" width="95%" height="750px"}
 :::::
 
 :::::figcaption
-**Figure 10.** Your caption here — **_formatting_ welcome.**
+**Figure 10.** Your caption here — **_formatting_ welcome.**
 :::::
 
 ::::::

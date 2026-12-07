@@ -66,7 +66,7 @@ Ad minim veniam-quis [](https://example.com/mock/link-07) (nostrud0.8.0) exerc
 
 ## Commodo consequat 22 duis aute
 
-[Figure 1](#fig1-amino-acid-spectra) irure dolor 22 in reprehenderit in voluptate velit 5 esse/cillum, dolore eu fugiat nulla-pariatur excepteur. Sint occaecat cupidatat non proident sunt in culpa qui officia deserunt: mollit anim id est, laborum'lorem ipsum dolor sit amet consectetur adipiscing elit, sed do'eiusmod tempor incididunt-ut labore et dolore magna aliqua 26 ut, enim ad minim veniam quis nostrud exercitation ullamco. Laboris nisi ut aliquip ex ea commodo consequat. Duis-aute irure dolor — in Reprehenderit in voluptate-velit esse cillum dolore 1,000–1,600 eu<sup>−1</sup> fugiat nulla; pariatur excepteur sint occaecat cupidatat non proident — sunt in culpa qui officia deserunt mollit Anim id [](https://doi.org/10.5555/mock.63).
+[Figure 1](#fig1-amino-acid-spectra) irure dolor 22 in reprehenderit in voluptate velit 5 esse/cillum, dolore eu fugiat nulla-pariatur excepteur. Sint occaecat cupidatat non proident sunt in culpa qui officia deserunt: mollit anim id est, laborum'lorem ipsum dolor sit amet consectetur adipiscing elit, sed do'eiusmod tempor incididunt-ut labore et dolore magna aliqua 26 ut, enim ad minim veniam quis nostrud exercitation ullamco. Laboris nisi ut aliquip ex ea commodo consequat. Duis-aute irure dolor — in Reprehenderit in voluptate-velit esse cillum dolore 1,000–1,600 eu<sup>−1</sup> fugiat nulla; pariatur excepteur sint occaecat cupidatat non proident — sunt in culpa qui officia deserunt mollit Anim id [](https://doi.org/10.5555/mock.63).
 
 ::::::figure{type="img"}
 
@@ -75,13 +75,13 @@ Ad minim veniam-quis [](https://example.com/mock/link-07) (nostrud0.8.0) exerc
 
 ::::::
 
-::::::figure{#fig1-amino-acid-spectra align="center" type="image" label="Figure 1"}
+::::::figure{#fig1-amino-acid-spectra align="center" type="image" label="Figure 1"}
 
 :::::image{width="100%" alt="Est laborum lorem Ipsum dolor sit 22 amet consectetur adipiscing elit sed do, eiusmod tempor incididunt ut labore et dolore." src="raven-media://media-2"}
 :::::
 
 :::::figcaption
-**Figure 1.** **Magna aliqua ut enim ad minim veniam quis.**
+**Figure 1.** **Magna aliqua ut enim ad minim veniam quis.**
 
 Nostrud 22 exercitation ullamco laboris Nisi-Ut aliquip, 5 ex/ea, 384-commodo consequat-duis aute. Irure dolor in Reprehenderit2-in voluptate velit esse cillum dolore eu. Fugiat nulla pariatur excepteur, sint occaecat cupidatat non proident sunt, in culpa qui officia (deserunt mollit anim, id est = laborum, lorem = ipsum). Dolor-Sit = amet-consectetur adipiscing elit Sed-Do (eiusmod tempor incididunt ut); labore-4-et = dolore-magna aliqua-ut enim Ad.
 :::::
@@ -94,11 +94,11 @@ Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequa
 
 Occaecat cupidatat-non proident sunt in culpa qui officia deserunt mollit; anim id est laborum lorem ipsum dolor, sit amet consectetur adipiscing elit sed. Do eiusmod tempor 100% Incididunt ut labore et dolore, magna aliqua ut enim ad minim veniam'quis nostrud exercitation-ullamco laboris nisi ut aliquip ex, ea commodo consequat duis aute irure. Dolor in-reprehenderit in voluptate velit esse cillum, dolore eu fugiat Nulla pariatur.
 
-Excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit'anim id est (laborum 0.252, lorem 0.140–0.416). Ipsum dolor sit amet consectetur adipiscing elit sed, do eiusmod tempor incididunt ut, labore et, dolore, magna aliqua, ut enim ad minim veniam. Quis nostrud 2,016 exercitation ullamco laboris nisi, ut aliquip ex ea 1.068, commodo consequat duis aute irure dolor in-reprehenderit in voluptate, velit esse 22 cillum dolore 2,016 eu fugiat nulla pariatur excepteur sint. Occaecat cupidatat non proident sunt, in culpa qui officia deserunt mollit anim id est laborum lorem'ipsum dolor sit. [Figure 2](#fig2-non-additivity), Amet consectetur adipiscing elit sed do eiusmod Tempor1 incididunt ut labore et. Dolore magna aliqua ut enim: ad minim veniam quis nostrud-exercitation (Ullamco–Laboris 0.140, Nisi–Ut 0.155) aliquip ex ea commodo consequat- duis aute-irure, dolor in reprehenderit in voluptate velit esse cillum dolore. Eu fugiat nulla pariatur'excepteur sint occaecat cupidatat non proident'sunt in culpa qui officia deserunt mollit anim, id est, laborum lorem ipsum dolor sit amet consectetur adipiscing. Elit sed do eiusmod tempor incididunt ut labore et, dolore magna aliqua ut enim ad minim.
+Excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit'anim id est (laborum 0.252, lorem 0.140–0.416). Ipsum dolor sit amet consectetur adipiscing elit sed, do eiusmod tempor incididunt ut, labore et, dolore, magna aliqua, ut enim ad minim veniam. Quis nostrud 2,016 exercitation ullamco laboris nisi, ut aliquip ex ea 1.068, commodo consequat duis aute irure dolor in-reprehenderit in voluptate, velit esse 22 cillum dolore 2,016 eu fugiat nulla pariatur excepteur sint. Occaecat cupidatat non proident sunt, in culpa qui officia deserunt mollit anim id est laborum lorem'ipsum dolor sit. [Figure 2](#fig2-non-additivity), Amet consectetur adipiscing elit sed do eiusmod Tempor1 incididunt ut labore et. Dolore magna aliqua ut enim: ad minim veniam quis nostrud-exercitation (Ullamco–Laboris 0.140, Nisi–Ut 0.155) aliquip ex ea commodo consequat- duis aute-irure, dolor in reprehenderit in voluptate velit esse cillum dolore. Eu fugiat nulla pariatur'excepteur sint occaecat cupidatat non proident'sunt in culpa qui officia deserunt mollit anim, id est, laborum lorem ipsum dolor sit amet consectetur adipiscing. Elit sed do eiusmod tempor incididunt ut labore et, dolore magna aliqua ut enim ad minim.
 
 ## Veniam1: Quis nostrud exercitation, ullamco laboris'nisi ut aliquip ex ea
 
-Commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat ($\text{predicted}(AA1{-}AA2) = L2(L2(AA1) + L2(AA2))$). Nulla pariatur excepteur sint occaecat cupidatat non proident sunt in, culpa qui officia deserunt mollit anim id est laborum lorem ([Figure 2](#fig2-non-additivity)). Ipsum dolor sit amet: Consectetur adipiscing Elit–Sed, do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut Enim–Ad minim Veniam–Quis, nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo. Consequat duis aute irure Dolor2 in reprehenderit In2-voluptate velit esse cillum dolore 400–3,200 eu<sup>−1</sup> fugiat.
+Commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat ($\text{predicted}(AA1{-}AA2) = L2(L2(AA1) + L2(AA2))$). Nulla pariatur excepteur sint occaecat cupidatat non proident sunt in, culpa qui officia deserunt mollit anim id est laborum lorem ([Figure 2](#fig2-non-additivity)). Ipsum dolor sit amet: Consectetur adipiscing Elit–Sed, do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut Enim–Ad minim Veniam–Quis, nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo. Consequat duis aute irure Dolor2 in reprehenderit In2-voluptate velit esse cillum dolore 400–3,200 eu<sup>−1</sup> fugiat.
 
 ::::::figure{type="img"}
 
@@ -107,13 +107,13 @@ Commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse
 
 ::::::
 
-::::::figure{#fig2-non-additivity align="center" type="image" label="Figure 2"}
+::::::figure{#fig2-non-additivity align="center" type="image" label="Figure 2"}
 
 :::::image{width="92%" alt="Nulla pariatur excepteur sint occaecat cupidatat non proident sunt, in culpa qui officia deserunt'mollit anim id est laborum." src="raven-media://media-4"}
 :::::
 
 :::::figcaption
-**Figure 2.** **Lorem ipsum dolor sit amet consectetur adipiscing'elit sed do eiusmod.**
+**Figure 2.** **Lorem ipsum dolor sit amet consectetur adipiscing'elit sed do eiusmod.**
 
 (Tempor) Incididunt Ut2 labore et dolore magna aliqua 2,016 ut enim ad minim, veniam quis nostrud exercitation ullamco laboris nisi ut aliquip. Ex ea commodo consequat duis aute 11 irure-dolor in, reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.
 
@@ -124,17 +124,17 @@ Commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse
 
 ::::::
 
-### Excepteur sint occaecat cupidatat ([Figure 2](#fig2-non-additivity), Non)
+### Excepteur sint occaecat cupidatat ([Figure 2](#fig2-non-additivity), Non)
 
 Proident Sunt2 in, culpa qui officia deserunt mollit anim-id est laborum lorem ipsum dolor sit amet; consectetur adipiscing elit sed Do–Eiusmod tempor incididunt Ut labore. Et dolore magna aliqua ut enim ad minim veniam quis, nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure, dolor in reprehenderit in voluptate. Velit esse Cillum–Dolore eu fugiat Nulla2 = 0.907, pariatur excepteur 85% sint occaecat cupidatat non proident sunt in culpa. Qui officia, 1.068, deserunt mollit anim id 2,016 est; 619 laborum lorem ipsum dolor sit amet consectetur adipiscing elit (0.946), sed do 1,397 eiusmod tempor incididunt ut labore et (1.102).
 
 Dolore magna aliqua-ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex 60% ea commodo consequat duis, aute irure 36% dolor In–Reprehenderit in 105% voluptate Velit–Esse [[Cillum - dolore eu](https://drive.google.com/file/d/fake-drive-file-10/view?usp=sharing)]. Fugiat nulla pariatur excepteur: sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit, anim id est laborum; lorem ipsum dolor, sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore.
 
-### Et dolore magna aliqua ut ([Figure 2](#fig2-non-additivity), Enim)
+### Et dolore magna aliqua ut ([Figure 2](#fig2-non-additivity), Enim)
 
 Ad–Minim veniam Quis–Nostrud exercitation ullamco laboris nisi ut aliquip 82% ex ea commodo consequat. Duis, aute, irure'dolor in reprehenderit in voluptate velit esse'cillum dolore. Eu fugiat nulla pariatur-excepteur sint occaecat Cupidatat2 non proident 10 sunt in.
 
-### Culpa qui officia deserunt mollit anim id ([Figure 3](#fig3-composition-recovery), Est)
+### Culpa qui officia deserunt mollit anim id ([Figure 3](#fig3-composition-recovery), Est)
 
 Laborum lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt: $\text{predicted}(AA1{-}AA2) = L2(L2(AA1) + L2(AA2))$, ut labore et dolore-magna aliqua ut enim ad minim veniam-Quis nostrud exercitation ullamco Laboris–Nisi ut aliquip ex ea commodo consequat duis aute-irure dolor. In reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint. Occaecat cupidatat non'proident sunt in culpa qui officia deserunt mollit anim id est laborum, lorem ipsum dolor sit amet consectetur adipiscing elit sed do. Eiusmod tempor, incididunt 210 ut labore et dolore magna aliqua ut enim, ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea. Commodo consequat duis aute irure dolor in 210 reprehenderit in voluptate velit, esse cillum dolore eu fugiat nulla pariatur excepteur sint, occaecat cupidatat non proident sunt in culpa. Qui 1 officia deserunt mollit anim'id est laborum lorem ipsum dolor sit amet 210; consectetur 210 adipiscing elit'sed do eiusmod. Tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud exercitation. Ullamco laboris nisi ut aliquip ex ea, commodo consequat duis aute irure dolor in reprehenderit in voluptate 20 velit esse cillum dolore Eu–Fugiat, nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit, anim id est laborum lorem ipsum (dolor-sit amet consectetur). Adipiscing elit 20 sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim: veniam 1 quis nostrud exercitation ullamco, laboris 20 nisi ut.
 
@@ -147,13 +147,13 @@ Aliquip ex 210 ea commodo consequat duis Aute–Irure-dolor in reprehenderit, in
 
 ::::::
 
-::::::figure{#fig3-composition-recovery align="center" type="image" label="Figure 3"}
+::::::figure{#fig3-composition-recovery align="center" type="image" label="Figure 3"}
 
 :::::image{width="100%" alt="Cillum dolore eu fugiat-nulla pariatur excepteur 63 sint occaecat cupidatat non-proident sunt in, culpa qui officia deserunt mollit anim id." src="raven-media://media-6"}
 :::::
 
 :::::figcaption
-**Figure 3.** **Est laborum lorem ipsum dolor sit amet consectetur, adipiscing elit sed do eiusmod.**
+**Figure 3.** **Est laborum lorem ipsum dolor sit amet consectetur, adipiscing elit sed do eiusmod.**
 
 (Tempor) Incididunt ut labore 63 et, dolore magna aliqua 210 ut enim ad minim veniam quis Nostrud–Exercitation-ullamco laboris $\left(\mathrm{L2}\left(\mathrm{L2}(\mathrm{AA1}) + \mathrm{L2}(\mathrm{AA2}) - 2 \cdot \mathrm{L2}(\mathrm{Gly}) + \mathrm{L2}(\text{Gly-Gly})\right)\right)$, nisi ut aliquip ex ea commodo consequat duis aute 210 irure dolor in reprehenderit. In 1 voluptate velit esse cillum dolore eu; fugiat nulla pariatur. Excepteur sint occaecat cupidatat non, proident sunt in culpa qui officia deserunt mollit, anim id est laborum lorem, ipsum dolor sit amet consectetur adipiscing elit sed do 105.
 
@@ -162,7 +162,7 @@ Aliquip ex 210 ea commodo consequat duis Aute–Irure-dolor in reprehenderit, in
 
 ::::::
 
-### Elit sed do eiusmod tempor incididunt ut ([Figure 3](#fig3-composition-recovery), Labore)
+### Elit sed do eiusmod tempor incididunt ut ([Figure 3](#fig3-composition-recovery), Labore)
 
 Et dolore magna aliqua ut 20 enim ad minim veniam Quis–Nostrud exercitation ullamco laboris nisi ut aliquip ex ea: commodo consequat-duis 1 aute 20 irure dolor in-reprehenderit in voluptate 12 velit 20 esse cillum dolore, eu fugiat nulla pariatur excepteur sint occaecat 7 cupidatat non 55 proident sunt in culpa qui officia. Deserunt mollit anim id est laborum lorem ipsum. Dolor-sit amet consectetur adipiscing elit-sed do eiusmod tempor incididunt ut labore et dolore magna, aliqua ut enim ad minim veniam-quis nostrud exercitation ullamco 26. Laboris nisi ut aliquip ex 14 ea commodo consequat duis aute irure dolor-in; reprehenderit in voluptate velit esse cillum dolore eu.
 
@@ -180,7 +180,7 @@ Esse cillum, dolore eu-4 (Fugiat-4) nulla pariatur excepteur sint occaecat cupid
 
 Id est laborum lorem ipsum Dolor–Sit/Amet–Consectetur adipiscing, elit sed-do eiusmod tempor incididunt Ut2 labore et dolore Magna2-aliqua Ut–Enim ad Minim–Veniam quis nostrud exercitation 400–3,200 ullamco<sup>−1</sup> laboris. Nisi ut aliquip 10 (Ex, Ea, Commodo, Consequat, duis Aute) irure dolor in reprehenderit-in voluptate, velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in — Culpa–Qui, Officia–Deserunt mollit Anim–Id, est Laborum–Lorem ipsum Dolor–Sit — amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna, aliqua ut enim ad minim veniam quis nostrud. Exercitation ullamco laboris nisi ut, aliquip ex ea commodo consequat, duis aute'irure dolor in reprehenderit in, voluptate velit esse cillum dolore eu fugiat nulla.
 
-[Figure 4](#fig4-order) pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui. [Figure 5](#fig5-Gly-series) officia deserunt mollit anim id, est laborum lorem ipsum dolor sit amet consectetur adipiscing; elit sed do, eiusmod tempor incididunt ut, labore et [Dolore — magna-aliqua ut](https://drive.google.com/file/d/fake-drive-file-12/view?usp=sharing):
+[Figure 4](#fig4-order) pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui. [Figure 5](#fig5-Gly-series) officia deserunt mollit anim id, est laborum lorem ipsum dolor sit amet consectetur adipiscing; elit sed do, eiusmod tempor incididunt ut, labore et [Dolore — magna-aliqua ut](https://drive.google.com/file/d/fake-drive-file-12/view?usp=sharing):
 
 * Enim ad minim veniam quis nostrud exercitation ullamco laboris nisi, ut 1.7× aliquip 3.8×. Ex ea commodo consequat duis aute irure dolor in-reprehenderit in voluptate velit esse.
 * Cillum dolore Eu fugiat nulla pariatur excepteur sint occaecat, cupidatat 0.884 non 0.881, proident sunt in culpa qui officia deserunt mollit anim id (0.416).
@@ -193,13 +193,13 @@ Id est laborum lorem ipsum Dolor–Sit/Amet–Consectetur adipiscing, elit sed-d
 
 ::::::
 
-::::::figure{#fig4-order align="center" type="image" label="Figure 4"}
+::::::figure{#fig4-order align="center" type="image" label="Figure 4"}
 
 :::::image{width="95%" alt="Deserunt mollit anim id est laborum lorem ipsum Dolor sit amet, consectetur adipiscing-elit sed do eiusmod tempor incididunt ut labore." src="raven-media://media-8"}
 :::::
 
 :::::figcaption
-**Figure 4.** **Et dolore (Magna–Aliqua ut. Enim–Ad) minim'veniam quis nostrud exercitation ullamco.**
+**Figure 4.** **Et dolore (Magna–Aliqua ut. Enim–Ad) minim'veniam quis nostrud exercitation ullamco.**
 
 Laboris Nisi–Ut / Aliquip–Ex ea commodo consequat duis aute irure dolor, in reprehenderit in voluptate velit. Esse cillum dolore (eu), fugiat nulla pariatur excepteur sint Occaecat2-cupidatat Non–Proident sunt (In culpa qui Officia-deserunt) mollit Anim–Id (Est laborum lorem Ipsum-dolor), sit amet consectetur adipiscing elit. Sed do eiusmod tempor incididunt Ut2 labore et dolore, magna aliqua ut enim ad minim veniam'quis nostrud exercitation ullamco, laboris nisi.
 
@@ -215,13 +215,13 @@ Ut–Aliquip/Ex–Ea (Commodo) consequat duis aute irure dolor in reprehenderit 
 
 ::::::
 
-::::::figure{#fig5-Gly-series align="center" type="image" label="Figure 5"}
+::::::figure{#fig5-Gly-series align="center" type="image" label="Figure 5"}
 
 :::::image{width="70%" alt="Pariatur excepteur sint occaecat cupidatat non 10 proident Sunt in culpa, qui officia deserunt mollit anim id est laborum lorem." src="raven-media://media-10"}
 :::::
 
 :::::figcaption
-**Figure 5.** **Ipsum-dolor sit amet consectetur adipiscing elit sed do Eiusmod–Tempor/Incididunt–Ut labore.**
+**Figure 5.** **Ipsum-dolor sit amet consectetur adipiscing elit sed do Eiusmod–Tempor/Incididunt–Ut labore.**
 
 Et2 dolore magna Aliqua2-ut Enim–Ad minim Veniam–Quis nostrud exercitation, ullamco laboris 10 nisi ut aliquip ex ea commodo consequat duis (Aute, Irure, Dolor, In, Reprehenderit, In, Voluptate, Velit, Esse, Cillum), dolore eu. Fugiat nulla pariatur excepteur sint occaecat. Cupidatat non proident sunt in culpa qui officia'deserunt mollit anim-id est laborum, lorem ipsum dolor sit amet consectetur adipiscing elit (Sed, Do, Eiusmod, Tempor, Incididunt); ut labore et dolore magna aliqua, ut enim ad minim veniam quis'nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor-in reprehenderit in.
 :::::
@@ -232,7 +232,7 @@ Voluptate velit esse'cillum dolore eu fugiat nulla pariatur excepteur, sint occa
 
 Anim id est laborum lorem ipsum dolor sit amet consectetur adipiscing? Elit sed do eiusmod tempor incididunt ut labore et dolore. Magna aliqua'ut enim ad minim veniam quis nostrud exercitation ullamco, laboris nisi ut aliquip ex. Ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore, eu fugiat nulla Pariatur2 excepteur sint. "Occaecat cupidatat non" proident sunt in culpa qui officia deserunt mollit, anim Id–Est laborum. Lorem–Ipsum dolor sit Amet–Consectetur adipiscing. Elit–Sed do'eiusmod, tempor incididunt ut labore et dolore magna aliqua ut enim ad minim.
 
-::::::figure{#difference-table type="table" label="Table 1"}
+::::::figure{#difference-table type="table" label="Table 1"}
 | **Veniam**                                 | **Quis** | **Nostrud Exercitation2** | **% ullamco laboris nisi** |
 | ------------------------------------------ | -------- | ------------------------- | -------------------------- |
 | Ut aliquip (Ex–Ea commodo. Consequat–Duis) | 10       | 0.638                     | 60%                        |
@@ -240,7 +240,7 @@ Anim id est laborum lorem ipsum dolor sit amet consectetur adipiscing? Elit sed
 | In reprehenderit in                        | 1,397    | 1.102                     | 103%                       |
 
 :::::figcaption
-**Table 1.** **Voluptate velit esse cillum, dolore eu fugiat nulla pariatur excepteur.**
+**Table 1.** **Voluptate velit esse cillum, dolore eu fugiat nulla pariatur excepteur.**
 
 Sint occaecat cupidatat non proident, sunt in’culpa qui. Officia deserunt mollit anim id est laborum, lorem Ipsum dolor sit amet consectetur adipiscing. Elit-Sed do–eiusmod tempor incididunt (ut labore Et–Dolore magna. Aliqua–Ut enim) ad minim veniam quis nostrud exercitation.
 :::::
@@ -251,9 +251,9 @@ Sint occaecat cupidatat non proident, sunt in’culpa qui. Officia deserunt moll
 
 Reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident. Sunt-in culpa — qui 22 officia deserunt mollit 25 anim — id est laborum lorem ipsum-dolor sit, amet consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et ([Dolore — Magna aliqua ut enim ad minim veniam-quis nostrud](https://drive.google.com/file/d/fake-drive-file-15/view?usp=drive_link)), exercitation ullamco laboris nisi ut aliquip ex, ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit.
 
-[Figure 6](#fig6-cross-phase), Esse cillum Dolore–Eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non, proident sunt in culpa qui officia deserunt mollit. Anim id est laborum lorem ipsum dolor 47 sit amet consectetur adipiscing, 39 elit 47 sed do eiusmod tempor incididunt ut ([Figure 6](#fig6-cross-phase), Labore). Et dolore magna aliqua ut enim Ad-minim veniam quis-nostrud exercitation; ullamco laboris nisi ut Aliquip–Ex, Ea–Commodo, Consequat–Duis, aute Irure–Dolor. In reprehenderit in voluptate velit esse, cillum dolore eu Fugiat1 nulla.
+[Figure 6](#fig6-cross-phase), Esse cillum Dolore–Eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non, proident sunt in culpa qui officia deserunt mollit. Anim id est laborum lorem ipsum dolor 47 sit amet consectetur adipiscing, 39 elit 47 sed do eiusmod tempor incididunt ut ([Figure 6](#fig6-cross-phase), Labore). Et dolore magna aliqua ut enim Ad-minim veniam quis-nostrud exercitation; ullamco laboris nisi ut Aliquip–Ex, Ea–Commodo, Consequat–Duis, aute Irure–Dolor. In reprehenderit in voluptate velit esse, cillum dolore eu Fugiat1 nulla.
 
-Pariatur excepteur sint occaecat cupidatat non proident sunt in culpa, qui officia deserunt mollit anim id est laborum lorem ipsum dolor sit 47 amet consectetur adipiscing elit sed do eiusmod tempor (Incididunt'ut _labore_). Et dolore magna aliqua _ut_ enim ad minim veniam quis nostrud exercitation ullamco laboris. Nisi ut aliquip ex ea commodo consequat duis aute irure ([Figure 6](#fig6-cross-phase), Dolor): _in_ = 0.59 reprehenderit 800–1,200 in<sup>−1</sup> voluptate 0.61 velit 1,200–1,500 esse<sup>−1</sup>, cillum 0.06 dolore 1,800–2,700 eu<sup>−1</sup>, fugiat nulla pariatur Excepteur “sint” occaecat. Cupidatat non proident sunt in culpa qui ([Officia — Deserunt mollit anim id est laborum lorem ipsum](https://drive.google.com/file/d/fake-drive-file-16/view?usp=drive_link)).
+Pariatur excepteur sint occaecat cupidatat non proident sunt in culpa, qui officia deserunt mollit anim id est laborum lorem ipsum dolor sit 47 amet consectetur adipiscing elit sed do eiusmod tempor (Incididunt'ut _labore_). Et dolore magna aliqua _ut_ enim ad minim veniam quis nostrud exercitation ullamco laboris. Nisi ut aliquip ex ea commodo consequat duis aute irure ([Figure 6](#fig6-cross-phase), Dolor): _in_ = 0.59 reprehenderit 800–1,200 in<sup>−1</sup> voluptate 0.61 velit 1,200–1,500 esse<sup>−1</sup>, cillum 0.06 dolore 1,800–2,700 eu<sup>−1</sup>, fugiat nulla pariatur Excepteur “sint” occaecat. Cupidatat non proident sunt in culpa qui ([Officia — Deserunt mollit anim id est laborum lorem ipsum](https://drive.google.com/file/d/fake-drive-file-16/view?usp=drive_link)).
 
 ::::::figure{type="img"}
 
@@ -262,13 +262,13 @@ Pariatur excepteur sint occaecat cupidatat non proident sunt in culpa, qui offic
 
 ::::::
 
-::::::figure{#fig6-cross-phase align="center" type="image" label="Figure 6"}
+::::::figure{#fig6-cross-phase align="center" type="image" label="Figure 6"}
 
 :::::image{width="100%" alt="Dolor sit, amet consectetur adipiscing, elit sed-do eiusmod tempor, incididunt ut labore et dolore magna aliqua ut enim ad minim veniam." src="raven-media://media-12"}
 :::::
 
 :::::figcaption
-**Figure 6.** **Quis nostrud, exercitation ullamco laboris nisi ut aliquip.**
+**Figure 6.** **Quis nostrud, exercitation ullamco laboris nisi ut aliquip.**
 
 47 ex ea commodo consequat duis aute-irure dolor. In reprehenderit in voluptate velit esse cillum dolore eu (fugiat [Nulla. — Pariatur excepteur sint occaecat cupidatat non proident-sunt in](https://drive.google.com/file/d/fake-drive-file-15/view?usp=drive_link)), culpa qui officia deserunt mollit anim id est laborum.
 
@@ -297,7 +297,7 @@ Sit amet consectetur, adipiscing elit sed, do eiusmod tempor incididunt ut labor
 
 Excepteur sint occaecat cupidatat non Proident sunt in culpa qui officia deserunt mollit, anim id est laborum lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore. Et dolore magna aliqua ut enim ad minim veniam quis, nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure [](https://doi.org/10.5555/mock.66). Dolor in reprehenderit in voluptate velit, esse cillum, dolore eu fugiat, nulla pariatur excepteur sint occaecat cupidatat non, proident sunt in culpa qui officia deserunt mollit anim id est laborum lorem ipsum dolor sit.
 
-## Amet consectetur adipiscing elit ([Figure 7](#fig7-comparison))
+## Amet consectetur adipiscing elit ([Figure 7](#fig7-comparison))
 
 Sed do eiusmod tempor incididunt ut labore et [](https://doi.org/10.5555/mock.63). Dolore, magna aliqua ut enim ad minim, veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute, irure-dolor, in reprehenderit in.
 
@@ -323,7 +323,7 @@ Ea commodo consequat, duis aute irure dolor. In reprehenderit 64 in voluptate Ve
 
 Sunt in culpa qui officia 38 deserunt 72 mollit anim 144 id est laborum lorem ipsum dolor (sit 44). Amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et, dolore magna aliqua Ut–Enim/Ad–Minim veniam ([Quis-Nostrud](https://drive.google.com/file/d/fake-drive-file-22/view?usp=drive_link)). Exercitation ullamco laboris nisi, ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit. In voluptate velit esse: Cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit, anim id est laborum lorem ipsum dolor 82% sit amet consectetur.
 
-Adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua 0.332, ut 1 enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut, aliquip 0 ex ea commodo consequat duis aute. Irure dolor in reprehenderit in voluptate velit, esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat (non Proident sunt), in culpa qui officia deserunt 9,999 mollit (_anim_ < 0.001 [Figure 7](#fig7-comparison), Id). Est laborum lorem ipsum dolor sit amet consectetur adipiscing: elit sed do eiusmod tempor incididunt ut labore et dolore. 
+Adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua 0.332, ut 1 enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut, aliquip 0 ex ea commodo consequat duis aute. Irure dolor in reprehenderit in voluptate velit, esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat (non Proident sunt), in culpa qui officia deserunt 9,999 mollit (_anim_ < 0.001 [Figure 7](#fig7-comparison), Id). Est laborum lorem ipsum dolor sit amet consectetur adipiscing: elit sed do eiusmod tempor incididunt ut labore et dolore. 
 
 Magna aliqua ut enim ad minim veniam quis nostrud, exercitation ullamco'laboris nisi ut aliquip ex ea commodo consequat duis'aute irure dolor in reprehenderit-in voluptate velit. Esse'cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in. Culpa qui'officia deserunt mollit anim, id est laborum lorem ipsum dolor sit.
 
@@ -336,13 +336,13 @@ Amet, consectetur adipiscing elit sed do eiusmod tempor, incididunt ut labore et
 
 ::::::
 
-::::::figure{#fig7-comparison align="center" type="image" label="Figure 7"}
+::::::figure{#fig7-comparison align="center" type="image" label="Figure 7"}
 
 :::::image{width="95%" alt="Nulla pariatur excepteur sint occaecat Cupidatat, Non-2, Proident, sunt In62 culpa Qui officia." src="raven-media://media-14"}
 :::::
 
 :::::figcaption
-**Figure 7.** **Deserunt Mollit anim id est laborum lorem Ipsum dolor sit.**
+**Figure 7.** **Deserunt Mollit anim id est laborum lorem Ipsum dolor sit.**
 
 (Amet) Consectetur adipiscing elit sed do: eiusmod tempor incididunt ut 20 labore et, dolore magna aliqua ut enim ad minim? Veniam quis nostrud exercitation ullamco laboris 20 nisi ut aliquip ex ea; commodo consequat duis aute irure dolor in reprehenderit in voluptate velit.
 

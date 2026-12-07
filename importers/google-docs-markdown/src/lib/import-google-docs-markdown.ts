@@ -847,16 +847,17 @@ class GoogleDocConverter {
 
       let label = "";
       if (!figure.attributes.unnumbered) {
-        // Add label with figure/table number, eg. Figure 1, to the caption
+        // Add label with figure/table number, eg. Figure 1, to the caption.
+        // A non-breaking space keeps the number on the same line, as in mystmd.
         switch (figType) {
           case "table":
-            label = `Table ${this.tabNum++}`;
+            label = `Table\u00A0${this.tabNum++}`;
             break;
           case "video":
-            label = `Video ${this.vidNum++}`;
+            label = `Video\u00A0${this.vidNum++}`;
             break;
           default:
-            label = `Figure ${this.figNum++}`;
+            label = `Figure\u00A0${this.figNum++}`;
         }
       }
       figure.attributes.label = label; // Used while rendering
