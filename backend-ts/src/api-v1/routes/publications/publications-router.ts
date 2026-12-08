@@ -5,6 +5,7 @@ import {
   deletePublicationHandler,
   deletePublicationRoute,
 } from "./delete-publication.js";
+import { deleteSidecarHandler, deleteSidecarRoute } from "./delete-sidecar.js";
 import {
   getCandidateOrgsHandler,
   getCandidateOrgsRoute,
@@ -56,11 +57,21 @@ import {
   getPublicationsHandler,
   getPublicationsRoute,
 } from "./get-publications.js";
+import {
+  getSidecarListHandler,
+  getSidecarListRoute,
+} from "./get-sidecar-list.js";
+import { getSidecarHandler, getSidecarRoute } from "./get-sidecar.js";
+import {
+  getVersionSidecarListHandler,
+  getVersionSidecarListRoute,
+} from "./get-version-sidecar-list.js";
 import { patchDraftHandler, patchDraftRoute } from "./patch-draft.js";
 import {
   patchPublicationHandler,
   patchPublicationRoute,
 } from "./patch-publication.js";
+import { patchSidecarHandler, patchSidecarRoute } from "./patch-sidecar.js";
 import { postDoiHandler, postDoiRoute } from "./post-doi.js";
 import {
   postDraftByIdHandler,
@@ -79,6 +90,10 @@ import {
   postPublicationsRoute,
 } from "./post-publications.js";
 import { postPublishHandler, postPublishRoute } from "./post-publish.js";
+import {
+  postVersionSidecarHandler,
+  postVersionSidecarRoute,
+} from "./post-version-sidecar.js";
 import { postVersionHandler, postVersionRoute } from "./post-version.js";
 import { putDoiHandler, putDoiRoute } from "./put-doi.js";
 import {
@@ -144,6 +159,18 @@ const publicationsRouter = app
   .openapi(postVersionRoute, postVersionHandler)
   // GET /id/{id}/versions/{versionId}
   .openapi(getPublicationVersionByIdRoute, getPublicationVersionByIdHandler)
+  // GET /id/{id}/versions/{versionNumber}/sidecars
+  .openapi(getVersionSidecarListRoute, getVersionSidecarListHandler)
+  // POST /id/{id}/versions/{versionNumber}/sidecars
+  .openapi(postVersionSidecarRoute, postVersionSidecarHandler)
+  // GET /id/{id}/sidecars
+  .openapi(getSidecarListRoute, getSidecarListHandler)
+  // GET /id/{id}/sidecars/{sidecarId}
+  .openapi(getSidecarRoute, getSidecarHandler)
+  // PATCH /id/{id}/sidecars/{sidecarId}
+  .openapi(patchSidecarRoute, patchSidecarHandler)
+  // DELETE /id/{id}/sidecars/{sidecarId}
+  .openapi(deleteSidecarRoute, deleteSidecarHandler)
 
   /** Existing publication by slug - get only */
 

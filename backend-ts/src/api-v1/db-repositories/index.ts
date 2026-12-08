@@ -12,6 +12,7 @@ import { NotificationsRepository } from "./notifications-repository.js";
 import { OrgsRepository } from "./orgs-repository.js";
 import { PublicationsRepository } from "./publications-repository.js";
 import { SessionsRepository } from "./sessions-repository.js";
+import { SidecarsRepository } from "./sidecars-repository.js";
 import { UsersRepository } from "./users-repository.js";
 import { VersionsRepository } from "./versions-repository.js";
 
@@ -74,6 +75,10 @@ export class Repositories {
 
   get sessions() {
     return this.#memo("sessions", () => new SessionsRepository(this.db));
+  }
+
+  get sidecars() {
+    return this.#memo("sidecars", () => new SidecarsRepository(this.db));
   }
 
   get users() {

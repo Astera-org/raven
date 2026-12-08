@@ -281,6 +281,13 @@
       "when": 1796328963462,
       "tag": "0039_media_import_item_drive_download_errors",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "5",
+      "when": 1796683782954,
+      "tag": "0040_version_sidecars",
+      "breakpoints": true
     }
   ]
 }

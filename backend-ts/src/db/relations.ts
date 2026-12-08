@@ -22,6 +22,7 @@ import {
   users,
   versionReferences,
   versions,
+  versionSidecars,
 } from "./schema.js";
 
 export const commentsRelations = relations(comments, ({ one, many }) => ({
@@ -239,6 +240,7 @@ export const versionsRelations = relations(versions, ({ one, many }) => ({
   versionReferences_versionIdInt: many(versionReferences, {
     relationName: "versionReferences_versionIdInt_versions_idInt",
   }),
+  sidecars: many(versionSidecars),
   publication_publicationIdInt: one(publications, {
     fields: [versions.publicationIdInt],
     references: [publications.idInt],
@@ -387,6 +389,16 @@ export const followersRelations = relations(followers, ({ one }) => ({
     relationName: "followers_leadeIdInt_users_idInt",
   }),
 }));
+
+export const versionSidecarsRelations = relations(
+  versionSidecars,
+  ({ one }) => ({
+    version: one(versions, {
+      fields: [versionSidecars.versionId],
+      references: [versions.id],
+    }),
+  })
+);
 
 export const linkedAssetsRelations = relations(linkedAssets, ({ one }) => ({
   version_versionId: one(versions, {

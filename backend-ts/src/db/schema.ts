@@ -1300,3 +1300,39 @@ export const versionImports = mysqlTable(
 export type VersionImport = typeof versionImports.$inferSelect;
 export type VersionImportInsert = typeof versionImports.$inferInsert;
 export type VersionImportUpdate = MySqlUpdateSetSource<typeof versionImports>;
+
+/**
+ * Client-defined data attached to a version. Belongs to that one version and
+ * is never copied to a new draft.
+ */
+export const versionSidecars = mysqlTable(
+  "version_sidecars",
+  {
+    id: varchar("id", { length: 26 })
+      .primaryKey()
+      .$defaultFn(() => ulid()),
+    versionId: varchar("version_id", { length: 26 })
+      .notNull()
+      .references(() => versions.id, { onDelete: "cascade" }),
+    /** Namespaced, e.g. `org.thestacks.review/v1`. */
+    sidecarType: varchar("sidecar_type", { length: 255 }).notNull(),
+    /** Never select this in list queries. */
+    sidecarData: json("sidecar_data").$type<unknown>().notNull(),
+    createdAt: datetime("created_at", { fsp: 3, mode: "string" })
+      .default(sql`(NOW(3))`)
+      .notNull(),
+    updatedAt: datetime("updated_at", { fsp: 3, mode: "string" })
+      .default(sql`(NOW(3))`)
+      .$onUpdate(() => /* @__PURE__ */ sql`NOW(3)`)
+      .notNull(),
+  },
+  (table) => [
+    index("idx_version_sidecars_version_type").on(
+      table.versionId,
+      table.sidecarType
+    ),
+  ]
+);
+export type VersionSidecar = typeof versionSidecars.$inferSelect;
+export type VersionSidecarInsert = typeof versionSidecars.$inferInsert;
+export type VersionSidecarUpdate = MySqlUpdateSetSource<typeof versionSidecars>;
