@@ -53,7 +53,7 @@
     "eslint": "catalog:",
     "hast-util-from-html": "^2.1.0",
     "prettier": "catalog:",
-    "typescript": "^5.5.0",
+    "typescript": "^6.0.3",
     "typescript-eslint": "catalog:",
     "vitest": "catalog:"
   }
