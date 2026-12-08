@@ -275,3 +275,131 @@ test("notification settings", async ({ page }) => {
     target: section,
   });
 });
+
+// Every run signs the test user in again, so its real sessions pile up and
+// differ from run to run. The list is faked with a fixed set of example
+// devices, and the IP addresses are from the documentation ranges.
+const EXAMPLE_SESSIONS = [
+  {
+    id: "session-this-device",
+    currentSession: true,
+    createdAt: "2026-11-30T09:00:00.000Z",
+    expiresAt: "2027-01-29T09:00:00.000Z",
+    updatedAt: "2026-12-01T09:00:00.000Z",
+    ipAddress: "203.0.113.24",
+    metadata: {
+      variant: "web",
+      browser: "Chrome",
+      os: "macOS",
+      deviceType: "desktop",
+      city: "Berkeley",
+      country: "US",
+    },
+    variant: "web",
+  },
+  {
+    id: "session-cli",
+    currentSession: false,
+    createdAt: "2026-11-24T16:30:00.000Z",
+    expiresAt: "2027-01-23T16:30:00.000Z",
+    updatedAt: "2026-11-30T18:00:00.000Z",
+    ipAddress: "203.0.113.24",
+    metadata: {
+      variant: "cli",
+      os: "macOS",
+      osVersion: "25.1.0",
+      arch: "arm64",
+      hostname: "ada-laptop",
+      cliVersion: "0.4.0",
+      nodeVersion: "24.11.0",
+      id: null,
+      profile: "default",
+      city: "Berkeley",
+      country: "US",
+    },
+    variant: "cli",
+  },
+  {
+    id: "session-phone",
+    currentSession: false,
+    createdAt: "2026-11-10T07:45:00.000Z",
+    expiresAt: "2027-01-09T07:45:00.000Z",
+    updatedAt: "2026-11-28T21:10:00.000Z",
+    ipAddress: "198.51.100.7",
+    metadata: {
+      variant: "web",
+      browser: "Safari",
+      os: "iOS",
+      deviceType: "mobile",
+      deviceModel: "iPhone",
+      city: "Oakland",
+      country: "US",
+    },
+    variant: "web",
+  },
+  {
+    id: "session-library",
+    currentSession: false,
+    createdAt: "2026-10-15T13:20:00.000Z",
+    expiresAt: "2026-12-14T13:20:00.000Z",
+    updatedAt: "2026-10-15T14:05:00.000Z",
+    ipAddress: "198.51.100.183",
+    metadata: {
+      variant: "web",
+      browser: "Firefox",
+      os: "Windows",
+      deviceType: "desktop",
+      city: "Seattle",
+      country: "US",
+    },
+    variant: "web",
+  },
+];
+
+async function fakeSessions(page: Page) {
+  let sessions = EXAMPLE_SESSIONS;
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/users/me/sessions"),
+    (route) =>
+      route.fulfill({
+        json: {
+          pagination: { total: sessions.length, page: 1, perPage: 25 },
+          items: sessions,
+        },
+      })
+  );
+  await page.route(
+    (url) => url.pathname.includes("/api/v1/users/me/sessions/"),
+    (route) => {
+      if (route.request().method() !== "DELETE") return route.fallback();
+      sessions = sessions.filter(
+        ({ id }) => !route.request().url().endsWith(id)
+      );
+      return route.fulfill({ status: 204 });
+    }
+  );
+}
+
+test("sessions", async ({ page }) => {
+  await fakeSessions(page);
+  await page.goto("/account/settings");
+  await page.getByRole("button", { name: "Sessions" }).click();
+  const section = page
+    .getByRole("heading", { level: 3, name: "Sessions" })
+    .locator("..");
+  const rows = section.locator("li");
+  await expect(rows).toHaveCount(EXAMPLE_SESSIONS.length);
+  await shoot(page, "stacks/readers--sessions", {
+    target: section.locator(":scope > div"),
+    hide: [relativeTimes(page)],
+  });
+});
+
+test("confirm password", async ({ page }) => {
+  await page.goto("/reauthenticate");
+  const card = page.locator("main div.rounded-2xl").filter({
+    has: page.getByRole("heading", { name: "Confirm it's you" }),
+  });
+  await expect(card.getByRole("textbox", { name: "Password" })).toBeVisible();
+  await shoot(page, "stacks/readers--confirm-password", { target: card });
+});
