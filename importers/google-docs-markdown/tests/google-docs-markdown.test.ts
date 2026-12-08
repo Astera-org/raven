@@ -927,8 +927,15 @@ describe("callout kinds", () => {
     expect(body).toContain("Callout text");
   });
 
+  it("imports :kind: tertiary as callout-tertiary", async () => {
+    const body = await importCallout(":kind: Tertiary ");
+    expect(body).toMatch(/^:+div\{\.info-box\.callout-tertiary\}$/m);
+    expect(body).not.toContain(":kind:");
+    expect(body).toContain("Callout text");
+  });
+
   it("imports an unknown kind as the primary look", async () => {
-    const body = await importCallout(":kind: tertiary");
+    const body = await importCallout(":kind: quaternary");
     expect(body).toMatch(/^:+div\{\.info-box\}$/m);
   });
 });

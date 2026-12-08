@@ -1858,15 +1858,20 @@ function processCardCalloutEtc({
     case "bordered":
       node.attributes.class = "bordered lead";
       break;
-    case "callout":
-      // `:kind: secondary` tints the box; any other kind (or none) is the
-      // default, primary look. Matches thestacks.org's importer and exporter.
+    case "callout": {
+      // `:kind: secondary` and `:kind: tertiary` tint the box; any other kind
+      // (or none) is the default, primary look. Matches thestacks.org's
+      // importer and exporter.
+      const kind =
+        typeof childAttrs.kind === "string"
+          ? childAttrs.kind.trim().toLowerCase()
+          : undefined;
       node.attributes.class =
-        typeof childAttrs.kind === "string" &&
-        childAttrs.kind.trim().toLowerCase() === "secondary"
-          ? "info-box callout-secondary"
+        kind === "secondary" || kind === "tertiary"
+          ? `info-box callout-${kind}`
           : "info-box";
       break;
+    }
     case "card":
       node.attributes.class = "card-modern card-wide mb-8";
       break;

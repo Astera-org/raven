@@ -269,7 +269,7 @@ See the [list of supported languages](https://github.com/wooorm/lowlight#data).
 
 Callouts can contain paragraphs, lists, links, and media blocks.
 
-Callouts come in two colors. Add `:kind: secondary` on the line after `:::callout` for a warm sand background instead of the default gray:
+Callouts come in three colors. Add `:kind: secondary` on the line after `:::callout` for a warm sand background instead of the default gray:
 
 ```text
 :::callout
@@ -278,6 +278,7 @@ Callouts come in two colors. Add `:kind: secondary` on the line after `:::callou
 :::
 ```
 
+`:kind: tertiary` gives a pistachio green background.
 `:kind: primary` gives the default gray, the same as leaving `:kind:` out.
 
 (authors:collapsible)=
