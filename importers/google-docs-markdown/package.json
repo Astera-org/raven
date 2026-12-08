@@ -1,6 +1,6 @@
 {
   "name": "@raven/importer-google-docs-markdown",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Imports Google Docs markdown exports into Raven",
   "private": true,
   "license": "BSD-3-Clause",

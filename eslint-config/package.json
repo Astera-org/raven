@@ -1,6 +1,6 @@
 {
   "name": "@raven/eslint-config",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Shared ESLint configuration for the Raven monorepo",
   "private": true,
   "license": "BSD-3-Clause",

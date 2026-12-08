@@ -1,6 +1,6 @@
 {
   "name": "@raven/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "raven: command-line interface for the Raven backend",
   "private": true,
   "license": "BSD-3-Clause",

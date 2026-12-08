@@ -1,5 +1,6 @@
 {
   "name": "@raven/admin-ui",
+  "version": "0.2.0",
   "description": "The Stacks Admin UI",
   "private": true,
   "license": "BSD-3-Clause",

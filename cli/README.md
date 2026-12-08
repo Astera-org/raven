@@ -284,7 +284,19 @@ v1 routes it calls; `auth-levels.test.ts` checks the levels against the spec.
 ### Releasing
 
 `scripts/release.sh`, run from the repository root, releases the whole monorepo
-as one version: it tags `main` and attaches the npm package and the executables
-to a draft GitHub release. `scripts/release.sh create <version> --dry-run` runs
-every check and build without tagging, and `scripts/release.sh build` only
-builds and smoke-tests the working tree. See `scripts/release.sh --help`.
+as one version, which every `package.json` carries:
+
+1. In the private repository, `scripts/release.sh bump` raises the minor
+   version in every `package.json` and commits it on a `release/X.Y.Z` branch.
+   `bump patch`, `bump major` or `bump <version>` choose another. It never
+   pushes: it prints the commands that push the branch and open a pull request.
+2. Merge the pull request and sync it to the public repository.
+3. In a clone of the public repository, `scripts/release.sh create` tags
+   `main` with the version in `package.json` and attaches the npm package and
+   the executables to a draft GitHub release, with the commits since the
+   previous release as its notes. `scripts/release.sh publish` then publishes
+   it.
+
+`scripts/release.sh create --dry-run` runs every check and build without
+tagging, and `scripts/release.sh build` only builds and smoke-tests the working
+tree. See `scripts/release.sh --help`.

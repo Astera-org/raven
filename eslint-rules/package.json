@@ -1,6 +1,6 @@
 {
   "name": "@raven/eslint-rules",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Custom ESLint rules for the Raven monorepo",
   "private": true,
   "license": "BSD-3-Clause",

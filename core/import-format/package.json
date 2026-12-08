@@ -1,6 +1,6 @@
 {
   "name": "@raven/core-import-format",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The standard import format: schemas and types shared by the backend and importers",
   "private": true,
   "license": "BSD-3-Clause",

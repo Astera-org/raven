@@ -4,6 +4,8 @@ set -euo pipefail
 
 REMOTE="${RELEASE_REMOTE:-origin}"
 BRANCH="${RELEASE_BRANCH:-main}"
+PUBLIC_REPO="${RELEASE_PUBLIC_REPO:-Astera-org/raven}"
+RELEASE_COMMIT_PREFIX="chore: release v"
 CLI_DIR="cli"
 CLI_ENTRY="src/index.ts"
 OUT_DIR="dist/release"
@@ -17,21 +19,36 @@ usage() {
   cat <<'EOF'
 Usage: scripts/release.sh <command> [arguments]
 
-Releases the whole monorepo as one version. A release is a vX.Y.Z tag on main's
-HEAD plus a GitHub release carrying the CLI twice: as an npm-installable tarball
-and as standalone executables compiled with Bun. Nothing is committed: the
-version is written into cli/package.json only while building, then restored.
+Releases the whole monorepo as one version, which every package.json in the
+workspace carries. A release is a vX.Y.Z tag on main's HEAD plus a GitHub
+release carrying the CLI twice: as an npm-installable tarball and as standalone
+executables compiled with Bun.
+
+Releasing takes two repositories. Run `bump` in the private repository, push its
+branch, merge the pull request and sync it to the public repository; then run
+`create` and `publish` in a clone of the public one. Tags and releases live
+only there.
 
 Commands:
-  create <version> [--dry-run]
-      Check the repository and GitHub, test, build and smoke-test everything,
-      then tag and push vX.Y.Z and open a draft release with all of it.
-      --dry-run does every check and build, and stops before tagging.
-  build [<version>] [--target <target>]...
+  bump [major | minor | patch | <version>]
+      In the private repository: raise the root package.json's version by the
+      given part (minor by default), or set it to <version>, in every package.json
+      on a release/X.Y.Z branch and commit. Never pushes: it prints the commands
+      that push the branch and open a pull request into main. An increment
+      finishes a prerelease, as npm version does: minor takes 0.2.0-rc.1 to
+      0.2.0. Refuses a version that is already a tag or release in
+      RELEASE_PUBLIC_REPO.
+  create [--dry-run]
+      Release the version in package.json. Check the repository and GitHub, check
+      that every package.json has that version, test, build and smoke-test
+      everything, then tag and push vX.Y.Z and open a draft release with all of
+      it, its notes listing the commits since the previous release. --dry-run
+      does every check and build, and stops before tagging.
+  build [--target <target>]...
       Build and smoke-test from the checkout as it is: any branch, unpushed or
       uncommitted changes, no GitHub access. Skips the repository checks and the
-      CLI's typecheck and tests. The version defaults to cli/package.json's.
-  publish <version>   Publish the draft release.
+      CLI's typecheck and tests. Uses the version in cli/package.json.
+  publish [<version>] Publish the draft release (default: the version in package.json).
   undo <version>      Delete the release and its tag (remote and local).
   purge               Delete every vX.Y.Z release and tag.
 
@@ -41,12 +58,14 @@ Targets are Bun's, without the "bun-" prefix. Releases build
 darwin-arm64 darwin-x64 linux-x64 linux-arm64 windows-x64. `build` also takes
 linux-x64-musl, linux-arm64-musl, windows-arm64, and -baseline x64 variants.
 
-Needs Node.js 24+, pnpm, Bun, and for create/publish/undo/purge an authenticated gh.
+Needs Node.js 24+, pnpm, and an authenticated gh; create and build also need Bun.
 
 Environment:
-  RELEASE_REMOTE  git remote to tag on (default: origin)
-  RELEASE_BRANCH  branch to release from (default: main)
-  GH_REPO         GitHub repo as owner/name (default: read from the remote's URL)
+  RELEASE_REMOTE       git remote to tag on, or that bump checks main against (default: origin)
+  RELEASE_BRANCH       branch to release from (default: main)
+  RELEASE_PUBLIC_REPO  public GitHub repo, as owner/name, whose tags and releases
+                       bump checks (default: Astera-org/raven)
+  GH_REPO              GitHub repo as owner/name (default: read from the remote's URL)
 EOF
 }
 
@@ -101,6 +120,45 @@ parse_version() {
   if [[ "$version" == *-* ]]; then
     PRERELEASE=true
   fi
+}
+
+# The version in the root package.json, which bump keeps every package.json at.
+current_version() {
+  node -p 'require("./package.json").version'
+}
+
+# Prints the version after $1 for an increment of major, minor or patch. Like
+# npm version, an increment finishes a prerelease rather than skipping it: minor
+# takes 0.2.0-rc.1 to 0.2.0, but 0.2.3-rc.1 to 0.3.0.
+increment_version() {
+  local current="$1" kind="$2" pattern="^${VERSION_PATTERN}\$" major minor patch pre
+  [[ "$current" =~ $pattern ]] || die "the root package.json's version '$current' isn't a version like 0.2.0"
+  major="${BASH_REMATCH[1]}"
+  minor="${BASH_REMATCH[2]}"
+  patch="${BASH_REMATCH[3]}"
+  pre="${BASH_REMATCH[4]}"
+  case "$kind" in
+    major)
+      if [[ -z "$pre" || "$minor" != 0 || "$patch" != 0 ]]; then
+        major=$((major + 1))
+      fi
+      minor=0
+      patch=0
+      ;;
+    minor)
+      if [[ -z "$pre" || "$patch" != 0 ]]; then
+        minor=$((minor + 1))
+      fi
+      patch=0
+      ;;
+    patch)
+      if [[ -z "$pre" ]]; then
+        patch=$((patch + 1))
+      fi
+      ;;
+    *) die "unknown increment '$kind'" ;;
+  esac
+  printf '%s.%s.%s\n' "$major" "$minor" "$patch"
 }
 
 # Filters stdin down to complete vX.Y.Z tag names. Ignoring grep's exit status
@@ -212,27 +270,71 @@ binary_path() {
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/raven-release.XXXXXX")"
 
 cleanup() {
-  if [[ -f "$WORK_DIR/package.json" ]]; then
-    cp "$WORK_DIR/package.json" "$CLI_DIR/package.json"
-  fi
   rm -rf "$WORK_DIR"
 }
 trap cleanup EXIT
 
-stamp_cli_version() {
-  cp "$CLI_DIR/package.json" "$WORK_DIR/package.json"
-  node -e '
+# Every workspace package.json, the root's included, relative to the root.
+# Both sides are resolved to real paths, since pnpm reports real paths and the
+# root may be reached through a symlink.
+workspace_manifests() {
+  pnpm ls --recursive --depth -1 --json | node -e '
     const fs = require("node:fs");
-    const [file, version] = process.argv.slice(1);
-    const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
-    pkg.version = version;
-    fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
-  ' "$CLI_DIR/package.json" "$VERSION"
+    const path = require("node:path");
+    const root = fs.realpathSync(process.argv[1]);
+    let input = "";
+    process.stdin.on("data", (chunk) => (input += chunk));
+    process.stdin.on("end", () => {
+      for (const pkg of JSON.parse(input)) {
+        const manifest = path.relative(root, path.join(fs.realpathSync(pkg.path), "package.json"));
+        if (manifest.startsWith("..") || path.isAbsolute(manifest)) {
+          console.error(`release: pnpm listed ${pkg.path}, which is outside ${root}`);
+          process.exit(1);
+        }
+        console.log(manifest);
+      }
+    });
+  ' "$ROOT"
 }
 
-restore_cli_package_json() {
-  cp "$WORK_DIR/package.json" "$CLI_DIR/package.json"
-  rm "$WORK_DIR/package.json"
+# Prints "<version> <file>" for every workspace package.json whose version isn't
+# $VERSION; a file without a version prints "(none)".
+mismatched_versions() {
+  workspace_manifests | xargs node -e '
+    const fs = require("node:fs");
+    const [version, ...files] = process.argv.slice(1);
+    for (const file of files) {
+      const found = JSON.parse(fs.readFileSync(file, "utf8")).version;
+      if (found !== version) console.log(`${found ?? "(none)"} ${file}`);
+    }
+  ' "$VERSION"
+}
+
+# Writes $VERSION into every workspace package.json, placing a missing version
+# right after the name.
+set_workspace_versions() {
+  workspace_manifests | xargs node -e '
+    const fs = require("node:fs");
+    const [version, ...files] = process.argv.slice(1);
+    for (const file of files) {
+      const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+      const updated = "version" in pkg
+        ? { ...pkg, version }
+        : Object.fromEntries(
+            Object.entries(pkg).flatMap((entry) =>
+              entry[0] === "name" ? [entry, ["version", version]] : [entry]
+            )
+          );
+      fs.writeFileSync(file, JSON.stringify(updated, null, 2) + "\n");
+    }
+  ' "$VERSION"
+}
+
+check_versions() {
+  local mismatched
+  mismatched="$(mismatched_versions)"
+  [[ -z "$mismatched" ]] || die "these package.json files don't have the root's version, $VERSION; 'scripts/release.sh bump' in the private repository sets them all:
+$mismatched"
 }
 
 require_build_tools() {
@@ -245,12 +347,15 @@ require_build_tools() {
   [[ "$node_major" -ge "$MIN_NODE_MAJOR" ]] || die "Node $MIN_NODE_MAJOR or newer is required (found $(node -v))"
 }
 
-check_repository() {
+check_branch() {
   [[ "$(git branch --show-current)" == "$BRANCH" ]] || die "check out $BRANCH first"
   [[ -z "$(git status --porcelain)" ]] || die "the working tree has uncommitted changes"
   git fetch --quiet "$REMOTE" "$BRANCH"
   [[ "$(git rev-parse HEAD)" == "$(git rev-parse "$REMOTE/$BRANCH")" ]] \
     || die "HEAD isn't the same commit as $REMOTE/$BRANCH; pull or push first"
+}
+
+check_tag_is_new() {
   ! tag_exists_locally "$TAG" || die "tag $TAG already exists locally"
   ! tag_exists_remotely "$TAG" || die "tag $TAG already exists on $REMOTE"
 }
@@ -322,7 +427,6 @@ build_artifacts() {
   status_before="$(git status --porcelain)"
   bun_version="$(bun --version)"
 
-  stamp_cli_version
   step "Building and packing the npm package as $VERSION"
   pnpm -C "$CLI_DIR" run build
   pnpm -C "$CLI_DIR" pack --pack-destination "$ROOT/$OUT_DIR"
@@ -330,7 +434,6 @@ build_artifacts() {
     step "Compiling the $target executable with Bun $bun_version"
     compile_binary "$target"
   done
-  restore_cli_package_json
 
   [[ "$(git status --porcelain)" == "$status_before" ]] || die "building changed tracked files:
 $(git status --short)"
@@ -403,9 +506,15 @@ write_release_notes() {
     printf 'npm install --global ./%s\n' "$(basename "$TARBALL")"
   fi
   printf '```\n'
+
   if [[ -z "$PREVIOUS_TAG" ]]; then
-    printf '\nFirst release.\n'
+    printf '\n## Changes\n\nFirst release.\n'
+    return
   fi
+  printf '\n## Changes since %s\n\n' "$PREVIOUS_TAG"
+  git log --first-parent --reverse --format='- %s' "$PREVIOUS_TAG..HEAD" \
+    | grep -v -F -- "- $RELEASE_COMMIT_PREFIX" || printf 'No changes.\n'
+  printf '\n**Full changelog**: https://github.com/%s/compare/%s...%s\n' "$GH_REPO" "$PREVIOUS_TAG" "$TAG"
 }
 
 list_artifacts() {
@@ -414,26 +523,24 @@ list_artifacts() {
 }
 
 cmd_create() {
-  local dry_run=false version="" arg notes url
+  local dry_run=false arg notes url
   for arg in "$@"; do
     case "$arg" in
       --dry-run) dry_run=true ;;
-      -*) die "unknown option $arg" ;;
-      *)
-        [[ -z "$version" ]] || die "give one version"
-        version="$arg"
-        ;;
+      *) die "unknown argument $arg; create releases the version in package.json (usage: scripts/release.sh create [--dry-run])" ;;
     esac
   done
-  [[ -n "$version" ]] || die "usage: scripts/release.sh create <version> [--dry-run]"
-  parse_version "$version"
   TARGETS="$DEFAULT_TARGETS"
   require_build_tools
   use_github
 
   step "Checking the repository and GitHub"
-  check_repository
+  check_branch
+  parse_version "$(current_version)"
+  printf 'Releasing %s, the version in package.json.\n' "$VERSION"
+  check_tag_is_new
   ! release_exists "$TAG" || die "a GitHub release for $TAG already exists"
+  check_versions
   PREVIOUS_TAG="$(git -c versionsort.suffix=- tag --merged HEAD --sort=-v:refname 'v[0-9]*' | version_tags | sed -n 1p)"
   VISIBILITY="$(gh repo view "$GH_REPO" --json visibility -q .visibility 2>/dev/null || echo PRIVATE)"
 
@@ -466,9 +573,6 @@ cmd_create() {
   notes="$WORK_DIR/notes.md"
   write_release_notes >"$notes"
   local flags=(--draft --verify-tag --title "$TAG" --notes-file "$notes")
-  if [[ -n "$PREVIOUS_TAG" ]]; then
-    flags+=(--generate-notes)
-  fi
   if $PRERELEASE; then
     flags+=(--prerelease)
   fi
@@ -476,12 +580,62 @@ cmd_create() {
   url="$(gh release view "$TAG" --json url -q .url)"
 
   step "Draft ready"
-  printf '%s\n\nCheck the notes and try an install, then run:\n  scripts/release.sh publish %s\nTo back out instead:\n  scripts/release.sh undo %s\n' \
-    "$url" "$VERSION" "$VERSION"
+  printf '%s\n\nCheck the notes and try an install, then run:\n  scripts/release.sh publish\nTo back out instead:\n  scripts/release.sh undo %s\n' \
+    "$url" "$VERSION"
+}
+
+public_tag_exists() {
+  gh api "repos/$PUBLIC_REPO/git/ref/tags/$1" >/dev/null 2>&1 \
+    || gh release view "$1" --repo "$PUBLIC_REPO" >/dev/null 2>&1
+}
+
+cmd_bump() {
+  [[ $# -le 1 ]] || die "usage: scripts/release.sh bump [major | minor | patch | <version>]"
+  local increment="${1:-minor}" current release_branch changed mismatched
+  require git node pnpm
+  use_github
+
+  step "Checking the repository and $PUBLIC_REPO"
+  check_branch
+  current="$(current_version)"
+  case "$increment" in
+    major | minor | patch) parse_version "$(increment_version "$current" "$increment")" ;;
+    *) parse_version "$increment" ;;
+  esac
+  printf 'Bumping %s to %s.\n' "$current" "$VERSION"
+  release_branch="release/$VERSION"
+  gh repo view "$PUBLIC_REPO" >/dev/null 2>&1 || die "can't read $PUBLIC_REPO; set RELEASE_PUBLIC_REPO=owner/name"
+  ! public_tag_exists "$TAG" || die "$TAG is already a tag or release in $PUBLIC_REPO"
+  mismatched="$(mismatched_versions)"
+  [[ -n "$mismatched" ]] || die "every package.json already says $VERSION"
+  ! git rev-parse -q --verify "refs/heads/$release_branch" >/dev/null || die "branch $release_branch already exists locally"
+  ! git ls-remote --exit-code --heads "$REMOTE" "refs/heads/$release_branch" >/dev/null 2>&1 \
+    || die "branch $release_branch already exists on $REMOTE"
+
+  step "Setting every package.json to $VERSION"
+  git switch --quiet --create "$release_branch"
+  set_workspace_versions
+  changed="$(git status --porcelain)"
+  if grep -qv 'package\.json$' <<<"$changed"; then
+    die "setting the versions changed more than package.json files:
+$changed"
+  fi
+  git diff --stat
+  git commit --quiet --all --message "$RELEASE_COMMIT_PREFIX$VERSION" \
+    --message "Sets every package.json in the workspace to $VERSION.
+
+After merging, sync it to $PUBLIC_REPO, then in a clean clone of $PUBLIC_REPO on an up-to-date $BRANCH run \`scripts/release.sh create\`."
+
+  step "Committed $RELEASE_COMMIT_PREFIX$VERSION on $release_branch. Nothing was pushed."
+  printf 'Review it, then push it and open a pull request into %s:\n' "$BRANCH"
+  printf '  git push --set-upstream %s %s\n' "$REMOTE" "$release_branch"
+  printf '  gh pr create --base %s --fill\n' "$BRANCH"
+  printf 'To back out instead:\n'
+  printf '  git switch %s && git branch -D %s\n' "$BRANCH" "$release_branch"
 }
 
 cmd_build() {
-  local version="" targets="" arg expecting_target=false target
+  local targets="" arg expecting_target=false target
   for arg in "$@"; do
     if $expecting_target; then
       targets="$targets $arg"
@@ -491,11 +645,7 @@ cmd_build() {
     case "$arg" in
       --target) expecting_target=true ;;
       --target=*) targets="$targets ${arg#--target=}" ;;
-      -*) die "unknown option $arg" ;;
-      *)
-        [[ -z "$version" ]] || die "give one version"
-        version="$arg"
-        ;;
+      *) die "unknown argument $arg; build uses the version in cli/package.json" ;;
     esac
   done
   ! $expecting_target || die "--target needs a value"
@@ -503,11 +653,8 @@ cmd_build() {
   for target in $TARGETS; do
     keyring_platform "$target" >/dev/null || die "unsupported target '$target'"
   done
-  if [[ -z "$version" ]]; then
-    require node
-    version="$(node -p 'require("./cli/package.json").version')"
-  fi
-  parse_version "$version"
+  require node
+  parse_version "$(node -p 'require("./cli/package.json").version')"
   require_build_tools
 
   step "Installing dependencies, with native modules for: $(printf '%s' "$TARGETS" | xargs)"
@@ -515,12 +662,13 @@ cmd_build() {
   build_artifacts
   smoke_test
   list_artifacts
-  printf '\nBuilt from the working tree as it is. No repository or GitHub checks ran, and the\nCLI was not type-checked or tested; `create <version> --dry-run` does all of that.\n'
+  printf '\nBuilt from the working tree as it is. No repository or GitHub checks ran, and the\nCLI was not type-checked or tested; `create --dry-run` does all of that.\n'
 }
 
 cmd_publish() {
-  [[ $# -eq 1 ]] || die "usage: scripts/release.sh publish <version>"
-  parse_version "$1"
+  [[ $# -le 1 ]] || die "usage: scripts/release.sh publish [<version>]"
+  require node
+  parse_version "${1:-$(current_version)}"
   use_github
 
   local is_draft
@@ -608,6 +756,7 @@ main() {
     shift
   fi
   case "$command" in
+    bump) cmd_bump "$@" ;;
     create) cmd_create "$@" ;;
     build) cmd_build "$@" ;;
     publish) cmd_publish "$@" ;;

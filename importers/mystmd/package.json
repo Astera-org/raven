@@ -1,6 +1,6 @@
 {
   "name": "@raven/importer-mystmd",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Imports MyST Markdown documents into Raven",
   "private": true,
   "license": "BSD-3-Clause",

@@ -1,6 +1,6 @@
 {
   "name": "@raven/core-myst-renderer",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "license": "BSD-3-Clause",
   "description": "MyST markdown renderer for The Stacks",
   "type": "module",
