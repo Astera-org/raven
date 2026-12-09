@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
 # Regenerates the binary media fixtures served by media-mock/server.js. The
 # outputs are committed so CI doesn't need ffmpeg; rerun this only when a
-# fixture needs to change. blank.html and the SVGs are hand-written. Requires
-# ffmpeg and backend-ts's dependencies to be installed (for sharp).
+# fixture needs to change. blank.html, the SVGs and the PDFs are hand-written.
+# Requires ffmpeg and backend-ts's dependencies to be installed (for sharp).
 #
 # MP4s use +faststart because the backend probes media via `ffprobe -i pipe:0`,
 # which can't seek to a moov atom at the end of the file. Durations are 1s
@@ -57,3 +57,13 @@ rm pixel-rot90.tmp.mp4
 
 ffmpeg -f lavfi -i anullsrc=r=8000:cl=mono -t 1 \
   -c:a libmp3lame -b:a 8k silence.mp3
+
+# Distinct bytes from silence.mp3, for fixtures that need several audio files.
+ffmpeg -f lavfi -i anullsrc=r=8000:cl=mono -t 2 \
+  -c:a libmp3lame -b:a 8k silence-2s.mp3
+
+# TODO: tardigrade.md's Google Docs format audio and file blocks have no MyST
+# equivalent yet. Once they're handled, restore tone.mp3 for the audio block by
+# uncommenting the command below.
+# ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000 -t 1 \
+#   -c:a libmp3lame -b:a 8k tone.mp3

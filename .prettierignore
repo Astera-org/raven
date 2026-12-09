@@ -4,3 +4,4 @@ dist
 backend-ts/drizzle/migrations/meta
 importers/google-docs-markdown/tests/__snapshots__
 tests/fixtures/google-docs/*.html
+tests/fixtures/myst/*.md

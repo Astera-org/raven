@@ -5,7 +5,7 @@ import { execute, query, seedSession, seedVerifiedUser } from "../db.js";
 
 export * from "../db.js";
 
-const SERVER_URL = process.env.SERVER_URL ?? "http://localhost:5555";
+export const SERVER_URL = process.env.SERVER_URL ?? "http://localhost:5555";
 // See docker-compose.test.yml's datacite-mock service and datacite-mock/server.js.
 const DATACITE_MOCK_URL =
   process.env.DATACITE_MOCK_URL ?? "http://localhost:4321";

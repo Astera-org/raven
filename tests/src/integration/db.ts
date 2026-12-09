@@ -146,7 +146,7 @@ let tables: string[];
 // DELETE rather than TRUNCATE: TRUNCATE is DDL that recreates each table, which
 // costs ~1s per reset across the schema versus a few ms for DELETE on the
 // handful of rows a test leaves behind.
-async function cleanDb(): Promise<void> {
+export async function cleanDb(): Promise<void> {
   const conn = await pool.getConnection();
   try {
     await conn.query("SET FOREIGN_KEY_CHECKS = 0");
