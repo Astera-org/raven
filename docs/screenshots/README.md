@@ -30,7 +30,7 @@ pnpm backend:down                      # stop the backend and delete its data
 ## Layout
 
 - `shots/`: the Playwright files. One `<docs-page>.spec.ts` per docs page (`shots/raven/` for the Raven docs), plus `seed.setup.ts`, which seeds the data before every run, and `visual-fixtures-accounts.setup.ts` and `visual-fixtures.setup.ts`, which seed [the visual regression fixtures](#visual-regression-fixtures).
-- `src/`: helpers the shots import as `#src/<name>` (`shoot`, `dates`, `data`, `env`, `auth`, `orgs`, `publications`, `users`, `visual-fixtures`, `global-setup`).
+- `src/`: helpers the shots import as `#src/<name>` (`shoot`, `dates`, `data`, `env`, `auth`, `import-account`, `orgs`, `publications`, `users`, `visual-fixtures`, `global-setup`).
 - `bin/sync-s3.sh`: pushes and pulls the PNGs (see [Pushing and pulling images](#pushing-and-pulling-images)).
 - `out/`: the PNGs, with The Stacks shots in `out/stacks/` and the Raven admin UI shots in `out/raven/`. Gitignored.
 - `playwright.config.ts`, `docker-compose.yml`, `raven.toml`, `.env.template`: configuration.
@@ -46,6 +46,10 @@ pnpm backend:down                      # stop the backend and delete its data
 Run `pnpm backend:up` to bring it up.
 
 It is a separate compose project (`raven-screenshots`, defined in `docker-compose.yml`) with its own volumes, so it runs alongside `deploy/local` without sharing data.
+
+The backend has no Google service account, so it reads Google Docs and Drive media through their public URLs.
+Shots that show the import account's address call `fakeImportAccount()` from `src/import-account.ts`, which adds a fake address to the backend's responses in the browser only.
+The backend can't have a fake service account instead: with one, it reads Drive media through the Drive API, which rejects a fake token.
 
 A deployment created before the switch from MinIO to Garage keeps publications whose media URLs point at MinIO (`localhost:9010`), and seeding skips publications that are already released. Reset it once with `docker compose down -v --remove-orphans && pnpm backend:up`, then seed again. `--remove-orphans` also stops the old MinIO container. The old `minio-data` volume is no longer in the compose file, so remove it with `docker volume rm raven-screenshots_minio-data` if you want it gone.
 

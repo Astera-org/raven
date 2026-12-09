@@ -15,6 +15,7 @@ To publish from a Google Doc:
 Make sure you [can publish](#authors:who-can-publish) first. If you write in MyST, see [](./quickstart-myst.md).
 
 (authors:import-google-doc)=
+
 ## Step 1: Import the document
 
 For this quickstart, import the Google Doc pub template.
@@ -23,8 +24,10 @@ It shows common formatting and [Google Docs directives](#format:directives), and
 [Google Doc Template](https://docs.google.com/document/d/1f1pNvIOJ7necaCLHxc6WR2hNkRWqFkIia1hGTOyuU-w/edit?tab=t.0#heading=h.89rs1guw2zhk)
 
 :::{tip}
-Set the doc's sharing to {gui}`Anyone with the link` as {gui}`Viewer`. The Stacks needs this to read it.
-Do the same for any Drive files the doc uses.
+The Stacks needs to read the doc and any Drive files it uses.
+The template is public and accessible to {gui}`Anyone with the link`.
+To keep your own doc private, share it as a {gui}`Viewer` with the import account address shown under the link field.
+See [](#authors:share-google-doc).
 :::
 
 Click {gui}`Create a pub` in the navigation bar, paste the link, and click {gui}`Import`.
@@ -71,6 +74,7 @@ Each contributor has an affiliation, CRediT roles, and a {gui}`Byline` toggle.
 ```
 
 (quickstart:pick-a-community)=
+
 ## Step 4: Pick a community, license, and subject
 
 Still in {gui}`Details`:

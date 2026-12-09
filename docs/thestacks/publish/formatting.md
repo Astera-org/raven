@@ -17,8 +17,28 @@ To see these features in published work, see [](#authors:things-to-try).
 
 ## Before you import
 
-Share every Drive file you reference, such as images and videos, the same way as your doc (see [](#authors:import-google-doc)).
-If even one file is private, the import fails.
+(authors:share-google-doc)=
+The Stacks needs to read your doc and every Drive file it references, such as images and videos.
+There are two ways to make this possible:
+
+- **Share with our import account** if you want to keep them private.
+  We recommend keeping your Google Doc and any files it references in a single Drive folder.
+  Share that folder with the address shown under the link field on the {gui}`Create a pub` page.
+  Usually {gui}`Viewer` access is sufficient.
+- **Make them public**, by setting sharing to {gui}`Anyone with the link` as {gui}`Viewer`.
+
+```{figure} https://thestacks-public.s3.us-west-2.amazonaws.com/docs-images/stacks/formatting--share-with-import-account.png
+:label: formatting:share-with-import-account
+:alt: The Google Doc link field on the Create a pub page. Under it, the text "Import a Google Doc that is public or shared with" is followed by the import account's address and a copy button.
+:align: center
+
+The address to share with is under the link field, with a button to copy it. Your address will differ from this example.
+```
+
+If a file's owner has turned off downloading for viewers, share it with our import account as an {gui}`Editor` instead.
+If your Google Workspace blocks sharing outside your organization, ask an admin to allow the import account's address.
+
+Once the publication is released, its content is public on The Stacks, whichever way you shared the doc.
 
 Accept or reject all suggested edits, because suggestions and comments aren't imported.
 
@@ -133,7 +153,7 @@ Each panel shows OD600 over time for one temperature condition.
   - `image`, `video`, `audio`, `iframe`, or `file`
 * - `:src:`
   - all
-  - A public URL. Placeholder text or an empty value fails the import.
+  - A public URL. Images, videos, audio, and embeds can also be a Google Drive file [shared with The Stacks](#authors:share-google-doc). Placeholder text or an empty value fails the import.
 * - `:id:`
   - all but `file`
   - Unique, case-sensitive, and **no underscores**. Use descriptive kebab-case like `growth-curves`, not `figure-2`.

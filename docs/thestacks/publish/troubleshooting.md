@@ -11,11 +11,23 @@ For anything that looks wrong after an import, start with the **Import issues** 
 
 ### The import fails or The Stacks can't read the doc
 
-- Set the doc's sharing to {gui}`Anyone with the link` as {gui}`Viewer`.
-- Share every Drive file the doc references, such as images and videos, the same way. If even one file is private, the import fails.
-- Paste a Google Doc URL. The draft interface doesn't accept other sources.
+First, check to make sure that the Google Doc URL is correct.
+If it is, then the document needs to be shared with The Stacks.
+You can do this by setting the sharing to {gui}`Anyone with the link`, which makes it public, or sharing it explicitly with the import account address shown in the error message.
 
-See [](#authors:import-google-doc) and [](#authors:before-import).
+```{figure} https://thestacks-public.s3.us-west-2.amazonaws.com/docs-images/stacks/troubleshooting--import-not-shared.png
+:label: troubleshooting:import-not-shared
+:alt: A warning under the link field that reads "We couldn't import that Google Doc", explains that the document wasn't found or isn't shared, and shows the import account's address with a copy button.
+:align: center
+
+When The Stacks can't read a doc, the error shows the address to share it with. Your address will differ from this example.
+```
+
+{gui}`Viewer` access is usually enough, but if that does not work, try increasing the access level to {gui}`Editor`.
+
+If your Google Workspace blocks sharing outside your organization, ask an admin to allow the import account's address.
+
+See [](#authors:share-google-doc).
 
 ### My document is in Word, LaTeX, or another format
 
@@ -99,8 +111,16 @@ See [](#authors:internal-links).
 
 ### The import fails on a figure
 
-Every `:src:` must be a public URL. Placeholder text or an empty value fails the import.
+Every `:src:` must be a public URL or a Google Drive file shared with The Stacks. Placeholder text or an empty value fails the import. A file download (`:type: file`) links readers to the file itself, so make that file public even if your doc is only shared with The Stacks.
 See [](#authors:media).
+
+### A figure couldn't be copied from Google Drive
+
+The draft page lists each Drive file The Stacks couldn't read.
+Share each file, or the folder it's in, with the import account address shown in the notice, or ask its owner to.
+If the owner has turned off downloading for viewers, share it as an {gui}`Editor`.
+Then click {gui}`Re-sync doc`. You can't release the publication until every figure is copied.
+See [](#authors:share-google-doc).
 
 ### A figure doesn't float or wrap text
 

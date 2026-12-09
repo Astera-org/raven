@@ -1,4 +1,9 @@
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import {
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 export interface OwnPublication {
   id: string;
@@ -51,4 +56,15 @@ export async function expectReadyToRelease(page: Page): Promise<void> {
     page.getByRole("button", { name: "Release publication…" })
   ).toBeEnabled();
   await expect(page.getByText(/to fix before releasing/)).toHaveCount(0);
+}
+
+/**
+ * The Google Doc link form on /publications/new, and the panel around it that
+ * also holds the help text under the field and any import error.
+ */
+export function importForm(page: Page): { form: Locator; panel: Locator } {
+  const form = page.locator("form").filter({
+    has: page.getByLabel("Google Docs URL"),
+  });
+  return { form, panel: form.locator("xpath=..") };
 }

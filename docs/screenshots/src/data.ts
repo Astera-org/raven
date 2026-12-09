@@ -30,3 +30,10 @@ export const PUBTEMPLATE_URL =
 
 /** ORCID's own fictitious test iD (Josiah Carberry), shown as Ada's linked iD. */
 export const EXAMPLE_ORCID = "0000-0002-1825-0097";
+
+/**
+ * A Google Doc that doesn't exist, so the import fails the way an unshared
+ * doc's does (see fakeImportAccount in `src/import-account.ts`).
+ */
+export const UNSHARED_DOC_URL =
+  "https://docs.google.com/document/d/1ThisDocIsNotSharedWithTheStacks00000000000/edit";
