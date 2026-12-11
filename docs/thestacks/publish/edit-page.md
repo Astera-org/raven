@@ -10,8 +10,6 @@ Changes save automatically. The header shows the save status, and warns you if y
 
 The page has these sections, top to bottom.
 
-% TODO(STACKS-831): add screenshots of the Figures and Import issues sections.
-
 ## Content
 
 The title, subtitle, abstract (shown to readers as **Purpose**), and body, with a word count and reading time.
@@ -36,11 +34,29 @@ Open the full editor to edit the body with formatting tools. It's locked while a
 **Check your media.** Lists each figure in the body with its import status.
 If a figure failed, fix it in your source document and re-import. Click a figure to jump to it in the editor.
 
+```{figure} https://thestacks-public.s3.us-west-2.amazonaws.com/docs-images/stacks/edit-page--figures.png
+:label: authors:figures-section
+:alt: The Figures section, listing figures that need fixing with the reason for each, and a count of stored figures and figures to fix.
+:align: center
+:width: 70%
+
+Figures that need fixing are listed with what went wrong. {gui}`Expand` shows the rest.
+```
+
 ## Import issues
 
 **Check your import.** Lists problems The Stacks found in your source document, such as a directive it couldn't read.
 Each issue links to the spot in the editor. This is the first place to look when something looks wrong.
 Also see [](./troubleshooting.md).
+
+```{figure} https://thestacks-public.s3.us-west-2.amazonaws.com/docs-images/stacks/edit-page--import-issues.png
+:label: authors:import-issues-section
+:alt: The Import issues section, listing errors and warnings found in the source document, each with where it is.
+:align: center
+:width: 70%
+
+Each issue says what's wrong and where. {gui}`Show in editor` jumps to it.
+```
 
 ## Details
 

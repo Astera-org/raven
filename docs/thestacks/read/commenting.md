@@ -31,7 +31,14 @@ The comment form.
 Comments on a passage appear beside the text, so readers see the discussion where it applies. On a phone, they open in a panel.
 Some selections can't take a comment. If so, the button is disabled and says why.
 
-% TODO(STACKS-831): add a screenshot of a passage comment.
+```{figure} https://thestacks-public.s3.us-west-2.amazonaws.com/docs-images/stacks/commenting--passage-comment.png
+:label: readers:passage-comment
+:alt: A publication with a highlighted sentence, and the comment on it open beside the text.
+:align: center
+:width: 80%
+
+A comment on a passage opens beside the text it's about, which is highlighted.
+```
 
 ## Comments are part of the record
 

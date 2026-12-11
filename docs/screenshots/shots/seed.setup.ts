@@ -2,11 +2,15 @@ import { expect, test as setup, type Page } from "@playwright/test";
 
 import { signIn } from "#src/auth";
 import {
+  COMMENTED_PASSAGE,
   COMMENTS_SLUG,
   CONTRIBUTOR_ROLE,
   CREATOR_ORG,
   DRAFT_SLUG,
   HOST_ORG,
+  IMPORT_ISSUES_DOC_URL,
+  IMPORT_ISSUES_SLUG,
+  PASSAGE_COMMENT_BODY,
   PUB_TYPE_TAG,
   PUBLICATION_SLUG,
   PUBTEMPLATE_URL,
@@ -99,11 +103,15 @@ async function expectImportSettled(page: Page, importId: string) {
 }
 
 /**
- * Imports the PubTemplate doc through the new creation flow
- * (`/publications/new`) and fills in its Details, the way an author would.
- * Skips whatever is already done. Returns the publication's id.
+ * Imports a Google Doc, the PubTemplate doc unless told otherwise, through the
+ * new creation flow (`/publications/new`) and fills in its Details, the way an
+ * author would. Skips whatever is already done. Returns the publication's id.
  */
-async function importAndDescribe(page: Page, slug: string): Promise<string> {
+async function importAndDescribe(
+  page: Page,
+  slug: string,
+  docUrl = PUBTEMPLATE_URL
+): Promise<string> {
   const existing = await findOwnPublication(page.request, slug);
   let id = existing?.id;
   let importId: string | undefined;
@@ -111,7 +119,7 @@ async function importAndDescribe(page: Page, slug: string): Promise<string> {
     await page.goto(`/publications/${id.toLowerCase()}/edit`);
   } else {
     await page.goto("/publications/new");
-    await page.getByLabel("Google Docs URL").fill(PUBTEMPLATE_URL);
+    await page.getByLabel("Google Docs URL").fill(docUrl);
     const imported = page.waitForResponse(
       (response) =>
         response.request().method() === "POST" &&
@@ -201,6 +209,73 @@ async function ensureReleased(page: Page, slug: string): Promise<void> {
   expect(released?.state).toBe("PUBLISHED");
 }
 
+async function hasPassageComment(page: Page): Promise<boolean> {
+  const publication = await page.request.get(
+    `/api/publications/${COMMENTS_SLUG}`
+  );
+  expect(publication.ok(), await publication.text()).toBe(true);
+  const { id } = ((await publication.json()) as { publication: { id: number } })
+    .publication;
+  const comments = await page.request.get(`/api/comments/publication/${id}`);
+  expect(comments.ok(), await comments.text()).toBe(true);
+  const { items } = (await comments.json()) as {
+    items: { anchor_text: string | null; body: string }[];
+  };
+  return items.some(
+    (comment) =>
+      comment.anchor_text === COMMENTED_PASSAGE &&
+      comment.body.includes(PASSAGE_COMMENT_BODY)
+  );
+}
+
+/**
+ * Comments on a passage the way a reader does: selects it, clicks the
+ * Comment button that appears, and posts. The frontend records the anchor.
+ */
+async function ensurePassageComment(page: Page): Promise<void> {
+  if (await hasPassageComment(page)) return;
+
+  await page.goto(`/publications/${COMMENTS_SLUG}`);
+  const paragraph = page
+    .locator("#publication-body p")
+    .filter({ hasText: COMMENTED_PASSAGE });
+  await expect(paragraph).toBeVisible();
+  // The passage spans several text nodes, since parts of it are in italics.
+  await paragraph.evaluate((element, passage) => {
+    const start = element.textContent!.indexOf(passage);
+    const end = start + passage.length;
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let offset = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const length = node.textContent!.length;
+      if (start >= offset && start <= offset + length) {
+        range.setStart(node, start - offset);
+      }
+      if (end >= offset && end <= offset + length) {
+        range.setEnd(node, end - offset);
+        break;
+      }
+      offset += length;
+    }
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  }, COMMENTED_PASSAGE);
+
+  const commentButton = page.getByTestId("comment-bubble-menu-button");
+  await expect(commentButton).toBeEnabled();
+  await commentButton.dispatchEvent("mousedown");
+
+  const sheet = page.getByRole("dialog", { name: "Add inline comment" });
+  const editor = sheet.locator("[contenteditable=true]");
+  await editor.click();
+  await editor.pressSequentially(PASSAGE_COMMENT_BODY);
+  await sheet.getByRole("button", { name: "Submit" }).click();
+  await expect.poll(() => hasPassageComment(page)).toBe(true);
+}
+
 setup.describe(() => {
   setup.use({ storageState: USER_STORAGE_STATE });
 
@@ -212,10 +287,16 @@ setup.describe(() => {
   setup("release the comments publication", async ({ page }) => {
     setup.setTimeout(180_000);
     await ensureReleased(page, COMMENTS_SLUG);
+    await ensurePassageComment(page);
   });
 
   setup("prepare the unreleased draft", async ({ page }) => {
     setup.setTimeout(180_000);
     await importAndDescribe(page, DRAFT_SLUG);
+  });
+
+  setup("prepare the draft with import issues", async ({ page }) => {
+    setup.setTimeout(180_000);
+    await importAndDescribe(page, IMPORT_ISSUES_SLUG, IMPORT_ISSUES_DOC_URL);
   });
 });

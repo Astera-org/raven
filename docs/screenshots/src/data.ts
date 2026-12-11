@@ -18,6 +18,16 @@ export const DRAFT_SLUG = "docs-example-draft";
  */
 export const COMMENTS_SLUG = "docs-example-comments";
 
+/**
+ * The passage of the PubTemplate doc that the seeded passage comment on
+ * `docs-example-comments` is anchored to.
+ */
+export const COMMENTED_PASSAGE =
+  "Use GoogleDoc styling (Heading 1, Heading 2, etc.) to delineate sections.";
+
+export const PASSAGE_COMMENT_BODY =
+  "Do Heading 3 sections also appear in the table of contents, or only the first two levels?";
+
 /** The test user's display name, set by TEST_USER_FIRST_NAME/LAST_NAME in docker-compose.yml. */
 export const USER_DISPLAY_NAME = "Ada Example";
 
@@ -25,8 +35,28 @@ export const CONTRIBUTOR_ROLE = "Conceptualization";
 
 export const PUB_TYPE_TAG = "Result";
 
+/**
+ * "Pub Template (docs screenshots)" in The Stacks shared drive: a copy of the
+ * PubTemplate doc without its figures. The original's figure files aren't
+ * shared publicly, so their uploads failed and blocked release. Must stay
+ * shared as "Anyone with the link".
+ */
 export const PUBTEMPLATE_URL =
-  "https://docs.google.com/document/d/1f1pNvIOJ7necaCLHxc6WR2hNkRWqFkIia1hGTOyuU-w/edit";
+  "https://docs.google.com/document/d/1LwY_ymLD8EerXMVVeZa_AvJWZf-7NBTOGNmwEPj2uqI/edit";
+
+/**
+ * Never released. Imported from IMPORT_ISSUES_DOC_URL, which is broken on
+ * purpose, for the shots of the draft page's Figures and Import issues.
+ */
+export const IMPORT_ISSUES_SLUG = "docs-example-import-issues";
+
+/**
+ * A public Google Doc with a figure that fails to upload, figures with bad
+ * sources and a stray directive close. Must stay shared as "Anyone with the
+ * link".
+ */
+export const IMPORT_ISSUES_DOC_URL =
+  "https://docs.google.com/document/d/1oirSl-FC8mJ6LKHZ93M-m02oDao_f2MrDxqEUmqO4yo/edit";
 
 /** ORCID's own fictitious test iD (Josiah Carberry), shown as Ada's linked iD. */
 export const EXAMPLE_ORCID = "0000-0002-1825-0097";

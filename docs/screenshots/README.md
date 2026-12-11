@@ -81,8 +81,9 @@ There are two accounts:
 - Org **Example Lab** (`example-lab`), the publications' host org, created by the admin.
 - Membership in org **Radial**, which `seed-admin` creates. Creating publications requires membership in one of the backend's `PUBLICATION_CREATOR_ORGS` ("Arcadia Science" or "Radial"), so the test user is a member of both Example Lab and Radial. Do not rename Radial: `seed-admin` fails on startup if its org was renamed.
 - Publication **`docs-example`**, released. The reader and version shots use it.
-- Publication **`docs-example-comments`**, released. Only the comment shots use it. They post, edit and withdraw a comment on every run, so they get their own publication and the comment count on `docs-example` stays fixed.
+- Publication **`docs-example-comments`**, released. Only the comment shots use it. They post, edit and withdraw a comment on every run, so they get their own publication and the comment count on `docs-example` stays fixed. It also gets one passage comment, posted once, for the passage comment shot.
 - Publication **`docs-example-draft`**, never released. The creating-a-publication shots use it, because a released publication's draft locks the slug and license and would not show what an author sees before the first release.
+- Publication **`docs-example-import-issues`**, never released. Imported from a second public Google Doc that is broken on purpose (`IMPORT_ISSUES_DOC_URL`), so the draft page's Figures and Import issues sections have something to show.
 
 Both publications are created the way an author would: the PubTemplate Google Doc is imported through the creation flow (`/publications/new`), then the Details on `/publications/<id>/edit` get Ada as a byline contributor, Example Lab as host org and the `Result` tag.
 The `/edit` URL uses the publication id, not the slug; `editPagePath()` in `src/publications.ts` returns it.

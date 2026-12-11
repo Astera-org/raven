@@ -4,9 +4,21 @@ description: Versions, citations, PDFs, references, and reuse rights.
 
 # Reading a publication
 
-% TODO(STACKS-831): add a labeled screenshot of a publication page.
-
 ## What's on the page
+
+```{figure} https://thestacks-public.s3.us-west-2.amazonaws.com/docs-images/stacks/reading-a-publication--overview.png
+:label: readers:publication-overview
+:alt: The top of a publication page, with numbered markers on its parts.
+:align: center
+:width: 80%
+
+The top of a publication page:
+(1) tags,
+(2) title and subtitle,
+(3) Purpose,
+(4) table of contents,
+(5) version dropdown.
+```
 
 - **Title, subtitle, and Purpose**: the Purpose is the authors' short framing of the work.
 - **Tags**: including the [publication type](#authors:pub-types), such as Result or Idea. You can [browse by tag](#readers:tag-search).
