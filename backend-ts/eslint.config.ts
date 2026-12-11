@@ -143,19 +143,9 @@ const config: ConfigArray = [
   {
     files: ["./**/*.ts", "./**/*.tsx"],
     ignores: ["./tests/**/*"],
+    plugins: { raven: ravenRules },
     rules: {
-      "no-restricted-imports": [
-        "warn",
-        {
-          patterns: [
-            {
-              regex: "^\\.\\./",
-              message:
-                "Relative imports from parent directories are not allowed. Use a path alias (e.g. `#src/...`) instead.",
-            },
-          ],
-        },
-      ],
+      "raven/no-parent-relative-import": "warn",
     },
   },
   {

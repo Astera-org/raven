@@ -11,7 +11,7 @@ const ALIASES: ReadonlyArray<readonly [generic: string, alias: string]> = [
   ["#src/api-v1", "#v1"],
 ];
 
-function toAliasedSpecifier(value: string): string | null {
+export function toAliasedSpecifier(value: string): string | null {
   for (const [generic, alias] of ALIASES) {
     if (value === generic || value.startsWith(`${generic}/`)) {
       return alias + value.slice(generic.length);

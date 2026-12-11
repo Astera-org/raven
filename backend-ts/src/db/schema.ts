@@ -32,7 +32,7 @@ import { z } from "zod";
 // drizzle-kit loads this file without the @raven/backend-source condition, so
 // `#src/` would resolve to dist/, which CI doesn't build before
 // db:check-migrations.
-// eslint-disable-next-line no-restricted-imports
+// eslint-disable-next-line raven/no-parent-relative-import
 import { ResourceTypeGeneralSchema } from "../types/datacite.js";
 
 export const LICENSES = [
