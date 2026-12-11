@@ -17,7 +17,7 @@
     "lint:fix": "pnpm -r run lint:fix",
     "precommit": "pnpm typecheck && pnpm lint && pnpm format:check",
     "start": "pnpm -F @raven/backend-ts run start",
-    "test": "pnpm -r run test",
+    "test": "pnpm -r --filter '!@raven/e2e-tests' --filter '!@raven/integration-tests' --filter '!@raven/snapshot-tests' run test",
     "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck"
   },
   "devDependencies": {

@@ -44,11 +44,15 @@ See [](./backend.md) for more on the backend, and [](./docs.md) to build these d
 ### Testing
 
 ```sh
-# Run all tests across the workspace
+# Run unit tests across the workspace
+# (excludes snapshot, integration, and admin UI end-to-end tests)
 pnpm test
 
 # Run backend-ts unit tests only
 pnpm --filter @raven/backend-ts test
+
+# Run API snapshot tests (starts MySQL and Postgres containers in Docker)
+pnpm --filter @raven/snapshot-tests test
 
 # Run integration tests (spins up Docker services)
 pnpm --filter @raven/integration-tests test
