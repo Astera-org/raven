@@ -8,11 +8,14 @@ const { repos } = vi.hoisted(() => ({
 }));
 
 vi.mock("#v1/db-repositories/index.js", () => ({
-  Repositories: class {
-    transaction<T>(fn: (tx: typeof repos) => Promise<T>) {
-      return fn(repos);
-    }
-  },
+  makeRepositories: () =>
+    new (class {
+      versions = repos.versions;
+      imports = repos.imports;
+      transaction<T>(fn: (tx: typeof repos) => Promise<T>) {
+        return fn(repos);
+      }
+    })(),
 }));
 vi.mock("#src/lib/importers/create-version-import.js", () => ({
   createVersionImport: vi.fn(),

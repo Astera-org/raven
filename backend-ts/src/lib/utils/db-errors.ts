@@ -49,6 +49,28 @@ export function isLockConflictError(error: unknown): boolean {
   return isLockConflictDriverError(cause);
 }
 
+function isDeadlockDriverError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "ER_LOCK_DEADLOCK"
+  );
+}
+
+/**
+ * True when MySQL rolled back the transaction to break a deadlock. Checks the
+ * error and its `.cause`, like `isDuplicateEntryError`.
+ */
+export function isDeadlockError(error: unknown): boolean {
+  if (isDeadlockDriverError(error)) return true;
+  const cause =
+    typeof error === "object" && error !== null && "cause" in error
+      ? error.cause
+      : undefined;
+  return isDeadlockDriverError(cause);
+}
+
 /**
  * True for a MySQL unique-constraint violation (driver error code `ER_DUP_ENTRY`),
  * optionally only when the violated unique key is named `key`.

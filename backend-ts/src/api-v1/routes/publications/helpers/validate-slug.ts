@@ -1,5 +1,5 @@
 import { type ValidationIssue } from "#src/lib/middleware/validation-errors.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { SlugSchema } from "#v1/lib/schemas/slug.js";
 import { type PatchPublicationPermissive } from "#v1/routes/publications/route-requests/patch-publication.js";
 import { z } from "@hono/zod-openapi";
@@ -53,7 +53,7 @@ export async function validateSlug(
     return { slug, rejection: slugResult.error.issues[0] };
   }
 
-  if (!(await new Repositories().publications.findBySlug(newSlug))) {
+  if (!(await makeRepositories().publications.findBySlug(newSlug))) {
     return { slug: newSlug };
   }
 

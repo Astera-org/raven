@@ -1,4 +1,6 @@
+import { type RavenDbClient, type RavenDbTx } from "#src/db/index.js";
 import {
+  comments,
   contributorAffiliations,
   contributors,
   linkedAssets,
@@ -27,6 +29,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  notExists,
   or,
   sql,
 } from "drizzle-orm";
@@ -60,7 +63,9 @@ export type PublishedVersionMetadataRow = {
   createdAt: Version["createdAt"];
 };
 
-export class VersionsRepository extends BaseRepository {
+export class VersionsRepository<
+  Db extends RavenDbClient = RavenDbClient,
+> extends BaseRepository<Db> {
   async create(fields: TriggerFilled<typeof versions>): Promise<Version> {
     const returning = await this.db
       .insert(versions)
@@ -103,8 +108,16 @@ export class VersionsRepository extends BaseRepository {
     return row ?? null;
   }
 
-  /** Locks the row until the surrounding transaction ends; call inside one. */
+  /**
+   * Locks the row until the surrounding transaction ends. This method cannot be
+   * used outside of a transaction context.
+   *
+   * @param {VersionsRepository<RavenDbTx>} this
+   * @param {string} versionId
+   * @returns {Promise<{ body: Version["body"] } | null>}
+   */
   async findBodyForUpdate(
+    this: VersionsRepository<RavenDbTx>,
     versionId: Version["id"]
   ): Promise<{ body: Version["body"] } | null> {
     const [row] = await this.db
@@ -115,8 +128,18 @@ export class VersionsRepository extends BaseRepository {
     return row ?? null;
   }
 
-  /** Locks the row until the surrounding transaction ends; call inside one. */
-  async findForUpdate(versionId: Version["id"]): Promise<Version | null> {
+  /**
+   * Locks the row until the surrounding transaction ends. This method cannot be
+   * used outside of a transaction context.
+   *
+   * @param {VersionsRepository<RavenDbTx>} this
+   * @param {string} versionId
+   * @returns {Promise<Version | null>}
+   */
+  async findForUpdate(
+    this: VersionsRepository<RavenDbTx>,
+    versionId: Version["id"]
+  ): Promise<Version | null> {
     const [row] = await this.db
       .select()
       .from(versions)
@@ -163,6 +186,45 @@ export class VersionsRepository extends BaseRepository {
       ),
     });
     return row != null;
+  }
+
+  async listIdsByPublication(publicationId: string): Promise<Version["id"][]> {
+    const rows = await this.db
+      .select({ id: versions.id })
+      .from(versions)
+      .where(eq(versions.publicationId, publicationId));
+    return rows.map((row) => row.id);
+  }
+
+  /**
+   * Hard-deletes the version, with its comments, if it's still a draft; the
+   * rest cascades. Returns how many versions it deleted (0 or 1). Published
+   * versions are never hard-deleted. The caller holds the publication's and
+   * the draft's row locks.
+   */
+  async deleteDraft(
+    this: VersionsRepository<RavenDbTx>,
+    versionId: Version["id"]
+  ): Promise<number> {
+    const draft = await this.db.query.versions.findFirst({
+      columns: { idInt: true },
+      where: and(eq(versions.id, versionId), eq(versions.state, "DRAFT")),
+    });
+    if (!draft) return 0;
+
+    // Comments restrict deletion, and legacy rows may only carry the int key.
+    await this.db
+      .delete(comments)
+      .where(
+        or(
+          eq(comments.versionId, versionId),
+          eq(comments.versionIdInt, draft.idInt)
+        )
+      );
+    const [result] = await this.db
+      .delete(versions)
+      .where(and(eq(versions.id, versionId), eq(versions.state, "DRAFT")));
+    return result.affectedRows;
   }
 
   async listDois(
@@ -212,12 +274,19 @@ export class VersionsRepository extends BaseRepository {
   /**
    * Version drafts can be deleted, so the `publication.latestVersionNumber` is not
    * guaranteed to be the largest version number, so to avoid conflicts, we want
-   * to have the ability to get what should be the next version number.
+   * to have the ability to get what should be the next version number. A
+   * hard-deleted draft's number is free again; legacy soft-deleted drafts keep
+   * theirs.
    */
   async getNextVersionNumber(publicationId: string): Promise<number> {
     const row = await this.db.query.versions.findFirst({
       columns: { versionNumber: true },
-      where: and(eq(versions.publicationId, publicationId)),
+      where: and(
+        eq(versions.publicationId, publicationId)
+        // We cannot skip DELETED because of the UNIQUE INDEX on the table. This
+        // Would be possible with `postgres` but isn't possible with mysql.
+        // ne(versions.state, "DELETED")
+      ),
       orderBy: desc(versions.versionNumber),
     });
 
@@ -226,10 +295,19 @@ export class VersionsRepository extends BaseRepository {
 
   /**
    * Creates a new draft version from `source`, carrying over its content,
-   * linked assets, references, contributors and their affiliations. Callers
-   * should run this in a transaction so a partial copy is never left behind.
+   * linked assets, references, contributors and their affiliations, all in
+   * one transaction so a partial copy is never left behind.
    */
   async createDraftFromVersion(source: Version): Promise<Version> {
+    return this.inTransaction((tx) =>
+      new VersionsRepository(tx).#createDraftFromVersion(source)
+    );
+  }
+
+  async #createDraftFromVersion(
+    this: VersionsRepository<RavenDbTx>,
+    source: Version
+  ): Promise<Version> {
     const draft = await this.create({
       id: null,
       publicationId: source.publicationId,
@@ -442,17 +520,17 @@ export class VersionsRepository extends BaseRepository {
   }
 
   async update(versionId: string, update: VersionUpdate) {
-    await this.db
-      .update(versions)
-      .set(update)
-      .where(eq(versions.id, versionId));
+    await this.inTransaction(async (tx) => {
+      await tx.update(versions).set(update).where(eq(versions.id, versionId));
 
-    if (update.state && update.state !== "DRAFT") {
-      await this.db
-        .update(versionImports)
-        .set({ body: null })
-        .where(eq(versionImports.versionId, versionId));
-    }
+      // CLEAN-UP: Clear import bodies for DELETED and PUBLISHED versions
+      if (update.state && update.state !== "DRAFT") {
+        await tx
+          .update(versionImports)
+          .set({ body: null })
+          .where(eq(versionImports.versionId, versionId));
+      }
+    });
   }
 
   /**
@@ -464,26 +542,103 @@ export class VersionsRepository extends BaseRepository {
     fields: MediaAssetInsert
   ): Promise<void> {
     const { id: _id, createdAt: _createdAt, ...update } = fields;
-    await this.db
-      .insert(mediaAssets)
-      .values(fields)
-      .onDuplicateKeyUpdate({ set: { ...update, deletedAt: null } });
-    // On a duplicate key the row keeps its original id, so look it up.
-    const asset = await this.db.query.mediaAssets.findFirst({
-      columns: { id: true },
-      where: eq(mediaAssets.storageKey, fields.storageKey),
+    await this.inTransaction(async (tx) => {
+      await tx
+        .insert(mediaAssets)
+        .values(fields)
+        .onDuplicateKeyUpdate({ set: { ...update, deletedAt: null } });
+      // On a duplicate key the row keeps its original id, so look it up.
+      const asset = await tx.query.mediaAssets.findFirst({
+        columns: { id: true },
+        where: eq(mediaAssets.storageKey, fields.storageKey),
+      });
+      await new VersionsRepository(tx).createMediaAssetLink(
+        versionId,
+        asset!.id
+      );
     });
-    await this.createMediaAssetLink(versionId, asset!.id);
   }
 
+  /**
+   * Links the asset to the version and restores it if it was soft-deleted.
+   * Locks the asset first, like `deleteMediaAsset`, so a concurrent unlink
+   * can't soft-delete it between the link and the restore.
+   */
   async createMediaAssetLink(
     versionId: Version["id"],
     mediaAssetId: MediaAsset["id"]
   ): Promise<void> {
-    await this.db
-      .insert(versionMediaAssetMap)
-      .values({ versionId, mediaAssetId })
-      .onDuplicateKeyUpdate({ set: { versionId } });
+    return this.inTransaction(async (tx) => {
+      await tx
+        .select({ id: mediaAssets.id })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, mediaAssetId))
+        .for("update");
+      await tx
+        .insert(versionMediaAssetMap)
+        .values({ versionId, mediaAssetId })
+        .onDuplicateKeyUpdate({ set: { versionId } });
+      await tx
+        .update(mediaAssets)
+        .set({ deletedAt: null })
+        .where(
+          and(
+            eq(mediaAssets.id, mediaAssetId),
+            isNotNull(mediaAssets.deletedAt)
+          )
+        );
+    });
+  }
+
+  /**
+   * Locks the assets linked to these versions until the surrounding
+   * transaction ends, in id order, and returns their ids. Take this before
+   * removing the links, then pass the ids to `softDeleteUnlinkedMediaAssets`.
+   */
+  async listLinkedMediaAssetIdsForUpdate(
+    this: VersionsRepository<RavenDbTx>,
+    versionIds: Version["id"][]
+  ): Promise<MediaAsset["id"][]> {
+    if (versionIds.length === 0) return [];
+    const rows = await this.db
+      .select({ id: mediaAssets.id })
+      .from(mediaAssets)
+      .innerJoin(
+        versionMediaAssetMap,
+        eq(versionMediaAssetMap.mediaAssetId, mediaAssets.id)
+      )
+      .where(inArray(versionMediaAssetMap.versionId, versionIds))
+      .orderBy(asc(mediaAssets.id))
+      .for("update");
+    return [...new Set(rows.map((row) => row.id))];
+  }
+
+  /**
+   * Soft-deletes the given assets that no version links to any more, and
+   * returns how many it deleted. Call it with the assets locked
+   * (`listLinkedMediaAssetIdsForUpdate`), after removing the links.
+   */
+  async softDeleteUnlinkedMediaAssets(
+    this: VersionsRepository<RavenDbTx>,
+    mediaAssetIds: MediaAsset["id"][]
+  ): Promise<number> {
+    if (mediaAssetIds.length === 0) return 0;
+    const [result] = await this.db
+      .update(mediaAssets)
+      .set({ deletedAt: new Date() })
+      .where(
+        and(
+          inArray(mediaAssets.id, mediaAssetIds),
+          isNull(mediaAssets.deletedAt),
+          notExists(
+            this.db
+              .select({ mediaAssetId: versionMediaAssetMap.mediaAssetId })
+              .from(versionMediaAssetMap)
+              .where(eq(versionMediaAssetMap.mediaAssetId, mediaAssets.id))
+          )
+        )
+      );
+    return result.affectedRows;
   }
 
   async findMediaAssetByStorageKey(
@@ -585,10 +740,26 @@ export class VersionsRepository extends BaseRepository {
     };
   }
 
+  /** Unlinks the asset from the version, soft-deleting it if that was its last link. */
   async deleteMediaAsset(
     versionId: Version["id"],
     mediaAssetId: MediaAsset["id"]
   ) {
+    await this.inTransaction((tx) =>
+      new VersionsRepository(tx).#deleteMediaAsset(versionId, mediaAssetId)
+    );
+  }
+
+  async #deleteMediaAsset(
+    this: VersionsRepository<RavenDbTx>,
+    versionId: Version["id"],
+    mediaAssetId: MediaAsset["id"]
+  ) {
+    await this.db
+      .select({ id: mediaAssets.id })
+      .from(mediaAssets)
+      .where(eq(mediaAssets.id, mediaAssetId))
+      .for("update");
     await this.db
       .delete(versionMediaAssetMap)
       .where(
@@ -597,16 +768,7 @@ export class VersionsRepository extends BaseRepository {
           eq(versionMediaAssetMap.mediaAssetId, mediaAssetId)
         )
       );
-    const [remainingUses] = await this.db
-      .select({ total: count() })
-      .from(versionMediaAssetMap)
-      .where(eq(versionMediaAssetMap.mediaAssetId, mediaAssetId));
-    if (remainingUses?.total === 0) {
-      await this.db
-        .update(mediaAssets)
-        .set({ deletedAt: new Date() })
-        .where(eq(mediaAssets.id, mediaAssetId));
-    }
+    await this.softDeleteUnlinkedMediaAssets([mediaAssetId]);
   }
 
   async updateMediaAsset(mediaAssetId: string, update: MediaAssetUpdate) {

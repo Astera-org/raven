@@ -2,11 +2,8 @@ import ts from "typescript";
 
 // Class names as resolved by the checker: `RavenDb` is `MySql2Database & { $client }`
 // and a drizzle transaction is `MySqlTransaction`.
-const NON_TX_DB_TYPE_NAMES = new Set(["Repositories", "MySql2Database"]);
-const TX_DB_TYPE_NAMES = new Set([
-  "RepositoriesInTransaction",
-  "MySqlTransaction",
-]);
+const NON_TX_DB_TYPE_NAMES = new Set(["DbRepositories", "MySql2Database"]);
+const TX_DB_TYPE_NAMES = new Set(["TxRepositories", "MySqlTransaction"]);
 
 function typeNames(type: ts.Type): string[] {
   // `typeof Repositories` shares the class's symbol name but is the constructor, not an instance.
@@ -43,4 +40,19 @@ export function isNonTxDbType(type: ts.Type): boolean {
   }
   if (type.isIntersection()) return type.types.some(isNonTxDbType);
   return typeNames(type).some((name) => NON_TX_DB_TYPE_NAMES.has(name));
+}
+
+/** True when the value could be a Drizzle transaction, including through a type parameter's constraint. */
+export function mayBeTxDrizzleDb(
+  type: ts.Type,
+  checker: ts.TypeChecker
+): boolean {
+  if (type.flags & ts.TypeFlags.TypeParameter) {
+    const constraint = checker.getBaseConstraintOfType(type);
+    return constraint !== undefined && mayBeTxDrizzleDb(constraint, checker);
+  }
+  if (type.isUnionOrIntersection()) {
+    return type.types.some((member) => mayBeTxDrizzleDb(member, checker));
+  }
+  return typeNames(type).includes("MySqlTransaction");
 }

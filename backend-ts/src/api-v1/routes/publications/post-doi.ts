@@ -7,7 +7,7 @@ import {
   DoiLockTimeoutError,
   withPublicationDoiLock,
 } from "#src/lib/publication-doi-lock.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
   applicationError,
@@ -73,7 +73,7 @@ export async function postDoiHandler(
 ): HandlerReturnType<typeof postDoiRoute> {
   const user = c.var.user;
   const id = c.req.valid("param").id;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const publication = await repos.publications.findById(id);
   if (!publication) {
     return c.json(
@@ -132,6 +132,7 @@ export async function postDoiHandler(
   }
 
   let updateFailed = false;
+  let draftGone = false;
 
   try {
     await withPublicationDoiLock(publication.id, async () => {
@@ -142,8 +143,13 @@ export async function postDoiHandler(
         repos.publications.findById(id),
         repos.versions.findById(versionId),
       ]);
+      // The draft may have been published or deleted while we waited.
+      if (freshVersion?.state !== "DRAFT") {
+        draftGone = true;
+        return;
+      }
       canonicalDoi = freshPublication?.doi ?? null;
-      versionDoi = freshVersion?.doi ?? null;
+      versionDoi = freshVersion.doi;
 
       if (canonicalDoi && versionDoi) {
         const published = await updateDraftDois(
@@ -235,6 +241,15 @@ export async function postDoiHandler(
       );
     }
     c.var.logger.error({ err: e }, "DOI minting error");
+  }
+
+  if (draftGone) {
+    return c.json(
+      applicationError({
+        draft: { message: "No open draft found for publication" },
+      }),
+      409
+    );
   }
 
   if (updateFailed) {

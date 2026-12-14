@@ -7,7 +7,7 @@ import {
 import { _downloadBase64Image } from "#src/lib/media/download-base64-image.js";
 import { type BossCommand } from "#src/lib/queue/execute-command.js";
 import { MEDIA_TRANSFER } from "#src/lib/tasks/queue-names.js";
-import { type Repos } from "#v1/db-repositories/index.js";
+import { type Repositories } from "#v1/db-repositories/index.js";
 import { type ImportedMedia } from "@raven/core-import-format";
 import { ulid } from "ulid";
 
@@ -22,7 +22,7 @@ export async function createMediaImportEntries({
   publicationId: Publication["id"];
   versionId: Version["id"];
   importId: VersionImport["id"];
-  repos: Repos;
+  repos: Repositories;
 }): Promise<{ batchId: string; bossCommand: BossCommand | null }> {
   const batchId = ulid();
   const items = media.map((m) => ({

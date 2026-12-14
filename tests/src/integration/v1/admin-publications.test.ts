@@ -2,6 +2,7 @@ import { escape } from "mysql2";
 import { describe, expect, it } from "vitest";
 import { itEnforcesAdminGate } from "./admin-gate.js";
 import {
+  discardDraftAsLegacy,
   endMembership,
   execute,
   expectValidationError,
@@ -437,7 +438,7 @@ describe("GET /api/v1/admin/publications", () => {
     expect(created.status).toBe(201);
     const draftUrl = `/api/v1/publications/id/${created.body.publicationId}/draft`;
 
-    expect((await client.delete(draftUrl)).status).toBe(204);
+    await discardDraftAsLegacy(created.body.publicationId);
     expect((await client.post(draftUrl)).status).toBe(201);
     const patched = await client
       .patch(draftUrl)
@@ -503,7 +504,7 @@ describe("GET /api/v1/admin/publications/:idOrSlug", () => {
     });
 
     const draftUrl = `/api/v1/publications/id/${pub.id}/draft`;
-    expect((await client.delete(draftUrl)).status).toBe(204);
+    await discardDraftAsLegacy(pub.id);
     const recreated = await client.post(draftUrl);
     expect(recreated.status).toBe(201);
 
@@ -893,7 +894,7 @@ describe("removed publications", () => {
       title: "Discarded Title",
     });
     const draftUrl = `/api/v1/publications/id/${pub.id}/draft`;
-    expect((await client.delete(draftUrl)).status).toBe(204);
+    await discardDraftAsLegacy(pub.id);
     const recreated = await client.post(draftUrl);
     expect(recreated.status).toBe(201);
     expect(
@@ -1161,7 +1162,7 @@ describe("GET /api/v1/admin/publications/:idOrSlug/versions/:versionNumber", () 
       title: "Discarded Title",
     });
     const draftUrl = `/api/v1/publications/id/${pub.id}/draft`;
-    expect((await client.delete(draftUrl)).status).toBe(204);
+    await discardDraftAsLegacy(pub.id);
     expect((await client.post(draftUrl)).status).toBe(201);
     expect(
       (await client.patch(draftUrl).send({ title: "Live Title" })).status

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { repos, createVersionImport, createMediaImportEntries, finishImport } =
   vi.hoisted(() => ({
     repos: {
+      publications: { findForUpdate: vi.fn() },
       versions: { findForUpdate: vi.fn(), update: vi.fn() },
       imports: { hasUnsettledMediaImport: vi.fn() },
     },
@@ -13,11 +14,15 @@ const { repos, createVersionImport, createMediaImportEntries, finishImport } =
   }));
 
 vi.mock("#v1/db-repositories/index.js", () => ({
-  Repositories: class {
-    transaction<T>(fn: (tx: typeof repos) => Promise<T>) {
-      return fn(repos);
-    }
-  },
+  makeRepositories: () =>
+    new (class {
+      publications = repos.publications;
+      versions = repos.versions;
+      imports = repos.imports;
+      transaction<T>(fn: (tx: typeof repos) => Promise<T>) {
+        return fn(repos);
+      }
+    })(),
 }));
 vi.mock("#src/lib/importers/create-version-import.js", () => ({
   createVersionImport,
@@ -88,6 +93,15 @@ describe("replaceDraftFromImport", () => {
       publicationId: "p1",
       versionId: "v1",
     });
+  });
+
+  it("locks the publication before the draft, as publish and delete do", async () => {
+    await replace();
+
+    expect(repos.publications.findForUpdate).toHaveBeenCalledWith("p1");
+    expect(
+      repos.publications.findForUpdate.mock.invocationCallOrder[0]
+    ).toBeLessThan(repos.versions.findForUpdate.mock.invocationCallOrder[0]!);
   });
 
   it.each([

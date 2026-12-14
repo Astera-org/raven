@@ -5,7 +5,7 @@ import {
   executeCommand,
 } from "#src/lib/queue/execute-command.js";
 import { extractAndStoreReferences } from "#src/lib/references.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 
 /**
  * What's left once an import's MySQL transaction has committed: queue its
@@ -24,7 +24,7 @@ export async function finishImport({
   publicationId: Publication["id"];
   versionId: Version["id"];
 }): Promise<{ settled: boolean }> {
-  const repos = new Repositories();
+  const repos = makeRepositories();
   /**
    * Because we use two databases, the transaction from the mysql database isn't
    * guaranteed to be committed when the boss jobs are ready. So until we are

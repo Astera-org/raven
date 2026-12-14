@@ -718,7 +718,7 @@ async function importRows(publicationId: string) {
 }
 
 // Only a live draft's current import keeps its body. The other import rows
-// stay, with a NULL body.
+// stay, with a NULL body, unless their version is deleted.
 describe("v1 imports: import body retention", () => {
   it("clears the replaced import's body on a re-import", async () => {
     const { client } = await loggedInAdmin();
@@ -782,18 +782,20 @@ describe("v1 imports: import body retention", () => {
     ]);
   });
 
-  it("clears the body when the draft is deleted", async () => {
-    const { client } = await loggedInAdmin();
-    const first = await client.post(IMPORTS).send(googleDoc("field-notes"));
-    const { publicationId } = first.body;
+  it("removes the draft's imports when the draft is deleted", async () => {
+    const { client, publicationId, importId } = await publishedImport();
+    const draftUrl = `/api/v1/publications/id/${publicationId}/draft`;
+    expect((await client.post(draftUrl)).status).toBe(201);
+    const reimport = await client
+      .post(IMPORTS)
+      .send(intoDraft("field-notes", publicationId));
+    expect(reimport.status, reimport.text).toBe(201);
 
-    const deleted = await client.delete(
-      `/api/v1/publications/id/${publicationId}/draft`
-    );
+    const deleted = await client.delete(draftUrl);
 
     expect(deleted.status, deleted.text).toBe(204);
     expect(await importRows(publicationId)).toEqual([
-      { id: first.body.importId, bodyIsNull: true },
+      { id: importId, bodyIsNull: true },
     ]);
   });
 

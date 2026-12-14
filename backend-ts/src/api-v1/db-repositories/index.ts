@@ -16,23 +16,18 @@ import { SidecarsRepository } from "./sidecars-repository.js";
 import { UsersRepository } from "./users-repository.js";
 import { VersionsRepository } from "./versions-repository.js";
 
-export class Repositories {
+abstract class RepositoriesBase<Db extends RavenDbClient> {
   #cache = new Map<string, BaseRepository>();
-
-  constructor(protected readonly db: RavenDbClient = getDb()) {}
+  constructor(protected readonly db: Db) {}
 
   /** Runs fn atomically. If already inside a transaction, joins it instead of nesting. */
-  async transaction<T>(
-    fn: (repos: RepositoriesInTransaction, tx: RavenDbTx) => Promise<T>
-  ): Promise<T> {
-    return this.db.transaction((tx) =>
-      fn(new RepositoriesInTransaction(tx), tx)
-    );
-  }
+  abstract transaction<T>(
+    fn: (repos: TxRepositories, tx: RavenDbTx) => Promise<T>
+  ): Promise<T>;
 
   /** Escape hatch for when the transaction was opened elsewhere. */
-  withTx(tx: RavenDbTx): RepositoriesInTransaction {
-    return new RepositoriesInTransaction(tx);
+  withTx(tx: RavenDbTx): TxRepositories {
+    return new TxRepositories(tx);
   }
 
   #memo<T extends BaseRepository>(key: string, make: () => T): T {
@@ -69,7 +64,7 @@ export class Repositories {
   get publications() {
     return this.#memo(
       "publications",
-      () => new PublicationsRepository(this.db)
+      () => new PublicationsRepository<Db>(this.db)
     );
   }
 
@@ -86,27 +81,39 @@ export class Repositories {
   }
 
   get versions() {
-    return this.#memo("versions", () => new VersionsRepository(this.db));
+    return this.#memo("versions", () => new VersionsRepository<Db>(this.db));
   }
 }
 
-export class RepositoriesInTransaction extends Repositories {
+class DbRepositories extends RepositoriesBase<RavenDb> {
+  constructor(db: RavenDb = getDb()) {
+    super(db);
+  }
+
+  override async transaction<T>(
+    fn: (repos: TxRepositories, tx: RavenDbTx) => Promise<T>
+  ): Promise<T> {
+    return this.db.transaction((tx) => fn(new TxRepositories(tx), tx));
+  }
+}
+
+class TxRepositories extends RepositoriesBase<RavenDbTx> {
   override db: RavenDbTx;
   constructor(db: RavenDbTx) {
     super(db);
     this.db = db;
   }
 
-  /** Runs fn atomically. If already inside a transaction, joins it instead of nesting. */
+  /** Joins the transaction instead of nesting. */
   override async transaction<T>(
-    fn: (repos: RepositoriesInTransaction, tx: RavenDbTx) => Promise<T>
+    fn: (repos: TxRepositories, tx: RavenDbTx) => Promise<T>
   ): Promise<T> {
     return fn(this, this.db);
   }
 
   /** Escape hatch for when the transaction was opened elsewhere. */
-  override withTx(tx: RavenDbTx): RepositoriesInTransaction {
-    return new RepositoriesInTransaction(tx);
+  override withTx(tx: RavenDbTx): TxRepositories {
+    return new TxRepositories(tx);
   }
 
   /**
@@ -124,5 +131,10 @@ export class RepositoriesInTransaction extends Repositories {
   }
 }
 
-export const makeRepositories = (db: RavenDb = getDb()) => new Repositories(db);
-export type Repos = Repositories | RepositoriesInTransaction;
+export const makeRepositories = (db: RavenDb = getDb()) =>
+  new DbRepositories(db);
+export type Repositories = DbRepositories | TxRepositories;
+
+// Do not ever call `new XxRepositories()` outside this file, but feel free
+// to use their types.
+export { type DbRepositories, type TxRepositories };

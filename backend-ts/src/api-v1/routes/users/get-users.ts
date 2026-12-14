@@ -1,5 +1,5 @@
 import { type AppEnv } from "#src/types/hono.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createV1Route } from "#v1/lib/create-v1-route.js";
 import { type RouteHandler } from "@hono/zod-openapi";
 import { GetUsersQuerySchema } from "./route-requests/get-users.js";
@@ -37,7 +37,7 @@ export const getUsersHandler: RouteHandler<
   typeof getUsersRoute,
   AppEnv
 > = async (c) => {
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const query = c.req.valid("query");
   const q = query.q?.trim();
   const page = query.page;

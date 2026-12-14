@@ -25,7 +25,7 @@ import {
   type ContributorsRepository,
   type ListForDataciteAffiliation,
 } from "#v1/db-repositories/contributors-repository.js";
-import { type Repos } from "#v1/db-repositories/index.js";
+import { type Repositories } from "#v1/db-repositories/index.js";
 import { z } from "zod";
 import { DOI_REGEX } from "./doi-regex.js";
 
@@ -173,7 +173,10 @@ function buildTitles(title: string, subtitle: string, lang: string) {
   return titles;
 }
 
-async function fetchAllPublishedVersions(repos: Repos, publicationId: string) {
+async function fetchAllPublishedVersions(
+  repos: Repositories,
+  publicationId: string
+) {
   const versions = await repos.versions.listPublished(publicationId);
   return versions;
 }
@@ -183,7 +186,7 @@ type PublishedVersionRow = Awaited<
 >[number];
 
 export async function fetchDoiMetadata(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string
 ): Promise<DoiMetadata> {
   const doiMetadata = await repos.publications.findDoiMetadata(publicationId);
@@ -198,7 +201,7 @@ type CreatorRow = Awaited<
 >[number];
 
 export async function fetchCreators(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string
 ): Promise<CreatorRow[]> {
@@ -209,13 +212,13 @@ export async function fetchCreators(
   return rows;
 }
 
-export async function fetchReferences(repos: Repos, versionId: string) {
+export async function fetchReferences(repos: Repositories, versionId: string) {
   return (await repos.versions.listReferences(versionId))
     .map((r) => ({ url: r.url }))
     .filter((r): r is { url: string } => r.url !== null);
 }
 
-export async function fetchSupplements(repos: Repos, versionId: string) {
+export async function fetchSupplements(repos: Repositories, versionId: string) {
   return await repos.versions.listLinkedAssets(versionId);
 }
 
@@ -229,7 +232,7 @@ export async function fetchSupplements(repos: Repos, versionId: string) {
  * break alphabetically, as they do within a single version.
  */
 export async function fetchAllCreators(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string
 ): Promise<CreatorRow[]> {
   const rows =
@@ -237,11 +240,17 @@ export async function fetchAllCreators(
   return rows;
 }
 
-export async function fetchAllReferences(repos: Repos, publicationId: string) {
+export async function fetchAllReferences(
+  repos: Repositories,
+  publicationId: string
+) {
   return await repos.publications.listPublishedReferences(publicationId);
 }
 
-export async function fetchAllSupplements(repos: Repos, publicationId: string) {
+export async function fetchAllSupplements(
+  repos: Repositories,
+  publicationId: string
+) {
   return await repos.publications.listPublishedLinkedAssets(publicationId);
 }
 
@@ -861,6 +870,9 @@ async function dataciteCreate(
           logger.warn(
             `DataCite create for ${expectedDoi} reported it was already taken; found the matching version record and recovered instead of failing`
           );
+          // The record may be left over from a deleted draft whose number
+          // was reused, so overwrite it with this request's metadata and state.
+          if (!(await dataciteUpdate(expectedDoi, payload))) return null;
           return existing.doi!;
         }
       }
@@ -1117,7 +1129,7 @@ async function updatePreviousVersionLink(
 // ---------------------------------------------------------------------------
 
 async function mintDoisForNewPubOrDraft(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1189,7 +1201,7 @@ async function mintDoisForNewPubOrDraft(
 }
 
 export async function mintDoisForNewPub(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1207,7 +1219,7 @@ export async function mintDoisForNewPub(
 }
 
 export async function mintDoisForNewPubDraft(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1225,7 +1237,7 @@ export async function mintDoisForNewPubDraft(
 }
 
 async function mintDoiForNewVersionOrDraft(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1387,7 +1399,7 @@ async function mintDoiForNewVersionOrDraft(
 }
 
 export async function mintDoiForNewVersion(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1413,7 +1425,7 @@ export async function mintDoiForNewVersion(
 }
 
 export async function mintDoiForNewVersionDraft(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1434,7 +1446,7 @@ export async function mintDoiForNewVersionDraft(
 }
 
 async function updateDois(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1602,7 +1614,7 @@ async function updateDois(
 }
 
 export async function publishDraftDois(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {
@@ -1624,7 +1636,7 @@ export async function publishDraftDois(
 }
 
 export async function updateDraftDois(
-  repos: Repos,
+  repos: Repositories,
   publicationId: string,
   versionId: string,
   opts: {

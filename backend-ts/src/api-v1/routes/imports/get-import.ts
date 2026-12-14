@@ -1,5 +1,5 @@
 import { ValidationIssuesResponse } from "#src/lib/middleware/validation-errors.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import { getGoogleAccessOptions } from "#v1/lib/get-google-access-options.js";
 import {
@@ -50,7 +50,7 @@ export async function getImportHandler(
   c: HandlerContext<GetImportRoute>
 ): HandlerReturnType<GetImportRoute> {
   const user = c.var.user;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const { id: importId } = c.req.valid("param");
 
   const version = await repos.versions.findByImportId(importId);

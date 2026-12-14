@@ -2,7 +2,7 @@ import { dataciteRawGet } from "#src/lib/datacite/client.js";
 import { DataciteRequestError } from "#src/lib/errors/datacite-request-error.js";
 import { type DoiAttributes } from "#src/types/datacite.js";
 
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
   applicationError,
@@ -61,7 +61,7 @@ export async function getDoiHandler(
   c: HandlerContext<typeof getDoiRoute>
 ): HandlerReturnType<typeof getDoiRoute> {
   const user = c.var.user;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const id = c.req.valid("param").id;
   const publicationRow = await repos.publications.findById(id);
 

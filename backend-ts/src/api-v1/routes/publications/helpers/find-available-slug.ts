@@ -1,4 +1,4 @@
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { MAX_SLUG_LENGTH } from "#v1/lib/schemas/slug.js";
 
 // Long enough for any `-<n>` suffix the loop below could realistically reach.
@@ -14,7 +14,7 @@ export async function findAvailableSlug(
   ownSlug: string
 ): Promise<string> {
   const taken = new Set(
-    await new Repositories().publications.listSlugsWithPrefix(
+    await makeRepositories().publications.listSlugsWithPrefix(
       slug.slice(0, MAX_SLUG_LENGTH - MAX_SUFFIX_LENGTH)
     )
   );

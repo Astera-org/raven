@@ -1,4 +1,5 @@
 import { avoidApiV0InV1 } from "./rules/avoid-api-v0-in-api-v1.js";
+import { noNestedDbTransaction } from "./rules/no-nested-db-transaction.js";
 import { noNonTxDbInTransaction } from "./rules/no-non-tx-db-in-transaction.js";
 import { noOptionalDbDependency } from "./rules/no-optional-db-dependency.js";
 import { noParentRelativeImport } from "./rules/no-parent-relative-import.js";
@@ -13,6 +14,7 @@ const plugin = {
   },
   rules: {
     "avoid-api-v0-in-api-v1": avoidApiV0InV1,
+    "no-nested-db-transaction": noNestedDbTransaction,
     "no-non-tx-db-in-transaction": noNonTxDbInTransaction,
     "no-optional-db-dependency": noOptionalDbDependency,
     "no-parent-relative-import": noParentRelativeImport,

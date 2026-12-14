@@ -114,6 +114,15 @@ const config: ConfigArray = [
   },
   {
     files: ["./src/**/*.ts", "./src/**/*.tsx"],
+    // inTransaction is the one place that opens a transaction on this.db.
+    ignores: ["./src/api-v1/db-repositories/base-repository.ts"],
+    plugins: { raven: ravenRules },
+    rules: {
+      "raven/no-nested-db-transaction": "error",
+    },
+  },
+  {
+    files: ["./src/**/*.ts", "./src/**/*.tsx"],
     ignores: [
       "./src/db/**",
       "./src/api-v0/db-repositories/**",

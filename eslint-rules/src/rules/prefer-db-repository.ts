@@ -22,14 +22,14 @@ export const preferDbRepository = createRule<[], MessageIds>({
     type: "suggestion",
     docs: {
       description:
-        "Prefer the Repositories facade over calling getDb() directly or instantiating an individual db-repositories class.",
+        "Prefer the repositories facade (makeRepositories()) over calling getDb() directly or instantiating an individual db-repositories class.",
     },
     schema: [],
     messages: {
       preferRepository:
         "Prefer a repository in 'db-repositories' (e.g. OrgsRepository, UsersRepository) over calling getDb() directly here. Add to or extend an existing repository instead of querying the database ad hoc.",
       preferRepositoriesFacade:
-        "Prefer 'new Repositories()' over instantiating '{{name}}' directly. Access it via its getter on the facade instead (e.g. '.orgs', '.users').",
+        "Prefer 'makeRepositories()' over instantiating '{{name}}' directly. Access it via its getter on the facade instead (e.g. '.orgs', '.users').",
     },
   },
   defaultOptions: [],

@@ -20,8 +20,6 @@ import {
 } from "./helpers.js";
 
 const PREFIX = "10.83972";
-// BASE_URL_API in backend-ts/tests/raven.test.toml, which the test backend mounts.
-const API_ORIGIN = "http://localhost:5000";
 const PUBLICATION_NOT_FOUND = {
   type: "application_error",
   errors: { publication: { message: "Publication not found" } },
@@ -84,7 +82,11 @@ describe("GET /api/v1/publications/{idOrSlug}/doi", () => {
         links: [
           {
             rel: "self",
-            href: `${API_ORIGIN}/api/v1/publications/${pub.id}/doi`,
+            // The origin comes from the backend's BASE_URL_API, which differs
+            // between the Docker and local test setups.
+            href: expect.stringMatching(
+              new RegExp(`^https?://[^/]+/api/v1/publications/${pub.id}/doi$`)
+            ),
           },
         ],
       });

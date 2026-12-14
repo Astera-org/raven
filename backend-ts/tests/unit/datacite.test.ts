@@ -1134,6 +1134,7 @@ describe("mintDois", () => {
       .mockResolvedValueOnce(createdResponse("10.82153/pff0-ck46")) // concept create
       .mockResolvedValueOnce(alreadyTakenResponse("10.83972/pff0-ck46.1")) // version create: already taken
       .mockResolvedValueOnce(foundVersionResponse("10.83972/pff0-ck46.1")) // GET recovery
+      .mockResolvedValueOnce(updatedResponse()) // version update
       .mockResolvedValueOnce(updatedResponse()); // concept update
 
     const [canonicalDoi, versionDoi] = await _mintDois(
@@ -1144,7 +1145,7 @@ describe("mintDois", () => {
 
     expect(canonicalDoi).toBe("10.82153/pff0-ck46");
     expect(versionDoi).toBe("10.83972/pff0-ck46.1");
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
 
     const [getUrl, getInit] = fetchMock.mock.calls[2] as [
       string,
@@ -1154,6 +1155,52 @@ describe("mintDois", () => {
       `${getConfig().DATACITE_API}/10.83972/pff0-ck46.1?publisher=true&affiliation=true`
     );
     expect(getInit.method).toBe("GET");
+  });
+
+  it("overwrites a recovered version DOI with the create request's metadata and state", async () => {
+    // A deleted draft's DOI can survive at DataCite and be recovered for a
+    // new version with the same number; it must not keep the old metadata.
+    fetchMock
+      .mockResolvedValueOnce(createdResponse("10.82153/pff0-ck46"))
+      .mockResolvedValueOnce(alreadyTakenResponse("10.83972/pff0-ck46.1"))
+      .mockResolvedValueOnce(foundVersionResponse("10.83972/pff0-ck46.1"))
+      .mockResolvedValueOnce(updatedResponse())
+      .mockResolvedValueOnce(updatedResponse());
+
+    await _mintDois(baseCanonicalMeta(), baseVersionMeta(), {
+      updateCanonical: true,
+    });
+
+    const [, createInit] = fetchMock.mock.calls[1] as [
+      string,
+      { body: string },
+    ];
+    const [updateUrl, updateInit] = fetchMock.mock.calls[3] as [
+      string,
+      { method: string; body: string },
+    ];
+    expect(updateUrl).toBe(`${getConfig().DATACITE_API}/10.83972/pff0-ck46.1`);
+    expect(updateInit.method).toBe("PUT");
+    expect(JSON.parse(updateInit.body)).toEqual(JSON.parse(createInit.body));
+    expect(JSON.parse(updateInit.body).data.attributes.event).toBe("publish");
+  });
+
+  it("rejects a recovered version DOI when updating it fails", async () => {
+    fetchMock
+      .mockResolvedValueOnce(createdResponse("10.82153/pff0-ck46"))
+      .mockResolvedValueOnce(alreadyTakenResponse("10.83972/pff0-ck46.1"))
+      .mockResolvedValueOnce(foundVersionResponse("10.83972/pff0-ck46.1"))
+      .mockResolvedValueOnce(failedUpdateResponse());
+
+    const [canonicalDoi, versionDoi] = await _mintDois(
+      baseCanonicalMeta(),
+      baseVersionMeta(),
+      { updateCanonical: true }
+    );
+
+    expect(canonicalDoi).toBe("10.82153/pff0-ck46");
+    expect(versionDoi).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it("rejects an occupied DOI that belongs to a different version", async () => {

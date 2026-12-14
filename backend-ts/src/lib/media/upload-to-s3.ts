@@ -188,9 +188,9 @@ export async function _uploadToS3({
       })
     );
 
-    // ERROR MODE [HANDLED: RETRY, RECOVERS]: asset and link upserts with no
-    // transaction. If the link insert fails, the retry finds the asset via
-    // findMediaAssetByStorageKey in storeMedia.
+    // ERROR MODE [HANDLED: RETRY, RECOVERS]: the asset and link upserts run in
+    // one transaction, retried on a deadlock between concurrent uploads of
+    // the same bytes.
     await repos.versions.createMediaAsset(versionId, {
       ...dbMeta,
     });

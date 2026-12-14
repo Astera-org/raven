@@ -1,4 +1,4 @@
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { type LinkedUpdateAsset } from "#v1/routes/publications/route-requests/patch-publication.js";
 
 // Using  makes a hard divider so 41+Author doesn't collide with 4+1Author
@@ -18,7 +18,7 @@ export async function updateAllLinkedAssets(
    * Wrap the entire operation in a transaction so that if any part fails, the
    * entire operation is rolled back.
    */
-  await new Repositories().transaction(async (repos) => {
+  await makeRepositories().transaction(async (repos) => {
     const currentAssets = await repos.versions.listLinkedAssets(versionId);
 
     /**

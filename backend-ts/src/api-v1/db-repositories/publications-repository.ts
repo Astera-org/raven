@@ -1,3 +1,4 @@
+import { type RavenDbClient, type RavenDbTx } from "#src/db/index.js";
 import {
   comments,
   contributors,
@@ -242,7 +243,9 @@ export type FindPublicationOptions = {
   includeDeleted?: boolean;
 };
 
-export class PublicationsRepository extends BaseRepository {
+export class PublicationsRepository<
+  Db extends RavenDbClient = RavenDbClient,
+> extends BaseRepository<Db> {
   async create(fields: TriggerFilled<typeof publications>): Promise<void> {
     await this.db.insert(publications).values(fields as PublicationInsert);
   }
@@ -308,7 +311,18 @@ export class PublicationsRepository extends BaseRepository {
     return row ?? null;
   }
 
-  async findForUpdate(publicationId: string): Promise<Publication | undefined> {
+  /**
+   * Locks the row until the surrounding transaction ends. This method cannot be
+   * used outside of a transaction context.
+   *
+   * @param {PublicationsRepository<RavenDbTx>} this
+   * @param {string} publicationId
+   * @returns {Promise<Publication | undefined>}
+   */
+  async findForUpdate(
+    this: PublicationsRepository<RavenDbTx>,
+    publicationId: string
+  ): Promise<Publication | undefined> {
     const [row] = await this.db
       .select()
       .from(publications)
@@ -1297,36 +1311,36 @@ export class PublicationsRepository extends BaseRepository {
    * Permanently removes a publication and everything attached to it. Comments
    * and versions are deleted explicitly because their foreign keys restrict;
    * the rest (contributors, org mappings, tags, affiliations, references,
-   * linked assets, notifications) cascade. Run inside a transaction.
+   * linked assets, notifications) cascade.
    */
   async delete(publicationId: string): Promise<void> {
-    const pub = await this.db.query.publications.findFirst({
-      columns: { idInt: true },
-      where: eq(publications.id, publicationId),
-    });
-    if (!pub) return;
+    await this.inTransaction(async (tx) => {
+      const pub = await tx.query.publications.findFirst({
+        columns: { idInt: true },
+        where: eq(publications.id, publicationId),
+      });
+      if (!pub) return;
 
-    // Legacy rows may only carry the int foreign key, and both columns
-    // restrict, so match on either.
-    await this.db
-      .delete(comments)
-      .where(
-        or(
-          eq(comments.publicationId, publicationId),
-          eq(comments.publicationIdInt, pub.idInt)
-        )
-      );
-    await this.db
-      .delete(versions)
-      .where(
-        or(
-          eq(versions.publicationId, publicationId),
-          eq(versions.publicationIdInt, pub.idInt)
-        )
-      );
-    await this.db
-      .delete(publications)
-      .where(eq(publications.id, publicationId));
+      // Legacy rows may only carry the int foreign key, and both columns
+      // restrict, so match on either.
+      await tx
+        .delete(comments)
+        .where(
+          or(
+            eq(comments.publicationId, publicationId),
+            eq(comments.publicationIdInt, pub.idInt)
+          )
+        );
+      await tx
+        .delete(versions)
+        .where(
+          or(
+            eq(versions.publicationId, publicationId),
+            eq(versions.publicationIdInt, pub.idInt)
+          )
+        );
+      await tx.delete(publications).where(eq(publications.id, publicationId));
+    });
   }
 
   async createManyTags(publicationId: string, tags: string[]) {

@@ -4,7 +4,7 @@ import { attachDiagnosticExcerpts } from "#src/lib/importers/helpers/attach-diag
 import { finishImport } from "#src/lib/importers/helpers/finish-import.js";
 import { createMediaImportEntries } from "#src/lib/media/create-media-import-entries.js";
 import { type ValidationIssue } from "#src/lib/middleware/validation-errors.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { type ImportedPublication } from "@raven/core-import-format";
 import { ulid } from "ulid";
 import { convertDiagnosticIssues } from "./helpers/convert-diagnostic-issues.js";
@@ -43,7 +43,10 @@ export async function replaceDraftFromImport({
   const { version, importDocument, diagnostics } = imported;
   const importId = ulid();
 
-  const entries = await new Repositories().transaction(async (repos) => {
+  const entries = await makeRepositories().transaction(async (repos) => {
+    // Lock the publication before the draft, as publishing and deleting the
+    // draft do.
+    await repos.publications.findForUpdate(publicationId);
     // Media workers and other re-imports lock the draft too, so nothing can
     // start a batch between these checks and the new import's. Publishing
     // updates the same row, so it can't change its state underneath either.

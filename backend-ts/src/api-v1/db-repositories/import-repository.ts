@@ -209,19 +209,26 @@ export class ImportRepository extends BaseRepository {
     batchId: MediaImportBatch["id"],
     reason: string
   ) {
-    await this.db
-      .update(mediaImportItems)
-      .set({ status: "failed", error: reason, errorCode: "failed", data: null })
-      .where(
-        and(
-          eq(mediaImportItems.batchId, batchId),
-          inArray(mediaImportItems.status, UNSETTLED_ITEM_STATUSES)
-        )
-      );
-    await this.db
-      .update(mediaImportBatches)
-      .set({ status: "failed", error: reason })
-      .where(eq(mediaImportBatches.id, batchId));
+    await this.inTransaction(async (tx) => {
+      await tx
+        .update(mediaImportItems)
+        .set({
+          status: "failed",
+          error: reason,
+          errorCode: "failed",
+          data: null,
+        })
+        .where(
+          and(
+            eq(mediaImportItems.batchId, batchId),
+            inArray(mediaImportItems.status, UNSETTLED_ITEM_STATUSES)
+          )
+        );
+      await tx
+        .update(mediaImportBatches)
+        .set({ status: "failed", error: reason })
+        .where(eq(mediaImportBatches.id, batchId));
+    });
   }
 
   /** Returns false if the item had already settled (completed or failed). */

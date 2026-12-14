@@ -75,6 +75,7 @@ import type { UserListResponseSchema } from "#v1/routes/users/route-responses/us
 // Shared
 // ---------------------------------------------------------------------------
 
+export type { ValidationIssue } from "#src/lib/middleware/validation-errors.js";
 export type {
   PaginatedResponseV1 as Paginated,
   PaginationResponseV1 as Pagination,

@@ -2,7 +2,7 @@ import { type VersionBibliography } from "#src/db/schema.js";
 import { MEDIA_IMPORT_IN_PROGRESS_MESSAGE } from "#src/lib/media/constants.js";
 import { type ValidationIssue } from "#src/lib/middleware/validation-errors.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
   applicationError,
@@ -120,7 +120,7 @@ export async function patchDraftHandler(
   c: HandlerContext<typeof patchDraftRoute>
 ): HandlerReturnType<typeof patchDraftRoute> {
   const id = c.req.valid("param").id;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const publicationRow = await repos.publications.findById(id);
   /**
    * ------------------------------------------------------

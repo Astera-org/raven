@@ -65,7 +65,7 @@ describe("no-optional-db-dependency", () => {
     const code = [
       "export function a({ repos }: { repos: Repositories }) {}",
       "export function b(db: RavenDbClient, tx: RavenDbTx) {}",
-      "export function c(repos: RepositoriesInTransaction) {}",
+      "export function c(repos: TxRepositories) {}",
       "",
     ].join("\n");
 

@@ -91,9 +91,9 @@ describe("prefer-db-repository", () => {
 
   it("does not flag files that never call getDb or instantiate a repository class", () => {
     const code = [
-      'import { Repositories } from "#src/api-v1/db-repositories/index.js";',
+      'import { makeRepositories } from "#src/api-v1/db-repositories/index.js";',
       "",
-      "new Repositories().orgs.findOrgByIdentifier('x');",
+      "makeRepositories().orgs.findOrgByIdentifier('x');",
       "",
     ].join("\n");
 
@@ -125,11 +125,11 @@ describe("prefer-db-repository", () => {
     expect(lint(code)).toHaveLength(1);
   });
 
-  it("does not flag the Repositories facade itself", () => {
+  it("does not flag the makeRepositories factory", () => {
     const code = [
-      'import { Repositories } from "#src/api-v1/db-repositories/index.js";',
+      'import { makeRepositories } from "#src/api-v1/db-repositories/index.js";',
       "",
-      "new Repositories();",
+      "makeRepositories();",
       "",
     ].join("\n");
 

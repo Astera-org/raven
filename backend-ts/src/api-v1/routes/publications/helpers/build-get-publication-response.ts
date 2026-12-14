@@ -3,7 +3,7 @@ import { type Publication, type Version } from "#src/db/schema.js";
 import { dbDateToIso8601 } from "#src/lib/dates.js";
 import { contentFormat } from "#src/lib/importers/document-formats.js";
 import { type ContributorRow } from "#v1/db-repositories/contributors-repository.js";
-import { makeRepositories, Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { type VersionListItemRow } from "#v1/db-repositories/versions-repository.js";
 import {
   type DraftPublicationResponse,
@@ -21,7 +21,7 @@ export async function buildDraftPublicationResponseFromIds(
   publicationId: string,
   versionId: string
 ): Promise<DraftPublicationResponse | undefined> {
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const [pub, pubVersion, contributorRows] = await Promise.all([
     repos.publications.findById(publicationId),
     repos.versions.findById(versionId),

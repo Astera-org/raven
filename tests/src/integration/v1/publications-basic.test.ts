@@ -1,7 +1,8 @@
+import { type ValidationIssue } from "@raven/backend-ts/types";
 import { escape } from "mysql2";
 import { assert, describe, expect, it } from "vitest";
-import { type ValidationIssue } from "../../../../backend-ts/dist/lib/middleware/validation-errors.js";
 import {
+  discardDraftAsLegacy,
   execute,
   expectValidationError,
   getUserId,
@@ -287,7 +288,7 @@ describe("/api/v1/publications", () => {
     }
   });
 
-  it("hides a discarded draft from anonymous readers only", async () => {
+  it("hides a legacy discarded draft from anonymous readers only", async () => {
     const { client, userId } = await registerUserWithId();
     const { pubIdUlid } = await seedPublishedV1({
       slug: "discarded-draft",
@@ -295,7 +296,7 @@ describe("/api/v1/publications", () => {
     });
     const draftUrl = `/api/v1/publications/id/${pubIdUlid}/draft`;
     expect((await client.post(draftUrl)).status).toBe(201);
-    expect((await client.delete(draftUrl)).status).toBe(204);
+    await discardDraftAsLegacy(pubIdUlid);
 
     const anonClient = new TestApiClient();
     for (const base of [
@@ -326,15 +327,13 @@ describe("/api/v1/publications", () => {
     expect(notAst.headers["cache-control"]).toBe("no-store");
   });
 
-  it("keeps a never-published publication's discarded draft out of caches", async () => {
+  it("keeps a never-published publication's legacy discarded draft out of caches", async () => {
     const { client, userId } = await registerUserWithId();
     const { id } = await seedPublication({
       slug: "discarded-only-draft",
       ownerId: userId,
     });
-    expect(
-      (await client.delete(`/api/v1/publications/id/${id}/draft`)).status
-    ).toBe(204);
+    await discardDraftAsLegacy(id);
 
     for (const path of [
       "/api/v1/publications/p/discarded-only-draft",

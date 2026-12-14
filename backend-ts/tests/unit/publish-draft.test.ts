@@ -33,15 +33,16 @@ const { repos } = vi.hoisted(() => ({
 }));
 
 vi.mock("#v1/db-repositories/index.js", () => ({
-  Repositories: class {
-    publications = repos.publications;
-    versions = repos.versions;
-    imports = repos.imports;
-    orgs = repos.orgs;
-    transaction<T>(fn: (tx: typeof repos) => Promise<T>) {
-      return fn(repos);
-    }
-  },
+  makeRepositories: () =>
+    new (class {
+      publications = repos.publications;
+      versions = repos.versions;
+      imports = repos.imports;
+      orgs = repos.orgs;
+      transaction<T>(fn: (tx: typeof repos) => Promise<T>) {
+        return fn(repos);
+      }
+    })(),
 }));
 vi.mock("#v1/routes/publications/helpers/get-readiness.js", () => ({
   getReadiness: vi.fn(async () => ({ success: true })),

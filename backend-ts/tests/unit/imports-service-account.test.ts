@@ -28,11 +28,12 @@ const { repos, runGoogleDocImport } = vi.hoisted(() => ({
 }));
 
 vi.mock("#v1/db-repositories/index.js", () => ({
-  Repositories: class {
-    versions = repos.versions;
-    publications = repos.publications;
-    imports = repos.imports;
-  },
+  makeRepositories: () =>
+    new (class {
+      versions = repos.versions;
+      publications = repos.publications;
+      imports = repos.imports;
+    })(),
 }));
 vi.mock("#src/lib/importers/run-google-doc-import.js", () => ({
   runGoogleDocImport,

@@ -1,6 +1,6 @@
 import { ValidationIssuesResponse } from "#src/lib/middleware/validation-errors.js";
 import { isDuplicateEntryError } from "#src/lib/utils/db-errors.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { ARCADIA_SCIENCE_NAME } from "#v1/lib/constants.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
@@ -73,7 +73,7 @@ export async function putDoiHandler(
 ): HandlerReturnType<typeof putDoiRoute> {
   const user = c.var.user;
   const id = c.req.valid("param").id;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const publicationRow = await repos.publications.findById(id);
 
   if (!publicationRow) {

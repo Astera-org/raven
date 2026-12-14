@@ -1,7 +1,7 @@
 import { getConfig } from "#src/config.js";
 import { isMystContent } from "#src/lib/importers/document-formats.js";
 import { type AppEnv } from "#src/types/hono.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createV1Route } from "#v1/lib/create-v1-route.js";
 import {
   applicationError,
@@ -111,7 +111,7 @@ export const getPublicationVersionBySlugHandler: RouteHandler<
   AppEnv
 > = async (c) => {
   const user = c.var.user;
-  const repos = new Repositories();
+  const repos = makeRepositories();
 
   const { slug, versionNumber: versionNumberStr } = c.req.valid("param");
   const publication = await repos.publications.findBySlug(slug);

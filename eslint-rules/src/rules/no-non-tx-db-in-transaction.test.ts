@@ -69,12 +69,12 @@ describe("no-non-tx-db-in-transaction", () => {
     expect(lint(code)).toHaveLength(1);
   });
 
-  it("allows references to the Repositories class itself", () => {
+  it("allows references to the repository classes themselves", () => {
     const code = [
       "export async function handler(value: unknown) {",
       "  await getDb().transaction(async (tx) => {",
-      "    const repos = new Repositories(tx);",
-      "    return [repos, value instanceof Repositories, Repositories.create];",
+      "    const repos = new TxRepositories(tx);",
+      "    return [repos, value instanceof TxRepositories, DbRepositories.create];",
       "  });",
       "}",
       "",

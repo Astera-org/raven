@@ -5,7 +5,7 @@ import {
   type VersionUpdate,
 } from "#src/db/schema.js";
 import { createVersionImport } from "#src/lib/importers/create-version-import.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { type ImportDocumentUpdate } from "#v1/routes/publications/route-requests/patch-publication.js";
 import { sql } from "drizzle-orm";
 
@@ -40,7 +40,7 @@ export async function updateVersion(
   if (body.versionDesc !== undefined)
     versionSetClauses.versionDesc = body.versionDesc ?? null;
 
-  const repos = new Repositories();
+  const repos = makeRepositories();
   return repos.transaction(async (repos) => {
     // Re-imports, media workers and publishing take this lock too, so the
     // checks below still hold when the write commits. The caller's own checks

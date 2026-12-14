@@ -393,6 +393,19 @@ export async function seedPublication(opts: {
   };
 }
 
+/**
+ * Soft-deletes the publication's draft the way v0 and older v1 did, to test
+ * how such leftover rows are served. v1 now hard-deletes drafts.
+ */
+export async function discardDraftAsLegacy(
+  publicationId: string
+): Promise<void> {
+  const { result } = await execute(
+    `UPDATE versions SET state = 'DELETED' WHERE publication_id = ${escape(publicationId)} AND state = 'DRAFT'`
+  );
+  expect(result.affectedRows).toBe(1);
+}
+
 // A publication with a canonical DOI and a version DOI the DataCite mock has
 // never seen, so a comparison reports DataCite's record as not found.
 export async function seedComparedPublication(

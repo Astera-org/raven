@@ -2,6 +2,7 @@ import mysql from "mysql2/promise";
 import { describe, expect, it } from "vitest";
 import {
   addSelfToByline,
+  discardDraftAsLegacy,
   execute,
   makeUser,
   query,
@@ -1766,12 +1767,30 @@ describe.each([
     expect(payload).not.toHaveProperty("messages");
   });
 
-  it("never lets a cache keep a discarded draft's AST", async () => {
+  it("returns 404 for a deleted draft's AST", async () => {
     const { client } = await adminClient();
     const pub = await published(client);
     const draftUrl = `/api/v1/publications/id/${pub.publicationId}/draft`;
     expect((await client.post(draftUrl)).status).toBe(201);
     expect((await client.delete(draftUrl)).status).toBe(204);
+
+    const signedIn = await client
+      .get(`${path(pub)}/versions/v2`)
+      .set("Accept", MDAST);
+    expect(signedIn.status).toBe(404);
+
+    const anon = await new TestApiClient()
+      .get(`${path(pub)}/versions/v2`)
+      .set("Accept", MDAST);
+    expect(anon.status).toBe(404);
+  });
+
+  it("never lets a cache keep a legacy discarded draft's AST", async () => {
+    const { client } = await adminClient();
+    const pub = await published(client);
+    const draftUrl = `/api/v1/publications/id/${pub.publicationId}/draft`;
+    expect((await client.post(draftUrl)).status).toBe(201);
+    await discardDraftAsLegacy(pub.publicationId);
 
     const signedIn = await client
       .get(`${path(pub)}/versions/v2`)

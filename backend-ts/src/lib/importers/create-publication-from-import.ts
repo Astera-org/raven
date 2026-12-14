@@ -8,7 +8,10 @@ import { resolveContributors } from "#src/lib/publications/resolve-contributors.
 import { resolveOrgs } from "#src/lib/publications/resolve-orgs.js";
 import { generateSlug } from "#src/lib/utils/generate-slug.js";
 import { DEFAULT_LICENSE } from "#src/lib/utils/licenses.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import {
+  makeRepositories,
+  type Repositories,
+} from "#v1/db-repositories/index.js";
 import { findAvailableSlug } from "#v1/routes/publications/helpers/find-available-slug.js";
 import {
   IMPORT_LICENSES,
@@ -42,7 +45,7 @@ export async function createPublicationFromImport({
   issues: ValidationIssue[];
 }> {
   const { publication, version, importDocument, diagnostics } = imported;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const issues = convertDiagnosticIssues(diagnostics);
 
   const publicationId = ulid();

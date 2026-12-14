@@ -1,4 +1,4 @@
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
   applicationError,
@@ -52,7 +52,7 @@ export async function getCandidateOrgsHandler(
 ): HandlerReturnType<typeof getCandidateOrgsRoute> {
   const user = c.var.user;
   const id = c.req.valid("param").id;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const publication = await repos.publications.findById(id);
   if (!publication) {
     return c.json(

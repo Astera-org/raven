@@ -7,7 +7,7 @@ import { resolveOrgs } from "#src/lib/publications/resolve-orgs.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
 import { isDuplicateEntryError } from "#src/lib/utils/db-errors.js";
 import { generateSlug } from "#src/lib/utils/generate-slug.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { type Links } from "#v1/lib/route-responses/links.js";
 import {
   type CreatePublicationBody,
@@ -52,7 +52,7 @@ export async function createPublication(
   options: CreatePublicationOptions
 ): Promise<CreatePublicationResult> {
   const { ownerId, frontmatter = null } = options;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const validationErrors: ValidationIssue[] = [];
 
   const warnings: ValidationIssue[] = [];

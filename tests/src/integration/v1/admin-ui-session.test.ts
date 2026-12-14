@@ -1,5 +1,5 @@
+import { type AdminUiClientHeaders } from "@raven/backend-ts/types";
 import { describe, expect, it } from "vitest";
-import { type AdminUiClientHeaders } from "../../../../backend-ts/dist/lib/admin-ui-session.js";
 import {
   endMembership,
   execute,

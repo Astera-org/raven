@@ -19,7 +19,7 @@ import {
   withPublicationDoiLock,
 } from "#src/lib/publication-doi-lock.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { getGoogleAccessOptions } from "#v1/lib/get-google-access-options.js";
 import { notifyForNewPublication } from "#v1/lib/notifications-logic.js";
 import { type AccessOption } from "#v1/lib/route-responses/access-option.js";
@@ -75,7 +75,7 @@ export async function publishDraft({
   note: string | null | undefined;
   requestLogger: pino.Logger;
 }): Promise<PublishDraftResult> {
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const publication = await repos.publications.findById(id);
   if (!publication) {
     return {

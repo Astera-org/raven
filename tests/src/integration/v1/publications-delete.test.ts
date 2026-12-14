@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  execute,
   failDataciteDelete,
   getDataciteMockCalls,
   query,
@@ -103,7 +104,7 @@ describe("DELETE /api/v1/publications/id/:id", () => {
     expect(recreateResp.status).toBe(201);
   });
 
-  it("keeps a never-published publication when DataCite fails, and a retry finishes the delete", async () => {
+  it("still deletes a never-published publication when DataCite fails, trying every DOI", async () => {
     const slug = "datacite-failure-pub";
     const { client, publicationId } = await createMintingPublication(slug);
 
@@ -116,39 +117,16 @@ describe("DELETE /api/v1/publications/id/:id", () => {
     expect(conceptDoi).toBeTruthy();
     expect(versionDoi).toBeTruthy();
 
-    // The concept DOI is deleted, then the version DOI fails.
     await resetDataciteMock();
-    await failDataciteDelete(versionDoi);
-    const failedResp = await client.delete(
+    await failDataciteDelete(conceptDoi);
+    const deleteResp = await client.delete(
       `/api/v1/publications/id/${publicationId}`
     );
-    expect(failedResp.status).toBe(502);
+    expect(deleteResp.status).toBe(204);
     expect(
       (await getDataciteMockCalls()).map((call) => [call.doi, call.status])
     ).toEqual([
-      [conceptDoi, 204],
-      [versionDoi, 500],
-    ]);
-    expect(
-      await query(`SELECT 1 FROM publications WHERE id = '${publicationId}'`)
-    ).toHaveLength(1);
-    expect(
-      await query(
-        `SELECT 1 FROM versions WHERE publication_id = '${publicationId}'`
-      )
-    ).toHaveLength(1);
-
-    // Retrying once DataCite recovers: the already-deleted concept DOI
-    // (404) counts as gone, so the delete completes.
-    await resetDataciteMock();
-    const retryResp = await client.delete(
-      `/api/v1/publications/id/${publicationId}`
-    );
-    expect(retryResp.status).toBe(204);
-    expect(
-      (await getDataciteMockCalls()).map((call) => [call.doi, call.status])
-    ).toEqual([
-      [conceptDoi, 404],
+      [conceptDoi, 500],
       [versionDoi, 204],
     ]);
     expect(
@@ -228,5 +206,132 @@ describe("DELETE /api/v1/publications/id/:id", () => {
       (await client.delete(`/api/v1/publications/id/${publicationId}`)).status
     ).toBe(204);
     expect(await getDataciteMockCalls()).toHaveLength(0);
+  });
+});
+
+async function versionRows(publicationId: string) {
+  return query<{ id: string; version_number: number; state: string }>(
+    `SELECT id, version_number, state FROM versions WHERE publication_id = '${publicationId}' ORDER BY version_number`
+  );
+}
+
+async function publishV1AndOpenDraft(slug: string) {
+  const { client, publicationId } = await createMintingPublication(slug);
+  const v1Publish = await client.post(
+    `/api/v1/publications/id/${publicationId}/versions`
+  );
+  expect(v1Publish.status).toBe(201);
+  const draftUrl = `/api/v1/publications/id/${publicationId}/draft`;
+  const draftResp = await client.post(draftUrl);
+  expect(draftResp.status).toBe(201);
+  return {
+    client,
+    publicationId,
+    draftUrl,
+    canonicalDoi: v1Publish.body.doi as string,
+    v1VersionDoi: v1Publish.body.versionDoi as string,
+    draftId: draftResp.body.versionId as string,
+  };
+}
+
+describe("DELETE /api/v1/publications/id/:id/draft", () => {
+  it("removes a never-published publication with its DOIs", async () => {
+    const { client, publicationId } = await createMintingPublication(
+      "discarded-only-draft-pub"
+    );
+    const doiResp = await client.post(
+      `/api/v1/publications/id/${publicationId}/doi`
+    );
+    expect(doiResp.status).toBe(200);
+    const draftDois = [doiResp.body.doi, doiResp.body.versionDoi];
+
+    await resetDataciteMock();
+    expect(
+      (await client.delete(`/api/v1/publications/id/${publicationId}/draft`))
+        .status
+    ).toBe(204);
+
+    expect(
+      await query(`SELECT 1 FROM publications WHERE id = '${publicationId}'`)
+    ).toHaveLength(0);
+    expect(await versionRows(publicationId)).toHaveLength(0);
+    const deletes = (await getDataciteMockCalls()).filter(
+      (call) => call.method === "DELETE"
+    );
+    expect(deletes.map((call) => call.doi).sort()).toEqual(draftDois.sort());
+  });
+
+  it("removes only a later draft and its DOI, and frees its version number", async () => {
+    const { client, publicationId, draftUrl, canonicalDoi, v1VersionDoi } =
+      await publishV1AndOpenDraft("discarded-later-draft-pub");
+    const doiResp = await client.post(
+      `/api/v1/publications/id/${publicationId}/doi`
+    );
+    expect(doiResp.status).toBe(200);
+    const draftDoi: string = doiResp.body.versionDoi;
+    expect(draftDoi).toBeTruthy();
+    expect(draftDoi).not.toBe(v1VersionDoi);
+
+    await resetDataciteMock();
+    expect((await client.delete(draftUrl)).status).toBe(204);
+
+    expect(await versionRows(publicationId)).toEqual([
+      expect.objectContaining({ version_number: 1, state: "PUBLISHED" }),
+    ]);
+    const [publication] = await query<{ state: string; doi: string }>(
+      `SELECT state, doi FROM publications WHERE id = '${publicationId}'`
+    );
+    expect(publication).toEqual({ state: "PUBLISHED", doi: canonicalDoi });
+    expect(
+      (await getDataciteMockCalls())
+        .filter((call) => call.method === "DELETE")
+        .map((call) => call.doi)
+    ).toEqual([draftDoi]);
+
+    expect((await client.post(draftUrl)).status).toBe(201);
+    expect(
+      (await versionRows(publicationId)).map((v) => v.version_number)
+    ).toEqual([1, 2]);
+  });
+
+  it("soft-deletes the draft's media assets that no other version uses", async () => {
+    const { client, publicationId, draftUrl, draftId } =
+      await publishV1AndOpenDraft("discarded-draft-media-pub");
+    const [v1] = await versionRows(publicationId);
+    const shared = "01JZZTESTASSETSHARED000000";
+    const draftOnly = "01JZZTESTASSETDRAFTONLY000";
+    for (const id of [shared, draftOnly]) {
+      await execute(
+        `INSERT INTO media_assets (id, storage_key, sha256, byte_size, mime_type, kind, origin_url, public_url, status) VALUES ('${id}', 'publications/${publicationId}/media_${id}', '${"0".repeat(64)}', 1, 'image/png', 'image', 'x', 'x', 'ready')`
+      );
+    }
+    await execute(
+      `INSERT INTO version_media_asset_map (version_id, media_asset_id) VALUES ('${v1!.id}', '${shared}'), ('${draftId}', '${shared}'), ('${draftId}', '${draftOnly}')`
+    );
+
+    expect((await client.delete(draftUrl)).status).toBe(204);
+
+    const assets = await query<{ id: string; deleted: number }>(
+      `SELECT id, deleted_at IS NOT NULL AS deleted FROM media_assets WHERE id IN ('${shared}', '${draftOnly}') ORDER BY id`
+    );
+    expect(assets).toEqual([
+      { id: draftOnly, deleted: 1 },
+      { id: shared, deleted: 0 },
+    ]);
+  });
+
+  it("returns 404 when there's no draft", async () => {
+    const { client, publicationId, draftUrl } = await publishV1AndOpenDraft(
+      "no-draft-to-delete-pub"
+    );
+    expect((await client.delete(draftUrl)).status).toBe(204);
+
+    const resp = await client.delete(draftUrl);
+    expect(resp.status).toBe(404);
+    expect(resp.body).toEqual({
+      type: "application_error",
+      errors: { draft: { message: "No draft found" } },
+    });
+    expect(await versionRows(publicationId)).toHaveLength(1);
   });
 });

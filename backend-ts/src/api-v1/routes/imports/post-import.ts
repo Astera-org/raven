@@ -4,7 +4,7 @@ import { createPublicationFromImport } from "#src/lib/importers/create-publicati
 import { replaceDraftFromImport } from "#src/lib/importers/replace-draft-from-import.js";
 import { runGoogleDocImport } from "#src/lib/importers/run-google-doc-import.js";
 import { ValidationIssuesResponse } from "#src/lib/middleware/validation-errors.js";
-import { Repositories } from "#v1/db-repositories/index.js";
+import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
 import {
   getGoogleAccessOptions,
@@ -101,7 +101,7 @@ export async function postImportHandler(
   c: HandlerContext<PostImportRoute>
 ): HandlerReturnType<PostImportRoute> {
   const user = c.var.user;
-  const repos = new Repositories();
+  const repos = makeRepositories();
   const { source, format, target } = c.req.valid("json");
 
   // Checked before fetching the document, which can take a while.
