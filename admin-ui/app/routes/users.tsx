@@ -4,8 +4,12 @@ import type {
   AdminUserStatsResponse,
   GetAdminUserListQuery,
 } from "@raven/backend-ts/types";
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  type ShouldRevalidateFunctionArgs,
+  useSearchParams,
+} from "react-router";
 import { ApiError, unwrap } from "~/api/api-error";
 import { apiV1 } from "~/api/hono-client";
 import SiteAdminOnly from "~/components/SiteAdminOnly";
@@ -41,15 +45,65 @@ const FILTER_PILLS: {
   { value: "DELETED", label: "Deleted", countKey: "totalDeleted" },
 ];
 
+// The page, state filter and search live in the URL so that coming back to
+// the list, e.g. from a user, restores them.
+type ListParams = { page: number; filter: StateFilter; search: string };
+
+function readListParams(params: URLSearchParams): ListParams {
+  const page = Number(params.get("page"));
+  const state = params.get("state");
+  return {
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    filter: FILTER_PILLS.find((pill) => pill.value === state)?.value ?? "ALL",
+    search: params.get("q")?.trim() ?? "",
+  };
+}
+
+function writeListParams({ page, filter, search }: ListParams) {
+  const params = new URLSearchParams();
+  if (search) params.set("q", search);
+  if (filter !== "ALL") params.set("state", filter);
+  if (page > 1) params.set("page", String(page));
+  return params;
+}
+
+function listQuery({ filter, search }: Omit<ListParams, "page">) {
+  return {
+    state: filter === "ALL" ? undefined : filter,
+    q: search || undefined,
+  };
+}
+
+/** The table fetches its own pages, so changing them needs no reload. */
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  const onlyQueryChanged =
+    !formMethod &&
+    currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.search !== nextUrl.search;
+  return onlyQueryChanged ? false : defaultShouldRevalidate;
+}
+
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+  const listParams = readListParams(new URL(request.url).searchParams);
   try {
     const data = await unwrap(
       apiV1.admin.users.$get(
-        { query: { page: 1, perPage: PER_PAGE } },
+        {
+          query: {
+            ...listQuery(listParams),
+            page: listParams.page,
+            perPage: PER_PAGE,
+          },
+        },
         { init: { signal: request.signal } }
       )
     );
-    return { forbidden: false as const, data };
+    return { forbidden: false as const, data, listParams };
   } catch (e) {
     // Returned rather than thrown so the layout still renders and its auth
     // guard can redirect a signed-out visitor to /login.
@@ -76,33 +130,67 @@ export default function Users({ loaderData }: Route.ComponentProps) {
     );
   }
 
-  return <UsersTable initial={loaderData.data} />;
+  return (
+    <UsersTable
+      initial={loaderData.data}
+      initialParams={loaderData.listParams}
+    />
+  );
 }
 
-function UsersTable({ initial }: { initial: AdminUserListResponse }) {
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<StateFilter>("ALL");
+function UsersTable({
+  initial,
+  initialParams,
+}: {
+  initial: AdminUserListResponse;
+  initialParams: ListParams;
+}) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchInput, setSearchInput] = useState(initialParams.search);
+  const [search, setSearch] = useState(initialParams.search);
+  const [filter, setFilter] = useState<StateFilter>(initialParams.filter);
   const { data, page, setPage, loading, error } = usePaginatedData(
     apiV1.admin.users,
-    {
-      query: {
-        state: filter === "ALL" ? undefined : filter,
-        q: search || undefined,
-      },
-    },
+    { query: listQuery({ filter, search }) },
     PER_PAGE,
-    initial
+    initial,
+    initialParams.page
   );
 
   // Debounce free-text search.
   useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === search) return;
     const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
+      setSearch(trimmed);
       setPage(1);
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchInput, setPage]);
+  }, [searchInput, search, setPage]);
+
+  const nextSearch = writeListParams({ page, filter, search }).toString();
+  const urlSearch = searchParams.toString();
+  const seenUrlSearch = useRef(urlSearch);
+  const writtenSearch = useRef(urlSearch);
+  useEffect(() => {
+    // Navigating to another query of this route, e.g. with the sidebar link,
+    // keeps the table mounted, so take its values over from the URL.
+    if (urlSearch !== seenUrlSearch.current) {
+      seenUrlSearch.current = urlSearch;
+      if (urlSearch !== writtenSearch.current) {
+        writtenSearch.current = urlSearch;
+        const params = readListParams(new URLSearchParams(urlSearch));
+        setSearchInput(params.search);
+        setSearch(params.search);
+        setFilter(params.filter);
+        setPage(params.page);
+        return;
+      }
+    }
+    if (nextSearch === urlSearch) return;
+    writtenSearch.current = nextSearch;
+    setSearchParams(nextSearch, { replace: true, preventScrollReset: true });
+  }, [nextSearch, urlSearch, setSearchParams, setPage]);
 
   function handleFilterChange(value: StateFilter) {
     setFilter(value);
@@ -187,7 +275,11 @@ function UsersTable({ initial }: { initial: AdminUserListResponse }) {
                   className="border-b border-carbon-100 transition-colors last:border-0 hover:bg-warm-sand-100"
                 >
                   <td className="px-4 py-3">
-                    <Link to={`/users/${user.id}`} className="group block">
+                    <Link
+                      to={`/users/${user.id}`}
+                      state={{ usersList: `/users?${nextSearch}` }}
+                      className="group block"
+                    >
                       <UserDisplay user={user} showEmail />
                     </Link>
                   </td>

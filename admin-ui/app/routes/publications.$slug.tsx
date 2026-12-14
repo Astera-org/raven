@@ -6,6 +6,7 @@ import {
   AuthorsTable,
   DoiMetadataTable,
   DoiStat,
+  OwnerStat,
   ROW_CLASSES,
   SectionTable,
   StacksMetadataTable,
@@ -189,6 +190,10 @@ export default function PublicationDetailPage({
                   ))}
                 </span>
               ),
+          },
+          {
+            label: "Owner",
+            value: <OwnerStat owner={publication.owner} />,
           },
           {
             label: "Concept DOI",

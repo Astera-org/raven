@@ -539,6 +539,13 @@ describe("GET /api/v1/admin/publications/:idOrSlug", () => {
     expect(resp.status).toBe(200);
     expect(resp.body.publication.versionNumber).toBe(1);
     expect(resp.body.publication.importDocumentFormat).toBe("gdoc");
+    expect(resp.body.publication.owner).toEqual({
+      id: userIds.id,
+      username: user.username,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      avatar: user.image,
+    });
     const publicContributor = {
       userId: userIds.id,
       orcid: null,
@@ -949,7 +956,7 @@ describe("GET /api/v1/admin/publications/:idOrSlug/versions/:versionNumber", () 
   });
 
   it("serves the current draft", async () => {
-    const { client, userId } = await loggedInUser("siteadmin");
+    const { client, userId, userIds } = await loggedInUser("siteadmin");
     await seedSiteAdmin(userId);
     const pub = await seedPublication({
       ownerId: userId,
@@ -960,12 +967,24 @@ describe("GET /api/v1/admin/publications/:idOrSlug/versions/:versionNumber", () 
       `/api/v1/publications/id/${pub.id}/draft`
     );
     expect(created.status).toBe(201);
+    await execute(
+      `UPDATE versions SET created_at = '2026-01-02 03:04:05.678', updated_at = '2026-02-03 04:05:06.789' WHERE id = ${escape(created.body.versionId)}`
+    );
 
     const resp = await client.get(
       `${ADMIN_LIST}/admin-version-draft/versions/2`
     );
     expect(resp.status).toBe(200);
     expect(resp.body.publication.versionNumber).toBe(2);
+    expect(resp.body.publication.versionCreatedAt).toBe(
+      "2026-01-02T03:04:05.678Z"
+    );
+    expect(resp.body.publication.versionUpdatedAt).toBe(
+      "2026-02-03T04:05:06.789Z"
+    );
+    expect(resp.body.publication.owner).toEqual(
+      expect.objectContaining({ id: userIds.id })
+    );
     expect(resp.body.publication.versions).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

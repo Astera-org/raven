@@ -87,11 +87,13 @@ export const getAdminPublicationVersionHandler: RouteHandler<
   const listed = versionRows.find((row) => row.versionNumber === versionNumber);
   if (!listed) return versionNotFound();
 
-  const [version, contributorRows, commentsCount] = await Promise.all([
-    repos.versions.findById(listed.id),
-    repos.contributors.listByVersionId(listed.id),
-    repos.publications.countComments(pub.id),
-  ]);
+  const [version, contributorRows, commentsCount, ownerRows] =
+    await Promise.all([
+      repos.versions.findById(listed.id),
+      repos.contributors.listByVersionId(listed.id),
+      repos.publications.countComments(pub.id),
+      pub.ownerId ? repos.users.listById([pub.ownerId]) : [],
+    ]);
   // A concurrent request can have discarded the draft since it was listed.
   // Discarding only marks the row DELETED, so the row itself can still load.
   if (!version || version.state === "DELETED") return versionNotFound();
@@ -102,6 +104,7 @@ export const getAdminPublicationVersionHandler: RouteHandler<
         versionRows,
         contributorRows,
         commentsCount,
+        owner: ownerRows[0] ?? null,
       }),
     },
     200

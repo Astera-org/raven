@@ -14,7 +14,7 @@ import CopyButton from "~/components/stacks-ui/CopyButton";
 import PageHeader from "~/components/stacks-ui/PageHeader";
 import PublicationStatusBadge from "~/components/stacks-ui/PublicationStatusBadge";
 import { loadAdminPublication } from "~/lib/loadAdminPublication";
-import { cn, formatDate } from "~/lib/utils";
+import { cn, formatUtcMinutes } from "~/lib/utils";
 import type { Route } from "./+types/publications.$slug.versions.$versionNumber";
 
 const VERSION_PATH = "/publications/:slug/versions/:versionNumber";
@@ -122,6 +122,17 @@ function VersionSwitcher({
   );
 }
 
+function TimestampStat({ timestamp }: { timestamp: string }) {
+  return (
+    <time
+      dateTime={timestamp}
+      className="text-caption-20 font-mono text-foreground"
+    >
+      {formatUtcMinutes(timestamp)}
+    </time>
+  );
+}
+
 function ReleaseNotesTable({ versionDesc }: { versionDesc: string | null }) {
   return (
     <SectionTable
@@ -223,11 +234,10 @@ export default function PublicationVersionPage({
     (version) => version.versionNumber === publication.versionNumber
   );
   // Publishing (in v0 and v1) overwrites a version's `createdAt` with the
-  // publish time, so it is the publish date once published and the creation
-  // date while a draft.
-  const versionDate =
-    listedVersion &&
-    `${listedVersion.state === "PUBLISHED" ? "Published on" : "Created on"} ${formatDate(listedVersion.createdAt, "MMM DD YYYY")}`;
+  // publish time, so it is the publish time once published and the creation
+  // time while a draft.
+  const createdLabel =
+    listedVersion?.state === "PUBLISHED" ? "Published" : "Created";
   const metadataPendingMessage = versionMetadataPendingMessage(publication);
 
   return (
@@ -248,7 +258,6 @@ export default function PublicationVersionPage({
                 {publication.slug} · v{publication.versionNumber}
                 {publication.importDocumentFormat &&
                   ` · ${publication.importDocumentFormat}`}
-                {versionDate && ` · ${versionDate}`}
               </span>
             }
           />
@@ -281,6 +290,14 @@ export default function PublicationVersionPage({
             value: (
               <DoiStat doi={publication.doi} fallback="No canonical DOI" />
             ),
+          },
+          {
+            label: createdLabel,
+            value: <TimestampStat timestamp={publication.versionCreatedAt} />,
+          },
+          {
+            label: "Modified",
+            value: <TimestampStat timestamp={publication.versionUpdatedAt} />,
           },
           {
             label: "Comments",

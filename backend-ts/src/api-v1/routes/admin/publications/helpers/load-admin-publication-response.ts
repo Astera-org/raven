@@ -12,14 +12,17 @@ export async function loadAdminPublicationResponse(
   pub: Publication,
   version: Version
 ) {
-  const [versionRows, contributorRows, commentsCount] = await Promise.all([
-    repos.versions.list(pub.id, true),
-    repos.contributors.listByVersionId(version.id),
-    repos.publications.countComments(pub.id),
-  ]);
+  const [versionRows, contributorRows, commentsCount, ownerRows] =
+    await Promise.all([
+      repos.versions.list(pub.id, true),
+      repos.contributors.listByVersionId(version.id),
+      repos.publications.countComments(pub.id),
+      pub.ownerId ? repos.users.listById([pub.ownerId]) : [],
+    ]);
   return buildAdminPublicationResponse(pub, version, {
     versionRows,
     contributorRows,
     commentsCount,
+    owner: ownerRows[0] ?? null,
   });
 }

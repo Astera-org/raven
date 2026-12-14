@@ -40,13 +40,15 @@ type AssertPaginated<E extends AnyEndpoint> =
     : { __error: "endpoint's 2xx response is not Paginated" }
   : { __error: "endpoint's query does not accept page and perPage" };
 
+/** `initial` must be page `initialPage` of `args`. */
 export function usePaginatedData<E extends AnyEndpoint>(
   endpoint: E & AssertPaginated<E>,
   args: PaginatedArgs<E>,
   perPage: number,
-  initial: PageData<E>
+  initial: PageData<E>,
+  initialPage = 1
 ) {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [nonce, setNonce] = useState(0);
   const [data, setData] = useState(initial);
   const [loading, setLoading] = useState(false);
@@ -63,8 +65,8 @@ export function usePaginatedData<E extends AnyEndpoint>(
 
   // Args are plain params and filters, so a serialized key works as their identity.
   const argsKey = JSON.stringify(args);
-  // Which request `data` currently reflects. `initial` is page 1 of these args.
-  const loadedFor = useRef(`1:${perPage}:0:${argsKey}`);
+  // Which request `data` currently reflects.
+  const loadedFor = useRef(`${initialPage}:${perPage}:0:${argsKey}`);
 
   useEffect(() => {
     const key = `${page}:${perPage}:${nonce}:${argsKey}`;

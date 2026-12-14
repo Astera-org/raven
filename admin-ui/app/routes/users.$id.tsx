@@ -5,7 +5,7 @@ import type {
   AdminUserResponse,
 } from "@raven/backend-ts/types";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { toast } from "sonner";
 import { ApiError, unwrap } from "~/api/api-error";
 import { apiV1 } from "~/api/hono-client";
@@ -190,18 +190,18 @@ function UserHeader({
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onEdit}
-            className="text-body-20 rounded-full border border-carbon-200 px-4 py-1.5 text-carbon-400 transition-colors hover:border-carbon-300 hover:text-foreground"
+            className="text-body-20 whitespace-nowrap rounded-full border border-carbon-200 px-4 py-1.5 text-carbon-400 transition-colors hover:border-carbon-300 hover:text-foreground"
           >
             Edit user
           </button>
           <button
             type="button"
             onClick={onResetPassword}
-            className="text-body-20 rounded-full border border-carbon-200 px-4 py-1.5 text-carbon-400 transition-colors hover:border-carbon-300 hover:text-foreground"
+            className="text-body-20 whitespace-nowrap rounded-full border border-carbon-200 px-4 py-1.5 text-carbon-400 transition-colors hover:border-carbon-300 hover:text-foreground"
           >
             Reset password
           </button>
@@ -366,6 +366,18 @@ type UserDetailLoaderData = Extract<
   { forbidden: false }
 >;
 
+function usersListPath(state: unknown) {
+  if (
+    typeof state === "object" &&
+    state !== null &&
+    "usersList" in state &&
+    typeof state.usersList === "string"
+  ) {
+    return state.usersList;
+  }
+  return "/users";
+}
+
 export default function UserDetail({ loaderData }: Route.ComponentProps) {
   if (loaderData.forbidden) {
     return (
@@ -394,6 +406,7 @@ function UserDetailContent({
   // Edits update this copy rather than revalidating, since a reload bumps
   // `loadId` and remounts the page, resetting the tab and pagination.
   const [user, setUser] = useState(loaderData.user);
+  const location = useLocation();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"publications" | "comments">(
     "publications"
@@ -434,7 +447,7 @@ function UserDetailContent({
   return (
     <div className="p-8">
       <Link
-        to="/users"
+        to={usersListPath(location.state)}
         className="text-body-20 font-mono mb-6 inline-block text-carbon-400 transition-colors hover:text-foreground"
       >
         ‹ Back to users

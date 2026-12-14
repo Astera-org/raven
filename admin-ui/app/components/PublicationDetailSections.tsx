@@ -109,6 +109,24 @@ export function StatsBar({
   );
 }
 
+export function OwnerStat({
+  owner,
+}: {
+  owner: AdminPublicationResponse["owner"];
+}) {
+  if (!owner) {
+    return <span className="text-caption-20 text-carbon-300">—</span>;
+  }
+  return (
+    <Link
+      to={`/users/${owner.id}`}
+      className="text-caption-20 font-mono text-foreground hover:underline"
+    >
+      @{owner.username}
+    </Link>
+  );
+}
+
 export function DoiStat({
   doi,
   fallback,

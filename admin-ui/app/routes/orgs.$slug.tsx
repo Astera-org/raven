@@ -6,7 +6,12 @@ import type {
 } from "@raven/backend-ts/types";
 import { AlertCircleIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import {
+  Link,
+  type ShouldRevalidateFunctionArgs,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { toast } from "sonner";
 import { firstErrorMessage, orDefault, safe, unwrap } from "~/api/api-error";
 import { apiV1 } from "~/api/hono-client";
@@ -41,6 +46,33 @@ const MEMBERS_PER_PAGE = 6;
 const PUBS_PER_PAGE = 5;
 
 // ---------- loader ----------
+
+type OrgTab = "members" | "publications";
+
+// The selected tab lives in the URL so that coming back to the page, e.g.
+// from a publication, restores it.
+const TAB_PARAM = "tab";
+
+function urlWithoutTab(url: URL): string {
+  const copy = new URL(url);
+  copy.searchParams.delete(TAB_PARAM);
+  return copy.href;
+}
+
+/** Switching tabs needs no reload: the loader already fetched both. */
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  const onlyTabChanged =
+    !formMethod &&
+    currentUrl.searchParams.get(TAB_PARAM) !==
+      nextUrl.searchParams.get(TAB_PARAM) &&
+    urlWithoutTab(currentUrl) === urlWithoutTab(nextUrl);
+  return onlyTabChanged ? false : defaultShouldRevalidate;
+}
 
 export async function clientLoader({
   params,
@@ -500,9 +532,18 @@ function OrgDetail({
   const { org, error: orgLoadError, refresh: refreshOrg } = useOrg(initialOrg);
 
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<"members" | "publications">(
-    "members"
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab: OrgTab =
+    searchParams.get(TAB_PARAM) === "publications" ? "publications" : "members";
+  const setActiveTab = (tab: OrgTab) =>
+    setSearchParams(
+      (params) => {
+        if (tab === "members") params.delete(TAB_PARAM);
+        else params.set(TAB_PARAM, tab);
+        return params;
+      },
+      { replace: true, preventScrollReset: true }
+    );
 
   const members = usePaginatedData(
     apiV1.admin.orgs[":idOrSlug"].members,

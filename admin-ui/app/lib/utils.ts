@@ -52,6 +52,11 @@ export function formatUtcDateTime(date: string): string {
   return `${d.format("MMM D, YYYY")} · ${d.format("HH:mm")} UTC`;
 }
 
+/** A UTC timestamp to the minute, such as `2026-01-02 03:04Z`. */
+export function formatUtcMinutes(date: string): string {
+  return dayjs.utc(date).format("YYYY-MM-DD HH:mm[Z]");
+}
+
 export function isCurrentYear(date: string): boolean {
   return dayjs(date).isSame(dayjs(), "year");
 }
