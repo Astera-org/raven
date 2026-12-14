@@ -4,14 +4,34 @@
 
 ## Install
 
-Each [GitHub release](https://github.com/Astera-org/raven/releases) carries the
-CLI in two forms:
+Download the CLI from the
+[latest GitHub release](https://github.com/Astera-org/raven/releases/latest).
+Each release carries it in two forms:
 
-- **Standalone executable**, which needs nothing else installed, for macOS
-  (Apple silicon and Intel), Linux (x64 and arm64) and Windows (x64). Download
-  the archive for your platform, extract it and put `raven` on your `PATH`.
+- **Standalone executable**, which needs nothing else installed. There's an
+  archive per platform: `raven-<version>-darwin-arm64.tar.gz` (macOS, Apple
+  silicon), `darwin-x64` (macOS, Intel), `linux-x64`, `linux-arm64` and
+  `raven-<version>-windows-x64.zip`. Each holds only the `raven` executable
+  (`raven.exe` on Windows): extract it and put it on your `PATH`.
 - **npm package**, `raven-cli-<version>.tgz`, for Node.js 24 or newer:
   `npm install --global ./raven-cli-<version>.tgz`.
+
+For example, with the [GitHub CLI](https://cli.github.com) on a Mac with Apple
+silicon:
+
+```sh
+gh release download --repo Astera-org/raven --pattern 'raven-*-darwin-arm64.tar.gz'
+tar -xzf raven-*-darwin-arm64.tar.gz
+mkdir -p ~/.local/bin
+mv raven ~/.local/bin/
+raven --version
+```
+
+If your shell then can't find `raven`, add `~/.local/bin` to your `PATH`, or move
+`raven` to a directory that's already on it.
+
+To check a download, get `SHA256SUMS` from the same release and run
+`shasum -a 256 --check --ignore-missing SHA256SUMS`.
 
 The Linux executables need glibc, so they don't run on Alpine Linux or other
 musl-based systems, including `*-alpine` Docker images. Use the npm package

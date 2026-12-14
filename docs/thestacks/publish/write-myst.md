@@ -55,10 +55,33 @@ See the [MyST frontmatter reference](https://mystmd.org/guide/frontmatter) for a
 
 For every command and flag, see the [CLI reference](xref:raven/developers/cli).
 
-### Install on macOS
+(authors:install-raven)=
+### Install
 
-macOS blocks executables downloaded with a browser until they're notarized.
+`raven` is attached to each [release of Raven on GitHub](https://github.com/Astera-org/raven/releases/latest).
+Download the archive for your computer, extract it, and put `raven` in a directory on your `PATH`:
+
+- macOS with Apple silicon: `raven-<version>-darwin-arm64.tar.gz`
+- macOS with an Intel processor: `raven-<version>-darwin-x64.tar.gz`
+- Linux: `raven-<version>-linux-x64.tar.gz` or `raven-<version>-linux-arm64.tar.gz`
+- Windows: `raven-<version>-windows-x64.zip`
+
+For example, with the [GitHub CLI](https://cli.github.com) on a Mac with Apple silicon:
+
+```bash
+gh release download --repo Astera-org/raven --pattern 'raven-*-darwin-arm64.tar.gz'
+tar -xzf raven-*-darwin-arm64.tar.gz
+mkdir -p ~/.local/bin
+mv raven ~/.local/bin/
+raven --version
+```
+
+If your shell then can't find `raven`, add `~/.local/bin` to your `PATH`, or move `raven` to a directory that's already on it.
+
+macOS blocks executables downloaded with a browser until they're notarized, which these aren't yet.
 Download `raven` with `curl` or `gh release download`, or run `xattr -d com.apple.quarantine raven` after extracting it.
+
+On Alpine Linux, or if you'd rather install with npm, see the [CLI reference](xref:raven/developers/cli).
 
 ### Local files
 

@@ -13,11 +13,8 @@ To publish a [MyST](https://mystmd.org) document:
 5. Set the subject, and release
 
 You need an account that [can publish](#authors:who-can-publish), and the `raven` command line tool.
-Until the tool is published with the public repository, email [support@thestacks.org](mailto:support@thestacks.org) for a copy, then put `raven` on your `PATH`.
-For install tips and more commands, see [](#authors:raven-cli).
+To get `raven`, see [Install](#authors:install-raven); for more commands, see [](#authors:raven-cli).
 If you write in Google Docs, see [](./quickstart-google-docs.md).
-
-% TODO: once the CLI is on GitHub releases, link the CLI reference install section here instead.
 
 ## Step 1: Write the document
 
