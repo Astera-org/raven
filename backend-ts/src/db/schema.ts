@@ -112,6 +112,20 @@ export const VersionBibliographySchema = z.object({
 export type BibliographyFile = z.infer<typeof BibliographyFileSchema>;
 export type VersionBibliography = z.infer<typeof VersionBibliographySchema>;
 
+/**
+ * Content for the publication's social preview image.
+ * Every field is optional: a missing value is defaulted on the frontend, which
+ * generates the images. `type` is namespaced like a sidecar type, e.g.
+ * `org.thestacks.default/v1`.
+ */
+export type SocialPreview = {
+  type?: string | null;
+  previewPubTypeText?: string | null;
+  previewTitleText?: string | null;
+  previewBylineText?: string | null;
+  previewFigureUrl?: string | null;
+};
+
 export const DoiMetadataTypesSchema = z.object({
   resourceTypeGeneral: ResourceTypeGeneralSchema,
   resourceType: z.string().optional(),
@@ -443,6 +457,7 @@ export const publications = mysqlTable(
     license: mysqlEnum("license", LICENSES).notNull().default("CC BY"),
     feedbackFormEmbedSrc: text("feedback_form_embed_src"),
     socialPostsEmbedSrc: text("social_posts_embed_src"),
+    socialPreview: json("social_preview").$type<SocialPreview>(),
   },
   (table) => [index("owner_id_int").on(table.ownerIdInt)]
 );

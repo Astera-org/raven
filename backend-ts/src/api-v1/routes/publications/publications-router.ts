@@ -26,6 +26,18 @@ import {
 import { getDraftHandler, getDraftRoute } from "./get-draft.js";
 import { getDraftsHandler, getDraftsRoute } from "./get-drafts.js";
 import {
+  getPreviewImageByIdHandler,
+  getPreviewImageByIdRoute,
+} from "./get-preview-image-by-id.js";
+import {
+  getPreviewImageBySlugHandler,
+  getPreviewImageBySlugRoute,
+} from "./get-preview-image-by-slug.js";
+import {
+  getPreviewImageHandler,
+  getPreviewImageRoute,
+} from "./get-preview-image.js";
+import {
   getPublicationByIdHandler,
   getPublicationByIdRoute,
 } from "./get-publication-by-id.js";
@@ -104,6 +116,18 @@ import {
   putDraftContentHandler,
   putDraftContentRoute,
 } from "./put-draft-content.js";
+import {
+  putPreviewImageByIdHandler,
+  putPreviewImageByIdRoute,
+} from "./put-preview-image-by-id.js";
+import {
+  putPreviewImageBySlugHandler,
+  putPreviewImageBySlugRoute,
+} from "./put-preview-image-by-slug.js";
+import {
+  putPreviewImageHandler,
+  putPreviewImageRoute,
+} from "./put-preview-image.js";
 
 const app = new OpenAPIHono<AppEnv>();
 
@@ -171,6 +195,10 @@ const publicationsRouter = app
   .openapi(patchSidecarRoute, patchSidecarHandler)
   // DELETE /id/{id}/sidecars/{sidecarId}
   .openapi(deleteSidecarRoute, deleteSidecarHandler)
+  // GET /id/{id}/preview-image
+  .openapi(getPreviewImageByIdRoute, getPreviewImageByIdHandler)
+  // PUT /id/{id}/preview-image
+  .openapi(putPreviewImageByIdRoute, putPreviewImageByIdHandler)
 
   /** Existing publication by slug - get only */
 
@@ -180,6 +208,10 @@ const publicationsRouter = app
   .openapi(postDraftBySlugRoute, postDraftBySlugHandler)
   // GET /p/{slug}/versions/{versionId}
   .openapi(getPublicationVersionBySlugRoute, getPublicationVersionBySlugHandler)
+  // GET /p/{slug}/preview-image
+  .openapi(getPreviewImageBySlugRoute, getPreviewImageBySlugHandler)
+  // PUT /p/{slug}/preview-image
+  .openapi(putPreviewImageBySlugRoute, putPreviewImageBySlugHandler)
 
   /**
    * Existing publication by ID or slug. Registered last so `GET /id/doi`,
@@ -192,6 +224,10 @@ const publicationsRouter = app
   // GET /{idOrSlug}/doi
   .openapi(getPublicationDoiRoute, getPublicationDoiHandler)
   // GET /{idOrSlug}/draft
-  .openapi(getPublicationDraftRoute, getPublicationDraftHandler);
+  .openapi(getPublicationDraftRoute, getPublicationDraftHandler)
+  // GET /{idOrSlug}/preview-image
+  .openapi(getPreviewImageRoute, getPreviewImageHandler)
+  // PUT /{idOrSlug}/preview-image
+  .openapi(putPreviewImageRoute, putPreviewImageHandler);
 
 export default publicationsRouter;

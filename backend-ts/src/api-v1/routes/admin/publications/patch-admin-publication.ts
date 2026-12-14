@@ -1,3 +1,4 @@
+import { prepareSocialPreview } from "#src/lib/social-preview/social-preview.js";
 import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAdminRoute } from "#v1/lib/create-admin-route.js";
 import {
@@ -21,6 +22,7 @@ export const patchAdminPublicationRoute = createAdminRoute({
     "`doiMetadata` replaces the DataCite metadata stored for the " +
     "publication's DOIs. It is only saved here: DataCite receives it the " +
     "next time one of the publication's DOIs is minted or updated. " +
+    "`socialPreview` replaces the publication's social preview settings. " +
     "Publications outside the caller's admin scope are not found.",
   request: {
     params: AdminPublicationParamSchema,
@@ -39,6 +41,12 @@ export const patchAdminPublicationRoute = createAdminRoute({
           schema: z.object({ publication: AdminPublicationResponseSchema }),
         },
       },
+    },
+    400: {
+      description:
+        "`socialPreview.previewFigureUrl` isn't a file we store, or the " +
+        "file doesn't exist.",
+      content: errorContent("socialPreview"),
     },
     404: {
       description: "No publication found in the caller's admin scope.",
@@ -67,9 +75,26 @@ export const patchAdminPublicationHandler: RouteHandler<
   }
 
   const { publication, version } = found;
-  if (body.doiMetadata !== undefined) {
+  let socialPreview = publication.socialPreview;
+  if (body.socialPreview !== undefined) {
+    const prepared = await prepareSocialPreview(body.socialPreview);
+    if (!prepared.ok) {
+      return c.json(
+        applicationError({
+          socialPreview: {
+            message: `previewFigureUrl: ${prepared.figureError}`,
+          },
+        }),
+        400
+      );
+    }
+    socialPreview = prepared.settings;
+  }
+
+  if (body.doiMetadata !== undefined || body.socialPreview !== undefined) {
     await repos.publications.update(publication.id, {
-      doiMetadata: body.doiMetadata,
+      ...(body.doiMetadata !== undefined && { doiMetadata: body.doiMetadata }),
+      ...(body.socialPreview !== undefined && { socialPreview }),
     });
   }
 
@@ -80,6 +105,7 @@ export const patchAdminPublicationHandler: RouteHandler<
         {
           ...publication,
           doiMetadata: body.doiMetadata ?? publication.doiMetadata,
+          socialPreview,
         },
         version
       ),

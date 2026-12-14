@@ -1,14 +1,17 @@
 import type { AdminPublicationResponse } from "@raven/backend-ts/types";
 import { Fragment, useRef, useState } from "react";
 import { Link, useRevalidator } from "react-router";
-import EditDoiMetadataDialog from "~/components/EditDoiMetadataDialog";
+import EditPublicationJsonDialog, {
+  type EditableJsonField,
+} from "~/components/EditPublicationJsonDialog";
 import {
   AuthorsTable,
-  DoiMetadataTable,
   DoiStat,
+  EditableJsonTable,
   OwnerStat,
   ROW_CLASSES,
   SectionTable,
+  SocialPreviewImageTable,
   StacksMetadataTable,
   StatsBar,
 } from "~/components/PublicationDetailSections";
@@ -16,7 +19,7 @@ import SiteAdminOnly from "~/components/SiteAdminOnly";
 import PageHeader from "~/components/stacks-ui/PageHeader";
 import PublicationStatusBadge from "~/components/stacks-ui/PublicationStatusBadge";
 import { loadAdminPublication } from "~/lib/loadAdminPublication";
-import { cn, formatDate } from "~/lib/utils";
+import { cn, formatDate, hashString } from "~/lib/utils";
 import type { Route } from "./+types/publications.$slug";
 
 function VersionsTable({
@@ -124,8 +127,11 @@ export default function PublicationDetailPage({
   loaderData,
 }: Route.ComponentProps) {
   const revalidator = useRevalidator();
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingField, setEditingField] = useState<EditableJsonField | null>(
+    null
+  );
   const doiMetadataMenuRef = useRef<HTMLButtonElement>(null);
+  const socialPreviewMenuRef = useRef<HTMLButtonElement>(null);
   // Pub Metadata only fetches when its key changes, and its comparison is
   // built from the stored DOI metadata, so each save remounts it.
   const [doiMetadataSaves, setDoiMetadataSaves] = useState(0);
@@ -224,11 +230,13 @@ export default function PublicationDetailPage({
 
       <AuthorsTable contributors={publication.contributors} />
 
-      <DoiMetadataTable
+      <EditableJsonTable
         title="Metadata Configuration"
-        doiMetadata={publication.doiMetadata}
-        onEdit={() => setIsEditOpen(true)}
+        value={publication.doiMetadata}
+        onEdit={() => setEditingField("doiMetadata")}
         triggerRef={doiMetadataMenuRef}
+        copyLabel="Copy metadata configuration"
+        menuLabel="More metadata configuration actions"
       />
 
       <StacksMetadataTable
@@ -240,15 +248,55 @@ export default function PublicationDetailPage({
         noDoiMessage="Available once the publication has a concept DOI."
       />
 
-      <EditDoiMetadataDialog
-        open={isEditOpen}
+      <div className="grid gap-x-4 xl:grid-cols-2">
+        <EditableJsonTable
+          title="Social Preview"
+          value={publication.socialPreview}
+          onEdit={() => setEditingField("socialPreview")}
+          triggerRef={socialPreviewMenuRef}
+          copyLabel="Copy social preview settings"
+          menuLabel="More social preview actions"
+        />
+
+        <SocialPreviewImageTable
+          slug={publication.slug}
+          isPublished={publication.state === "PUBLISHED"}
+          cacheKey={hashString(
+            JSON.stringify([
+              publication.socialPreview,
+              publication.title,
+              publication.versionNumber,
+            ])
+          )}
+        />
+      </div>
+
+      <EditPublicationJsonDialog
+        open={editingField === "doiMetadata"}
         publication={publication}
-        onClose={() => setIsEditOpen(false)}
+        field="doiMetadata"
+        title="Edit metadata configuration"
+        description="Changes apply to this publication's metadata configuration."
+        onClose={() => setEditingField(null)}
         returnFocusRef={doiMetadataMenuRef}
         onSaved={async () => {
           await revalidator.revalidate();
           setDoiMetadataSaves((saves) => saves + 1);
-          setIsEditOpen(false);
+          setEditingField(null);
+        }}
+      />
+
+      <EditPublicationJsonDialog
+        open={editingField === "socialPreview"}
+        publication={publication}
+        field="socialPreview"
+        title="Edit social preview"
+        description="Replaces what the publication's preview image shows; fields left out are cleared. It takes effect right away."
+        onClose={() => setEditingField(null)}
+        returnFocusRef={socialPreviewMenuRef}
+        onSaved={async () => {
+          await revalidator.revalidate();
+          setEditingField(null);
         }}
       />
     </div>

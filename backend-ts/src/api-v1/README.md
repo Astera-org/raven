@@ -40,7 +40,7 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `POST`   | `/api/v1/imports`                                        | Import a publication                                  |
 | `GET`    | `/api/v1/imports/{id}`                                   | Get import status                                     |
 
-### Alpha (59)
+### Alpha (65)
 
 | Method   | Path                                                             | Summary                                                          |
 | -------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -72,8 +72,14 @@ The stable set is what The Stacks frontend calls on its `production` branch (`fr
 | `GET`    | `/api/v1/publications/id/{id}/sidecars/{sidecarId}`              | Get a sidecar                                                    |
 | `PATCH`  | `/api/v1/publications/id/{id}/sidecars/{sidecarId}`              | Update a sidecar                                                 |
 | `DELETE` | `/api/v1/publications/id/{id}/sidecars/{sidecarId}`              | Delete a sidecar                                                 |
+| `GET`    | `/api/v1/publications/id/{id}/preview-image`                     | Get a publication's social preview settings by ID                |
+| `PUT`    | `/api/v1/publications/id/{id}/preview-image`                     | Replace a publication's social preview settings by ID            |
+| `GET`    | `/api/v1/publications/p/{slug}/preview-image`                    | Get a publication's social preview settings by slug              |
+| `PUT`    | `/api/v1/publications/p/{slug}/preview-image`                    | Replace a publication's social preview settings by slug          |
 | `GET`    | `/api/v1/publications/{idOrSlug}/comments`                       | List a publication's comments                                    |
 | `GET`    | `/api/v1/publications/{idOrSlug}/doi`                            | Get a publication's DOI                                          |
+| `GET`    | `/api/v1/publications/{idOrSlug}/preview-image`                  | Get a publication's social preview settings                      |
+| `PUT`    | `/api/v1/publications/{idOrSlug}/preview-image`                  | Replace a publication's social preview settings                  |
 | `GET`    | `/api/v1/users/me`                                               | Get the current user                                             |
 | `GET`    | `/api/v1/users/me/publications`                                  | List the caller's own publications                               |
 | `GET`    | `/api/v1/users/me/sessions`                                      | List the current user's active sessions (elevated auth required) |

@@ -768,6 +768,64 @@ describe("PATCH /api/v1/admin/publications/:idOrSlug", () => {
   });
 });
 
+describe("PATCH /api/v1/admin/publications/:idOrSlug socialPreview", () => {
+  it("lets a site admin replace another user's social preview settings", async () => {
+    const owner = await registerUserWithId(makeUser("owner"));
+    const { client, userId } = await loggedInUser("siteadmin");
+    await seedSiteAdmin(userId);
+    const pub = await seedPublication({
+      ownerId: owner.userId,
+      slug: "admin-preview",
+      state: "PUBLISHED",
+    });
+    const before = await client.get(`${ADMIN_LIST}/admin-preview`);
+    expect(before.body.publication.socialPreview).toEqual({
+      type: "org.thestacks.default/v1",
+      previewPubTypeText: null,
+      previewTitleText: null,
+      previewBylineText: null,
+      previewFigureUrl: null,
+    });
+
+    const resp = await client
+      .patch(`${ADMIN_LIST}/admin-preview`)
+      .send({ socialPreview: { previewTitleText: "Short title" } });
+
+    expect(resp.status).toBe(200);
+    expect(resp.body.publication).toEqual({
+      ...before.body.publication,
+      socialPreview: {
+        ...before.body.publication.socialPreview,
+        previewTitleText: "Short title",
+      },
+    });
+    const shared = await new TestApiClient().get(
+      `/api/v1/publications/id/${pub.id}/preview-image`
+    );
+    expect(shared.body.previewTitleText).toBe("Short title");
+  });
+
+  it("rejects a figure we don't store and leaves the publication untouched", async () => {
+    const { client, userId } = await loggedInUser("siteadmin");
+    await seedSiteAdmin(userId);
+    const pub = await seedPublication({
+      ownerId: userId,
+      slug: "admin-preview-bad-figure",
+    });
+    const before = await storedPublicationRow(pub.intId);
+
+    const resp = await client
+      .patch(`${ADMIN_LIST}/admin-preview-bad-figure`)
+      .send({
+        socialPreview: { previewFigureUrl: "https://example.com/figure.png" },
+      });
+
+    expect(resp.status).toBe(400);
+    expect(resp.body.errors).toHaveProperty("socialPreview");
+    expect(await storedPublicationRow(pub.intId)).toEqual(before);
+  });
+});
+
 describe("removed publications", () => {
   it("lists removed publications with the removed and all filters", async () => {
     const { client, userId } = await loggedInUser("siteadmin");

@@ -35,6 +35,7 @@ project:
             - file: publish/citations.md
         - file: publish/edit-page.md
         - file: publish/create-and-release.md
+        - file: publish/social-preview.md
         - file: publish/communities-and-organizations.md
         - file: publish/versions-and-dois.md
         - file: publish/troubleshooting.md

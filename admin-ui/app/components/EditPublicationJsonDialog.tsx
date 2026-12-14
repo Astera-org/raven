@@ -12,35 +12,40 @@ import Dialog from "~/components/stacks-ui/Dialog";
 import { applyApiErrorToForm } from "~/lib/apply-api-error-to-form";
 import { formatJson } from "~/lib/utils";
 
+/** The publication's JSON fields the admin PATCH replaces whole. */
+export type EditableJsonField = "doiMetadata" | "socialPreview";
+
 interface FormValues {
-  doiMetadata: string;
+  json: string;
 }
 
-function toFormValues(
-  doiMetadata: AdminPublicationResponse["doiMetadata"]
-): FormValues {
-  return { doiMetadata: formatJson(doiMetadata) };
+function toFormValues(value: unknown): FormValues {
+  return { json: formatJson(value) };
 }
 
 /**
  * The API reports each schema issue at its path inside the body, e.g.
  * `doiMetadata.content.language`. They all belong to the one textarea, so
- * each is labelled with its path below `doiMetadata`.
+ * each is labelled with its path below the field.
  */
-function doiMetadataIssueMessage(error: ApiValidationError): string {
+function issueMessage(
+  error: ApiValidationError,
+  field: EditableJsonField
+): string {
   return error.issues
     .map(({ path, message }) => {
-      const subPath = (path[0] === "doiMetadata" ? path.slice(1) : path).join(
-        "."
-      );
+      const subPath = (path[0] === field ? path.slice(1) : path).join(".");
       return subPath ? `${subPath}: ${message}` : message;
     })
     .join(" ");
 }
 
-interface EditDoiMetadataDialogProps {
+interface EditPublicationJsonDialogProps {
   open: boolean;
   publication: AdminPublicationResponse;
+  field: EditableJsonField;
+  title: string;
+  description: string;
   onClose: () => void;
   onSaved: () => Promise<void>;
   /**
@@ -50,13 +55,17 @@ interface EditDoiMetadataDialogProps {
   returnFocusRef: RefObject<HTMLButtonElement | null>;
 }
 
-export default function EditDoiMetadataDialog({
+export default function EditPublicationJsonDialog({
   open,
   publication,
+  field,
+  title,
+  description,
   onClose,
   onSaved,
   returnFocusRef,
-}: EditDoiMetadataDialogProps) {
+}: EditPublicationJsonDialogProps) {
+  const value = publication[field];
   const {
     control,
     handleSubmit,
@@ -64,27 +73,27 @@ export default function EditDoiMetadataDialog({
     setError,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<FormValues>({
-    defaultValues: toFormValues(publication.doiMetadata),
+    defaultValues: toFormValues(value),
   });
 
   useEffect(() => {
-    resetForm(toFormValues(publication.doiMetadata));
-  }, [publication.doiMetadata, resetForm]);
+    resetForm(toFormValues(value));
+  }, [value, resetForm]);
 
   // Every way of closing the dialog lands here, so returning early keeps it
   // open until the in-flight PATCH settles.
   function handleClose() {
     if (isSubmitting) return;
-    resetForm(toFormValues(publication.doiMetadata));
+    resetForm(toFormValues(value));
     onClose();
   }
 
   const onSubmit = handleSubmit(async (values) => {
     let parsed: unknown;
     try {
-      parsed = JSON.parse(values.doiMetadata);
+      parsed = JSON.parse(values.json);
     } catch (error) {
-      setError("doiMetadata", {
+      setError("json", {
         type: "validate",
         message:
           error instanceof SyntaxError
@@ -94,23 +103,23 @@ export default function EditDoiMetadataDialog({
       return;
     }
 
-    // Only the API knows the DOI metadata schema; it rejects a value that
+    // Only the API knows the field's schema; it rejects a value that
     // doesn't match with a 422, which lands on this field below.
-    const doiMetadata = parsed as AdminUpdatePublicationBody["doiMetadata"];
+    const body = { [field]: parsed } as AdminUpdatePublicationBody;
     const r = await safe(
       apiV1.admin.publications[":idOrSlug"].$patch({
         param: { idOrSlug: publication.id },
-        json: { doiMetadata },
+        json: body,
       })
     );
     if (!r.ok) {
       if (r.error instanceof ApiValidationError) {
-        setError("doiMetadata", {
+        setError("json", {
           type: "server",
-          message: doiMetadataIssueMessage(r.error),
+          message: issueMessage(r.error, field),
         });
       } else {
-        applyApiErrorToForm(r.error, setError, {});
+        applyApiErrorToForm(r.error, setError, { [field]: "json" });
       }
       return;
     }
@@ -134,8 +143,8 @@ export default function EditDoiMetadataDialog({
     <Dialog
       open={open}
       onOpenChange={(isOpen) => !isOpen && handleClose()}
-      title="Edit metadata configuration"
-      description="Changes apply to this publication's metadata configuration."
+      title={title}
+      description={description}
       isDirty={isDirty}
       className="max-w-2xl"
       onCloseAutoFocus={(event) => {
@@ -161,16 +170,16 @@ export default function EditDoiMetadataDialog({
     >
       <Controller
         control={control}
-        name="doiMetadata"
-        render={({ field }) => (
+        name="json"
+        render={({ field: formField }) => (
           <FormField
-            id="edit-doi-metadata"
+            id={`edit-${field}`}
             label="Configuration"
-            field={field}
+            field={formField}
             multiline
             rows={16}
             monospace
-            errorMessage={errors.doiMetadata?.message}
+            errorMessage={errors.json?.message}
             disabled={isSubmitting}
           />
         )}

@@ -288,6 +288,13 @@
       "when": 1796683782954,
       "tag": "0040_version_sidecars",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "5",
+      "when": 1796894259787,
+      "tag": "0041_publication_social_preview",
+      "breakpoints": true
     }
   ]
 }

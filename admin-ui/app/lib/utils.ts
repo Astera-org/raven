@@ -152,3 +152,12 @@ export async function downloadFromUrl(src: string, filename: string) {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+/** A short, stable key for a string, e.g. to bust an image's cache. */
+export function hashString(value: string): string {
+  let hash = 5381;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 33) ^ value.charCodeAt(i);
+  }
+  return (hash >>> 0).toString(36);
+}

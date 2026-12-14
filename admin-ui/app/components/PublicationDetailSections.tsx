@@ -319,25 +319,30 @@ export function StacksMetadataTable({
  * A publication's stored DOI metadata, laid out like the Pub Metadata section
  * but read from the loaded publication, so it never waits on DataCite.
  */
-export function DoiMetadataTable({
+/** A publication's stored JSON, with copy and an Edit item in its menu. */
+export function EditableJsonTable({
   title,
-  doiMetadata,
+  value,
   onEdit,
   triggerRef,
+  copyLabel,
+  menuLabel,
 }: {
   title: string;
-  doiMetadata: AdminPublicationResponse["doiMetadata"];
+  value: unknown;
   onEdit: () => void;
   /** The menu button, so the edit dialog can return focus to it. */
   triggerRef?: Ref<HTMLButtonElement>;
+  copyLabel: string;
+  menuLabel: string;
 }) {
   return (
     <MetadataTable
       title={title}
-      json={formatJson(doiMetadata)}
+      json={formatJson(value)}
       triggerRef={triggerRef}
-      copyLabel="Copy metadata configuration"
-      menuLabel="More metadata configuration actions"
+      copyLabel={copyLabel}
+      menuLabel={menuLabel}
       menuItems={
         <DropdownItem onSelect={onEdit}>
           <Pencil className="size-4" aria-hidden />
@@ -345,6 +350,89 @@ export function DoiMetadataTable({
         </DropdownItem>
       }
     />
+  );
+}
+
+declare const __API_FRONTEND_URL__: string | undefined;
+
+/**
+ * The preview image The Stacks draws for a published publication. `cacheKey`
+ * changes with what the image shows, so the browser fetches the new one.
+ */
+export function SocialPreviewImageTable({
+  slug,
+  isPublished,
+  cacheKey,
+}: {
+  slug: string;
+  isPublished: boolean;
+  cacheKey: string;
+}) {
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const url = __API_FRONTEND_URL__
+    ? `${__API_FRONTEND_URL__}/publications/${encodeURIComponent(slug)}/social-preview.png`
+    : null;
+
+  let message: string | null = null;
+  if (!url) message = "Not available: no frontend URL is configured.";
+  else if (!isPublished)
+    message = "Available once the publication is published.";
+  else if (failedKey === cacheKey)
+    message = "The preview image couldn't be loaded.";
+
+  return (
+    <SectionTable
+      title="Social Preview Image"
+      colCount={1}
+      emptyLabel="preview image"
+      isEmpty={false}
+      action={
+        <CopyButton
+          text={url ?? ""}
+          size="sm"
+          intent="secondary"
+          pill={false}
+          className={cn("w-16 rounded-md px-0", LIGHT_BUTTON_CLASSES)}
+          disabled={!url}
+          aria-label="Copy preview image URL"
+        >
+          {null}
+        </CopyButton>
+      }
+    >
+      {url && (
+        <tr className="border-b border-carbon-100">
+          <td className="px-4 py-3">
+            <a
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-caption-20 break-all font-mono text-carbon-400 hover:text-foreground hover:underline"
+            >
+              {url}
+            </a>
+          </td>
+        </tr>
+      )}
+      <tr>
+        <td className="bg-off-white px-4 py-3">
+          {message || !url ? (
+            <p className="text-body-20 py-4 text-center text-carbon-400">
+              {message}
+            </p>
+          ) : (
+            <img
+              src={`${url}?v=${encodeURIComponent(cacheKey)}`}
+              alt="The image shown when the publication's link is shared"
+              width={1200}
+              height={630}
+              className="h-auto w-full max-w-2xl rounded-md border border-carbon-100"
+              onError={() => setFailedKey(cacheKey)}
+            />
+          )}
+        </td>
+      </tr>
+    </SectionTable>
   );
 }
 

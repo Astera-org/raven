@@ -6,7 +6,7 @@ import { defineConfig, loadEnv } from "vite";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const backendUrl = env.VITE_BACKEND_URL || "http://localhost:7001";
-  const frontendUrl = env.VITE_FRONTEND_URL || undefined;
+  const frontendUrl = env.VITE_FRONTEND_URL || "http://localhost:3000";
 
   return {
     plugins: [tailwindcss(), reactRouter()],
