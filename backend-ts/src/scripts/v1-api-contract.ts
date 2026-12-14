@@ -61,10 +61,31 @@ const REGENERATE_COMMAND = "pnpm -F @raven/backend-ts v1:contract --regenerate";
 
 const { values: args } = parseArgs({
   options: {
+    help: { short: "h", type: "boolean", default: false },
     regenerate: { type: "boolean", default: false },
     base: { type: "string" },
   },
 });
+
+if (args.help) {
+  log(`Usage: pnpm v1:contract [--regenerate | --base <file>]
+
+Keeps api-v1/README.md's endpoint tables and api-v1/openapi.stable.json in
+step with the v1 routes' \`stability\`, and checks that stable operations only
+change compatibly.
+
+With no options, compares the routes with both files, reporting breaking
+changes to stable operations and stale files. Writes nothing.
+
+Options:
+  --regenerate   Rewrite both files.
+  --base <file>  Only report breaking changes against <file> (a base
+                 branch's openapi.stable.json). Writes nothing.
+  -h, --help     Show this help.
+
+Breaking changes are checked with oasdiff when it's installed (required in CI).`);
+  process.exit(0);
+}
 
 if (args.regenerate && args.base !== undefined) {
   fail(["--regenerate and --base can't be combined."]);
