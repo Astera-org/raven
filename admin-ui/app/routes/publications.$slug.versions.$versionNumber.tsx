@@ -1,6 +1,7 @@
 import type { AdminPublicationResponse } from "@raven/backend-ts/types";
 import { useLayoutEffect, useRef } from "react";
 import { Link, matchPath, useNavigation } from "react-router";
+import CopyableValue from "~/components/CopyableValue";
 import {
   AuthorsTable,
   DoiStat,
@@ -254,10 +255,22 @@ export default function PublicationVersionPage({
           <PageHeader.Title
             title={publication.title || "Untitled"}
             subtitle={
-              <span className="text-caption-20 font-mono text-carbon-400">
-                {publication.slug} · v{publication.versionNumber}
-                {publication.importDocumentFormat &&
-                  ` · ${publication.importDocumentFormat}`}
+              <span className="text-caption-20 flex flex-wrap items-center gap-x-2 font-mono text-carbon-400">
+                <span>
+                  {publication.slug} · v{publication.versionNumber}
+                  {listedVersion && (
+                    <>
+                      <span aria-hidden> · </span>
+                      <CopyableValue
+                        value={listedVersion.id}
+                        label={listedVersion.id}
+                        copyLabel="Copy version id"
+                      />
+                    </>
+                  )}
+                  {publication.importDocumentFormat &&
+                    ` · ${publication.importDocumentFormat}`}
+                </span>
               </span>
             }
           />

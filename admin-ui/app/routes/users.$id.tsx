@@ -9,11 +9,11 @@ import { Link, useLocation } from "react-router";
 import { toast } from "sonner";
 import { ApiError, unwrap } from "~/api/api-error";
 import { apiV1 } from "~/api/hono-client";
+import CopyableValue from "~/components/CopyableValue";
 import EditUserPanel from "~/components/EditUserPanel";
 import SiteAdminOnly from "~/components/SiteAdminOnly";
 import Avatar from "~/components/stacks-ui/Avatar";
 import Badge from "~/components/stacks-ui/Badge";
-import CopyButton from "~/components/stacks-ui/CopyButton";
 import DataTableHeader from "~/components/stacks-ui/DataTableHeader";
 import DataTableRow from "~/components/stacks-ui/DataTableRow";
 import PublicationStatusBadge from "~/components/stacks-ui/PublicationStatusBadge";
@@ -95,33 +95,6 @@ export async function clientLoader({
 // ---------- sub-components ----------
 
 // -- UserHeader --
-
-function CopyableValue({
-  value,
-  label,
-  copyLabel,
-}: {
-  value: string;
-  label: string;
-  copyLabel: string;
-}) {
-  return (
-    <span className="inline-flex items-center gap-1 wrap-anywhere">
-      {label}
-      <CopyButton
-        text={value}
-        size="sm"
-        intent="secondary"
-        pill={false}
-        className="size-6 shrink-0 border-transparent px-0 text-carbon-400 hover:bg-carbon-100 hover:text-foreground"
-        aria-label={copyLabel}
-        title={copyLabel}
-      >
-        {null}
-      </CopyButton>
-    </span>
-  );
-}
 
 function UserHeader({
   user,

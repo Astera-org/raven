@@ -1,6 +1,7 @@
 import type { AdminPublicationResponse } from "@raven/backend-ts/types";
 import { Fragment, useRef, useState } from "react";
 import { Link, useRevalidator } from "react-router";
+import CopyableValue from "~/components/CopyableValue";
 import EditPublicationJsonDialog, {
   type EditableJsonField,
 } from "~/components/EditPublicationJsonDialog";
@@ -162,9 +163,22 @@ export default function PublicationDetailPage({
           <PageHeader.Title
             title={publication.title || "Untitled"}
             subtitle={
-              <span className="text-caption-20 font-mono text-carbon-400">
-                {publication.slug} · {versionCount}{" "}
-                {versionCount === 1 ? "version" : "versions"}
+              <span className="text-caption-20 flex flex-wrap items-center gap-x-2 font-mono text-carbon-400">
+                <span>
+                  <CopyableValue
+                    value={publication.slug}
+                    label={`${publication.slug}`}
+                    copyLabel="Copy slug"
+                  />
+                  <span aria-hidden> · </span>
+                  <CopyableValue
+                    value={publication.id}
+                    label={publication.id}
+                    copyLabel="Copy publication id"
+                  />
+                  <span aria-hidden> · </span>
+                  {versionCount} {versionCount === 1 ? "version" : "versions"}
+                </span>
               </span>
             }
           />
