@@ -99,7 +99,14 @@ async function sendEmail(opts: SendEmailOptions): Promise<boolean> {
   }
 
   if (!isMailConfigured()) {
-    logger.warn({ formData }, "Email service not configured. Skipping send");
+    // The form can hold recipients' addresses and sign-in or unsubscribe
+    // links, so only its shape is logged when scrubbing.
+    logger.warn(
+      getConfig().LOG_SCRUB_SENSITIVE
+        ? { subject: opts.subject, recipients: to.length }
+        : { formData },
+      "Email service not configured. Skipping send"
+    );
     return false;
   }
 

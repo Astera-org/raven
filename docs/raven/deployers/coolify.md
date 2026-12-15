@@ -21,4 +21,6 @@ For the backend:
 
 For the admin UI, use `/admin-ui/Dockerfile` and the admin domain.
 
+To collect logs, traces and metrics, add Coolify's one-click OpenObserve service on the same server and point the backend at it, as in [Example: OpenObserve](#deployers:openobserve).
+
 Keep the database off the public internet, and connect to it over an SSH tunnel.

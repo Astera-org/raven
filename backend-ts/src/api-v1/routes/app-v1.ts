@@ -1,5 +1,6 @@
 import { getConfig } from "#src/config.js";
 import { apiDocs } from "#src/lib/api-docs.js";
+import { logger } from "#src/lib/logger.js";
 import { createFilesRouter } from "#src/lib/shared-routes/files.js";
 import type { AppEnv } from "#src/types/hono.js";
 import { apiOrigin } from "#v1/lib/api-origin.js";
@@ -47,7 +48,7 @@ export function createV1App() {
         err.status
       );
     }
-    c.var.logger.error({ err }, "Unhandled error");
+    logger.error({ err }, "Unhandled error");
     return c.json(
       applicationError({ root: { message: "Internal server error" } }),
       500

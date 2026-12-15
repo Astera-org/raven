@@ -4,11 +4,9 @@ import {
 } from "#src/lib/middleware/auth-context.js";
 import { type JsonErrorsContext } from "#src/lib/middleware/json-error.js";
 import { type JsonValidationErrorsContext } from "#src/lib/middleware/validation-errors.js";
-import { type Logger } from "pino";
 
 export type BaseAppEnv = {
-  Variables: { logger: Logger } & JsonErrorsContext &
-    JsonValidationErrorsContext;
+  Variables: JsonErrorsContext & JsonValidationErrorsContext;
 };
 
 export type AppEnv = {

@@ -5,6 +5,7 @@ import {
   hasDataCiteCredentials,
 } from "#src/lib/datacite/client.js";
 import { DataciteRequestError } from "#src/lib/errors/datacite-request-error.js";
+import { logger } from "#src/lib/logger.js";
 import { canonicalDoiUrl } from "#src/lib/reference-url.js";
 import { makeRepositories } from "#v1/db-repositories/index.js";
 import { apiOrigin } from "#v1/lib/api-origin.js";
@@ -142,7 +143,7 @@ export async function getPublicationDoiHandler(
         );
       }
       if (!(e instanceof DataciteRequestError)) throw e;
-      c.var.logger.error(
+      logger.error(
         { err: e, publicationId: publication.id },
         "DataCite GET failed"
       );

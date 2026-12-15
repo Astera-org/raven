@@ -1,6 +1,7 @@
 import { applicationError } from "#v1/lib/route-responses/error-content.js";
 import { createV1App } from "#v1/routes/app-v1.js";
 import { Hono, type Context } from "hono";
+import { contextStorage } from "hono/context-storage";
 import { cors } from "hono/cors";
 import { createV0App } from "./api-v0/index.js";
 import { ADMIN_UI_CLIENT_HEADER } from "./lib/admin-ui-session.js";
@@ -9,6 +10,11 @@ import { getHandlerAuth } from "./lib/auth.js";
 import { logger } from "./lib/logger.js";
 import { authMiddleware } from "./lib/middleware/auth-context.js";
 import { jsonErrorsMiddleware } from "./lib/middleware/json-error.js";
+import {
+  requestSpan,
+  TRACE_ID_HEADER,
+  traceIdHeader,
+} from "./lib/middleware/request-tracing.js";
 import {
   requireTrustedOrigin,
   trustedOrigins,
@@ -19,19 +25,21 @@ import { type AppEnv } from "./types/hono.js";
 export function createApp() {
   const app = new Hono<AppEnv>();
 
+  // First, so every later middleware, route and error handler runs inside the
+  // request's span.
+  app.use("*", requestSpan());
+  // Lets the logger read the signed-in user from anywhere in the request.
+  app.use("*", contextStorage());
+  app.use("*", traceIdHeader);
+
   app.use("*", jsonErrorsMiddleware);
   app.use("*", jsonValidationErrorsMiddleware);
-
-  app.use("*", (c, next) => {
-    c.set("logger", logger);
-    return next();
-  });
 
   app.use("*", async (c, next) => {
     const start = Date.now();
     try {
       await next();
-      c.var.logger.info(
+      logger.info(
         {
           method: c.req.method,
           path: c.req.path,
@@ -41,12 +49,12 @@ export function createApp() {
         "HTTP request"
       );
     } catch (error) {
-      c.var.logger.error(
+      logger.error(
         {
           method: c.req.method,
           path: c.req.path,
           status: 500,
-          error,
+          err: error,
           ms: Date.now() - start,
         },
         "HTTP request"
@@ -55,7 +63,7 @@ export function createApp() {
   });
 
   app.onError((err, c) => {
-    c.var.logger.error({ err }, "Unhandled error");
+    logger.error({ err }, "Unhandled error");
     return c.var.jsonErrors({ server: ["Internal server error"] }, 500);
   });
 
@@ -100,6 +108,8 @@ export function createApp() {
       ],
       // PATCH is v1's standard partial-update verb (see routes/v1/*).
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      // So frontends can show the trace ID when a request fails.
+      exposeHeaders: [TRACE_ID_HEADER],
       credentials: true,
     })
   );

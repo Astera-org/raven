@@ -1,5 +1,5 @@
 import { DriveAccess } from "#src/lib/google/drive-api.js";
-import { logger } from "#src/lib/logger.js";
+import { logger, urlForLog } from "#src/lib/logger.js";
 import { type Repositories } from "#v1/db-repositories/index.js";
 import {
   type FigureType,
@@ -52,7 +52,7 @@ export async function transferUrlMedia({
   try {
     upstreamVersion = await _fetchVersionId(url, driveAccess);
   } catch (e) {
-    logger.warn(`Failed to fetch version id for ${url}: ${e}`);
+    logger.warn({ url: urlForLog(url), err: e }, "Failed to fetch version id");
   }
 
   const keySuffix = upstreamVersion

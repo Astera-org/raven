@@ -101,6 +101,33 @@ services:
         aws s3api put-bucket-cors --bucket raven-dev-media \
           --cors-configuration '{"CORSRules": [{"AllowedOrigins": ["*"], "AllowedMethods": ["GET", "HEAD", "PUT"], "AllowedHeaders": ["*"], "ExposeHeaders": ["ETag"]}]}'
 
+  # Receives the backend's logs, traces and metrics over OTLP/HTTP and shows
+  # them, standing in for the one-click OpenObserve service on Coolify.
+  # Its web UI is at http://localhost:5080. The root user below is created only
+  # on first start, with an empty volume; changing it later has no effect.
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v1.1.2
+    restart: unless-stopped
+    volumes:
+      - openobserve-raven-data:/data
+    environment:
+      ZO_DATA_DIR: /data
+      # Do not use these credentials in production! The password needs a
+      # lowercase and an uppercase letter, a digit and a symbol.
+      ZO_ROOT_USER_EMAIL: "admin@raven.local"
+      ZO_ROOT_USER_PASSWORD: "Raven-dev-password#1"
+      # Don't send OpenObserve anonymous usage statistics
+      ZO_TELEMETRY: "false"
+    ports:
+      - "5080:5080" # Web UI and OTLP/HTTP ingest
+    healthcheck:
+      # The image has no shell or curl, so the binary checks itself
+      test: ["CMD", "/openobserve", "node", "status"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
   backend:
     build:
       context: ../../
@@ -125,6 +152,11 @@ services:
       PG_DATABASE_URI: "postgres://raven:raven_dev_password@pg:5432/raven" # trufflehog:ignore
       GENERATE_DB_FROM_SCRATCH: "true"
       LOG_TO_FILE: "true"
+      # Sends logs, traces and metrics to the openobserve service. The header is
+      # HTTP Basic auth for its root user, base64 of
+      # "admin@raven.local:Raven-dev-password#1".
+      OTLP_ENDPOINT: "http://openobserve:5080/api/default"
+      OTLP_HEADERS: "Authorization=Basic YWRtaW5AcmF2ZW4ubG9jYWw6UmF2ZW4tZGV2LXBhc3N3b3JkIzE=" # trufflehog:ignore
       # Bootstraps a SITE_ADMIN user and a default org (that can host
       # publications) on startup. Safe to leave set across restarts —
       # seed-admin.js skips creation once they already exist.
@@ -171,6 +203,7 @@ volumes:
   pg-raven-data:
   garage-raven-meta:
   garage-raven-data:
+  openobserve-raven-data:
 
 configs:
   garage-config:

@@ -1,4 +1,5 @@
 import { getConfig } from "#src/config.js";
+import { logger } from "#src/lib/logger.js";
 import { getS3PresigningClient } from "#src/lib/media/s3-client.js";
 import { getS3PublicUrl } from "#src/lib/media/s3-public-url.js";
 import { emptyToNull } from "#src/lib/utils/string.js";
@@ -227,9 +228,8 @@ app.post("/publication/:publication_id", async (c) => {
     sql`INSERT INTO comments (publication_id_int, version_id_int, user_id_int, body, parent_id_int, anchor_text, pre_text, post_text, id, publication_id, version_id, user_id, parent_id) VALUES (${pubId}, ${versionId ?? null}, ${userId}, ${commentBody}, ${parentId ?? null}, ${anchorText || null}, ${preText || null}, ${postText || null}, ULID(), ${pubUlid}, ${versionUlid}, ${userUlid}, ${parentUlid})`
   );
 
-  const log = c.var.logger;
   newComment(commentId, pubId).catch((e) =>
-    log.error(
+    logger.error(
       { err: e, commentId, pubId },
       "Failed to send comment notifications"
     )
@@ -293,7 +293,7 @@ app.get("/upload-url", async (c) => {
     const publicUrl = getS3PublicUrl(s3Key);
     return c.json({ upload_url: uploadUrl, public_url: publicUrl });
   } catch (e) {
-    c.var.logger.error({ err: e }, "Failed to generate presigned URL");
+    logger.error({ err: e }, "Failed to generate presigned URL");
     return c.json({ error: "Failed to generate upload URL." }, 500);
   }
 });

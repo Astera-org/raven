@@ -56,6 +56,7 @@ function useConfig(overrides: Partial<Config>) {
     BASE_URL_WEB: "https://web.example",
     BASE_URL_API: "https://api.example/api",
     JWT_SECRET_KEY: "secret",
+    LOG_SCRUB_SENSITIVE: true,
     ...overrides,
   });
 }
@@ -163,8 +164,8 @@ describe("auth emails", () => {
   });
 
   it("are not sent without a Mailgun key", async () => {
-    useConfig({ ENVIRONMENT: "production", MAILGUN_API_KEY: "" });
-    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+    useConfig({ MAILGUN_API_KEY: "" });
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
 
     const sent = await sendVerificationEmail(
       { name: "Alice Author", email: ALICE.email },
@@ -173,5 +174,22 @@ describe("auth emails", () => {
 
     expect(sent).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      { subject: "Verify your email address", recipients: 1 },
+      "Email service not configured. Skipping send"
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("token=abc");
+  });
+
+  it("log the whole message without a Mailgun key when LOG_SCRUB_SENSITIVE is off", async () => {
+    useConfig({ MAILGUN_API_KEY: "", LOG_SCRUB_SENSITIVE: false });
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+
+    await sendVerificationEmail(
+      { name: "Alice Author", email: ALICE.email },
+      "https://api.example/api/auth2/verify-email?token=abc"
+    );
+
+    expect(JSON.stringify(warn.mock.calls)).toContain("token=abc");
   });
 });

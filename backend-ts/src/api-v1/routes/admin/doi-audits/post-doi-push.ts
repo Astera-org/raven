@@ -1,6 +1,7 @@
 import { getConfig } from "#src/config.js";
 import { hasDataCiteCredentials } from "#src/lib/datacite/client.js";
 import { DataciteRequestError } from "#src/lib/errors/datacite-request-error.js";
+import { logger } from "#src/lib/logger.js";
 import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAdminRoute } from "#v1/lib/create-admin-route.js";
 import {
@@ -107,7 +108,7 @@ export async function postDoiPushHandler(
     );
   } catch (e) {
     if (!(e instanceof DataciteRequestError)) throw e;
-    c.var.logger.error({ err: e, doi }, "DataCite GET failed");
+    logger.error({ err: e, doi }, "DataCite GET failed");
     return c.json(
       applicationError({
         datacite: { message: "Could not query DataCite for this DOI" },

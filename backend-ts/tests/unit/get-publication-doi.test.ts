@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getConfig: vi.fn(),
   dataciteRawGet: vi.fn(),
+  logger: { error: vi.fn() },
   repos: {
     publications: { findByIdOrSlug: vi.fn(), canEdit: vi.fn() },
     orgs: { listPotentialOrgsForPublication: vi.fn() },
@@ -27,6 +28,8 @@ vi.mock("#src/lib/datacite/client.js", async (importOriginal) => ({
 vi.mock("#v1/db-repositories/index.js", () => ({
   makeRepositories: () => mocks.repos,
 }));
+
+vi.mock("#src/lib/logger.js", () => ({ logger: mocks.logger }));
 
 const { getPublicationDoiHandler } =
   await import("#v1/routes/publications/get-publication-doi.js");
@@ -49,8 +52,6 @@ const PUBLICATION = {
   doi: "10.83972/pff0-ck46",
 };
 
-const logger = { error: vi.fn() };
-
 function context(expand: string[]) {
   return {
     json: (body: unknown, status: number) => Response.json(body, { status }),
@@ -58,7 +59,7 @@ function context(expand: string[]) {
       valid: (target: "param" | "query") =>
         target === "param" ? { idOrSlug: PUBLICATION.slug } : { expand },
     },
-    var: { user: { id: PUBLICATION.ownerId }, logger },
+    var: { user: { id: PUBLICATION.ownerId } },
   } as unknown as HandlerContext<typeof getPublicationDoiRoute>;
 }
 
@@ -199,7 +200,7 @@ describe("GET /v1/publications/{idOrSlug}/doi", () => {
       type: "application_error",
       errors: { datacite: { message: "Failed to query Datacite" } },
     });
-    expect(logger.error).toHaveBeenCalledWith(
+    expect(mocks.logger.error).toHaveBeenCalledWith(
       { err: error, publicationId: PUBLICATION.id },
       "DataCite GET failed"
     );

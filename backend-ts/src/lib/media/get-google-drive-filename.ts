@@ -6,7 +6,7 @@ import {
 } from "#src/lib/google/drive-api.js";
 import { createGoogleAuthFetch } from "#src/lib/google/google-auth-fetch.js";
 import { getServiceAccountTokenProvider } from "#src/lib/google/service-account.js";
-import { logger } from "#src/lib/logger.js";
+import { logger, urlForLog } from "#src/lib/logger.js";
 
 export class DriveAccessError extends MediaUnavailableError {
   override name = "DriveAccessError";
@@ -91,7 +91,7 @@ async function getFilenameFromApi(
   } catch (e) {
     if (e instanceof DriveAccessError) throw e;
     logger.warn(
-      { fileId, error: e },
+      { fileId, err: e },
       `Failed to get filename from the Drive API`
     );
   }
@@ -155,7 +155,10 @@ async function scrapeFilenameFromPage(
     ) {
       throw e;
     }
-    logger.warn({ pageUrl }, `Failed to get filename from Drive page`);
+    logger.warn(
+      { pageUrl: urlForLog(pageUrl) },
+      `Failed to get filename from Drive page`
+    );
   }
 
   return null;

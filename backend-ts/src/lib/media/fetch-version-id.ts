@@ -5,7 +5,7 @@ import {
 } from "#src/lib/google/drive-api.js";
 import { createGoogleAuthFetch } from "#src/lib/google/google-auth-fetch.js";
 import { getServiceAccountTokenProvider } from "#src/lib/google/service-account.js";
-import { logger } from "#src/lib/logger.js";
+import { logger, urlForLog } from "#src/lib/logger.js";
 import { createHash } from "node:crypto";
 import { _applyDevMediaOriginOverride } from "./apply-dev-media-origin-override.js";
 import { _extractGoogleDriveId } from "./extract-google-drive-id.js";
@@ -60,13 +60,13 @@ async function fetchLastModified(
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
   } catch (e) {
-    logger.warn({ url, error: e }, `HEAD request failed`);
+    logger.warn({ url: urlForLog(url), err: e }, `HEAD request failed`);
     return null;
   }
 
   const lastModified = response.headers.get("Last-Modified");
   if (!lastModified) {
-    logger.warn({ url }, `No Last-Modified in HEAD response`);
+    logger.warn({ url: urlForLog(url) }, `No Last-Modified in HEAD response`);
   }
   return lastModified;
 }
@@ -97,9 +97,15 @@ async function fetchDriveModifiedTime(
         ? body.modifiedTime
         : null;
     if (typeof modifiedTime === "string") return modifiedTime;
-    logger.warn({ url }, `No modifiedTime in Drive API response`);
+    logger.warn(
+      { url: urlForLog(url) },
+      `No modifiedTime in Drive API response`
+    );
   } catch (e) {
-    logger.warn({ url, error: e }, `Drive API metadata request failed`);
+    logger.warn(
+      { url: urlForLog(url), err: e },
+      `Drive API metadata request failed`
+    );
   }
   return null;
 }

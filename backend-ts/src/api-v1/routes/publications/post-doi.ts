@@ -3,6 +3,7 @@ import {
   mintDoisForNewPubDraft,
   updateDraftDois,
 } from "#src/lib/datacite/client.js";
+import { logger } from "#src/lib/logger.js";
 import {
   DoiLockTimeoutError,
   withPublicationDoiLock,
@@ -240,7 +241,7 @@ export async function postDoiHandler(
         409
       );
     }
-    c.var.logger.error({ err: e }, "DOI minting error");
+    logger.error({ err: e }, "DOI minting error");
   }
 
   if (draftGone) {
@@ -253,7 +254,7 @@ export async function postDoiHandler(
   }
 
   if (updateFailed) {
-    c.var.logger.error(
+    logger.error(
       "Server failed to update DOI metadata, are your datacite environment variables set?"
     );
     return c.json(
@@ -265,7 +266,7 @@ export async function postDoiHandler(
   }
 
   if (canonicalDoi === null) {
-    c.var.logger.error(
+    logger.error(
       "DOI not minted, are your datacite environment variables set?"
     );
     return c.json(

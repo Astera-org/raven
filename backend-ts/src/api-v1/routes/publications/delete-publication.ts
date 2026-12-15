@@ -1,4 +1,5 @@
 import { setDoisFindable } from "#src/lib/datacite/client.js";
+import { logger } from "#src/lib/logger.js";
 import { DoiLockTimeoutError } from "#src/lib/publication-doi-lock.js";
 import { makeRepositories } from "#v1/db-repositories/index.js";
 import { createAuthedRoute } from "#v1/lib/create-authed-route.js";
@@ -100,7 +101,7 @@ export async function deletePublicationHandler(
     publishedDois.length > 0 &&
     !(await setDoisFindable(publishedDois, false))
   ) {
-    c.var.logger.error(
+    logger.error(
       { publicationId: pub.id, dois: publishedDois },
       "Failed to hide DOIs for a deleted publication"
     );

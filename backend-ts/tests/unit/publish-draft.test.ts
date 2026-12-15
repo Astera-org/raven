@@ -6,7 +6,6 @@ import {
   DriveAuthUnavailableError,
 } from "#src/lib/media/get-google-drive-filename.js";
 import { uploadBodyMediaToS3 } from "#src/lib/media/upload-body-media-to-s3.js";
-import type pino from "pino";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   SERVICE_ACCOUNT_EMAIL,
@@ -61,6 +60,9 @@ vi.mock("#v1/lib/notifications-logic.js", () => ({
 }));
 vi.mock("#src/lib/datacite/client.js", () => ({}));
 vi.mock("#src/lib/publication-doi-lock.js", () => ({}));
+vi.mock("#src/lib/logger.js", () => ({
+  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+}));
 
 const { publishDraft } =
   await import("#v1/routes/publications/helpers/publish-draft.js");
@@ -81,7 +83,6 @@ const publish = () =>
     id: "p1",
     userId: "u1",
     note: null,
-    requestLogger: { error: vi.fn() } as unknown as pino.Logger,
   });
 const publishedCalls = () =>
   repos.versions.update.mock.calls.filter(

@@ -6,14 +6,18 @@ import { closePgDb, initPgDb } from "./db/pg-db.js";
 import { configureLogLevel, logger } from "./lib/logger.js";
 import { initBoss, stopBoss } from "./lib/queue/pg-boss.js";
 import { registerTasks } from "./lib/tasks/register-tasks.js";
+import { initTelemetry, shutdownTelemetry } from "./lib/telemetry.js";
 
 const SHUTDOWN_TIMEOUT_MS = 5000;
-// Leaves room for the DB pools to close before the forced exit.
+// Leaves room for the DB pools to close and telemetry to flush before the
+// forced exit.
 const BOSS_STOP_TIMEOUT_MS = 4000;
+const TELEMETRY_FLUSH_TIMEOUT_MS = 500;
 
 async function main(): Promise<void> {
   initConfig(process.env.RAVEN_CONFIG || undefined);
   configureLogLevel();
+  initTelemetry();
   const cfg = getConfig();
   assertNoPlaceholderSecrets(cfg);
   logger.info(
@@ -55,7 +59,11 @@ async function main(): Promise<void> {
     }, SHUTDOWN_TIMEOUT_MS).unref();
     server.close();
     await stopBoss(BOSS_STOP_TIMEOUT_MS);
-    await Promise.all([closeDb(), closePgDb()]);
+    await Promise.all([
+      closeDb(),
+      closePgDb(),
+      shutdownTelemetry(TELEMETRY_FLUSH_TIMEOUT_MS),
+    ]);
     await new Promise<void>((resolve) => logger.flush(() => resolve()));
     process.exit(0);
   };
@@ -71,7 +79,7 @@ async function main(): Promise<void> {
   process.on("SIGINT", handleSignal);
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   logger.error({ err: e }, "Failed to start server");
   // Not process.exit(1): pino's multistream has no flush(cb), so exiting
   // immediately drops log lines still buffered in the gate streams. Letting
@@ -79,4 +87,5 @@ main().catch((e) => {
   // handles (e.g. a started pg-boss) would otherwise keep the process alive.
   process.exitCode = 1;
   setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS).unref();
+  await shutdownTelemetry(TELEMETRY_FLUSH_TIMEOUT_MS);
 });

@@ -464,7 +464,7 @@ export async function storeReferenceUrls(
     };
   } catch (e) {
     logger.error(
-      { error: e, versionId },
+      { err: e, versionId },
       `Error extracting/storing references for version ${versionId}:`
     );
     throw e;

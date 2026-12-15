@@ -67,6 +67,23 @@ TEST_RECIPIENT_EMAIL_ADDRESS = ""
 # LOG_MAX_SIZE = "50m"
 # Whether to write logs to file; defaults to true in production, false in debug/dev mode
 # LOG_TO_FILE = false
+# Whether to leave values that identify people or grant access out of logs and
+# traces: failed queries' values, URL query strings and skipped emails. On
+# unless SERVER_DEBUG is on, and always on by default in production
+# LOG_SCRUB_SENSITIVE = true
+# The OTLP/HTTP base URL to send logs, traces and metrics to; Raven adds
+# /v1/traces and so on. Unset, nothing is sent. This one is the OpenObserve
+# service in deploy/local's compose files.
+# OTLP_ENDPOINT = "http://localhost:5080/api/default"
+# Headers sent with each export, as key=value pairs separated by commas; values
+# may be URL-encoded. Unset, no headers are sent. This value is HTTP Basic auth
+# for the root user of the OpenObserve in deploy/local's compose files; don't
+# use it anywhere else.
+# OTLP_HEADERS = "Authorization=Basic YWRtaW5AcmF2ZW4ubG9jYWw6UmF2ZW4tZGV2LXBhc3N3b3JkIzE="
+# Which signals to send: any of "traces", "logs" and "metrics"
+# OTLP_SIGNALS = ["traces", "logs", "metrics"]
+# The service name logs, traces and metrics are sent under
+# OTLP_SERVICE_NAME = "raven-backend"
 
 # Largest media file Raven copies to S3, in bytes; each is held in memory
 # MEDIA_MAX_BYTES = 367001600

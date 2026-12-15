@@ -1,5 +1,6 @@
 import { getConfig } from "#src/config.js";
 import { logger } from "#src/lib/logger.js";
+import { W3CTraceContextPropagator } from "@opentelemetry/core";
 import { PgBoss } from "pg-boss";
 
 let _boss: PgBoss | null = null;
@@ -17,6 +18,14 @@ export function getPgBossConfig({
     // Uses a listener rather than 2s polling
     useListenNotify: true,
     application_name: "Raven PG Boss",
+    // A job continues the trace of the request that queued it, so their log
+    // lines share a trace_id. The propagator is passed explicitly because none
+    // is registered globally (see initTelemetry); it stores only the
+    // traceparent, not baggage.
+    openTelemetry: {
+      propagateContext: true,
+      propagator: new W3CTraceContextPropagator(),
+    },
   };
 }
 

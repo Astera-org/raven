@@ -1,4 +1,5 @@
 import { type VersionBibliography } from "#src/db/schema.js";
+import { logger } from "#src/lib/logger.js";
 import { MEDIA_IMPORT_IN_PROGRESS_MESSAGE } from "#src/lib/media/constants.js";
 import { type ValidationIssue } from "#src/lib/middleware/validation-errors.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
@@ -22,7 +23,6 @@ import {
 } from "#v1/types/handler.js";
 import { z } from "@hono/zod-openapi";
 import { type MystFrontmatter } from "@raven/core-import-format";
-import type pino from "pino";
 import {
   getPublicationResponseAndReadiness,
   getReadiness,
@@ -159,7 +159,7 @@ export async function patchDraftHandler(
    * @todo - Make a new draft instead of erroring out.
    */
   if (draftVersion == undefined) {
-    c.var.logger.error("Failed to get draft");
+    logger.error("Failed to get draft");
     return c.json(
       applicationError({
         draft: { message: "Could not find draft for publication" },
@@ -355,14 +355,13 @@ export async function patchDraftHandler(
    * ------------------------------------------------------
    */
 
-  const logger = c.var.logger;
   if ("abstract" in updateBody || "body" in updateBody) {
     // This is a true partial update - updateBody/persistedBody only reflect
     // the field(s) present in this request. Re-extract from the version's
     // full, just-persisted abstract+body rather than the partial values, or
     // the omitted field's references would be wiped out.
     const savedDraft = await repos.versions.findById(draftVersionId);
-    await extractReferences(draftVersion.idInt, savedDraft, logger);
+    await extractReferences(draftVersion.idInt, savedDraft);
   }
 
   /**
@@ -412,8 +411,7 @@ async function extractReferences(
         bibliography: VersionBibliography | null;
         frontmatter: MystFrontmatter | null;
       }
-    | undefined,
-  logger: pino.Logger
+    | undefined
 ) {
   if (version?.abstract || version?.body) {
     await extractAndStoreVersionReferences(versionIdInt, {

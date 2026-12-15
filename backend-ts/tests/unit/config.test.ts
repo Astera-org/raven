@@ -190,6 +190,167 @@ ENVIRONMENT = "test"
   });
 });
 
+describe("OTLP settings", () => {
+  const base = `
+DATABASE_URI = "mysql://raven:raven@localhost:3306/raven"
+BASE_URL_WEB = "https://example.com/"
+BASE_URL_API = "https://api.example.com/api/"
+ENVIRONMENT = "test"
+`;
+
+  function configWith(lines = "") {
+    tempDir = mkdtempSync(join(tmpdir(), "raven-config-"));
+    const configPath = join(tempDir, "raven.toml");
+    writeFileSync(configPath, `${base}${lines}\n`);
+    return initConfig(configPath);
+  }
+
+  it("turns export off and names the service raven-backend when unset", () => {
+    vi.stubEnv("OTLP_ENDPOINT", "");
+    vi.stubEnv("OTLP_SERVICE_NAME", "");
+    const cfg = configWith();
+    expect(cfg.OTLP_ENDPOINT).toBe("");
+    expect(cfg.OTLP_SERVICE_NAME).toBe("raven-backend");
+  });
+
+  it("reads both from TOML", () => {
+    const cfg = configWith(
+      `OTLP_ENDPOINT = "http://collector:4318"\nOTLP_SERVICE_NAME = "stacks-api"`
+    );
+    expect(cfg.OTLP_ENDPOINT).toBe("http://collector:4318");
+    expect(cfg.OTLP_SERVICE_NAME).toBe("stacks-api");
+  });
+
+  it("lets environment variables override TOML", () => {
+    vi.stubEnv("OTLP_ENDPOINT", "https://otel.example.com/otlp");
+    vi.stubEnv("OTLP_SERVICE_NAME", "from-env");
+    const cfg = configWith(`OTLP_SERVICE_NAME = "from-toml"`);
+    expect(cfg.OTLP_ENDPOINT).toBe("https://otel.example.com/otlp");
+    expect(cfg.OTLP_SERVICE_NAME).toBe("from-env");
+  });
+
+  it("drops trailing slashes from the base URL", () => {
+    expect(
+      configWith(`OTLP_ENDPOINT = "http://openobserve:5080/api/default/"`)
+        .OTLP_ENDPOINT
+    ).toBe("http://openobserve:5080/api/default");
+  });
+
+  it.each(["traces", "logs", "metrics"])(
+    "warns and drops a /v1/%s left on the end",
+    (signal) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(
+        configWith(`OTLP_ENDPOINT = "http://collector:4318/v1/${signal}/"`)
+          .OTLP_ENDPOINT
+      ).toBe("http://collector:4318");
+      expect(warn).toHaveBeenCalledWith(
+        "OTLP_ENDPOINT is a base URL, so the /v1/... at its end is ignored; the server adds it."
+      );
+    }
+  );
+
+  it("sends all signals unless OTLP_SIGNALS narrows them", () => {
+    vi.stubEnv("OTLP_SIGNALS", "");
+    expect(configWith().OTLP_SIGNALS).toEqual(["traces", "logs", "metrics"]);
+    vi.unstubAllEnvs();
+
+    expect(
+      configWith(`OTLP_SIGNALS = ["traces", "Logs"]`).OTLP_SIGNALS
+    ).toEqual(["traces", "logs"]);
+
+    vi.stubEnv("OTLP_SIGNALS", "metrics, traces");
+    expect(configWith().OTLP_SIGNALS).toEqual(["metrics", "traces"]);
+  });
+
+  it("warns about and ignores signals it doesn't know, and repeats", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(
+      configWith(`OTLP_SIGNALS = ["traces", "spans", "traces"]`).OTLP_SIGNALS
+    ).toEqual(["traces"]);
+    expect(warn).toHaveBeenCalledWith(
+      "OTLP_SIGNALS takes traces, logs and metrics; ignoring spans."
+    );
+  });
+
+  it("reads exporter headers, plain or URL-encoded", () => {
+    vi.stubEnv("OTLP_HEADERS", "");
+    expect(configWith().OTLP_HEADERS).toEqual({});
+    vi.unstubAllEnvs();
+
+    const cfg = configWith(
+      `OTLP_HEADERS = "Authorization=Basic%20YWRtaW46cGFzcw==, stream-name=raven"`
+    );
+    expect(cfg.OTLP_HEADERS).toEqual({
+      Authorization: "Basic YWRtaW46cGFzcw==",
+      "stream-name": "raven",
+    });
+  });
+
+  it("warns without echoing the value and skips header entries it can't read", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const cfg = configWith(
+      `OTLP_HEADERS = "Authorization=Basic c2VjcmV0,not-a-pair"`
+    );
+
+    expect(cfg.OTLP_HEADERS).toEqual({
+      Authorization: "Basic c2VjcmV0",
+    });
+    expect(warn).toHaveBeenCalledWith(
+      "OTLP_HEADERS has entries that aren't key=value pairs; ignoring them."
+    );
+  });
+
+  it.each(['"collector:4318"', '"ftp://collector/v1/traces"', '"not a url"'])(
+    "warns without echoing the value and turns export off for %s",
+    (value) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(configWith(`OTLP_ENDPOINT = ${value}`).OTLP_ENDPOINT).toBe("");
+      expect(warn).toHaveBeenCalledWith(
+        "OTLP_ENDPOINT must be an http or https URL; ignoring it."
+      );
+    }
+  );
+});
+
+describe("LOG_SCRUB_SENSITIVE", () => {
+  function configWith(lines: string) {
+    tempDir = mkdtempSync(join(tmpdir(), "raven-config-"));
+    const configPath = join(tempDir, "raven.toml");
+    writeFileSync(
+      configPath,
+      `DATABASE_URI = "mysql://raven:raven@localhost:3306/raven"\n${lines}\n`
+    );
+    return initConfig(configPath);
+  }
+
+  it.each([
+    ["staging", false, true],
+    ["development", true, false],
+    ["production", false, true],
+    // A debug flag left on in production mustn't turn the scrub off.
+    ["production", true, true],
+  ])(
+    "with ENVIRONMENT %s and SERVER_DEBUG %s, defaults to %s",
+    (environment, debug, expected) => {
+      const cfg = configWith(
+        `ENVIRONMENT = "${environment}"\nSERVER_DEBUG = ${debug}`
+      );
+      expect(cfg.LOG_SCRUB_SENSITIVE).toBe(expected);
+    }
+  );
+
+  it.each([
+    ["off in staging", "staging", false, false],
+    ["on in development", "development", true, true],
+  ])("can be turned %s", (_, environment, debug, value) => {
+    const cfg = configWith(
+      `ENVIRONMENT = "${environment}"\nSERVER_DEBUG = ${debug}\nLOG_SCRUB_SENSITIVE = ${value}`
+    );
+    expect(cfg.LOG_SCRUB_SENSITIVE).toBe(value);
+  });
+});
+
 describe("assertNoPlaceholderSecrets", () => {
   const realSecrets = {
     JWT_SECRET_KEY: "real-jwt-secret",

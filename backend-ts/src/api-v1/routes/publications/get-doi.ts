@@ -1,5 +1,6 @@
 import { dataciteRawGet } from "#src/lib/datacite/client.js";
 import { DataciteRequestError } from "#src/lib/errors/datacite-request-error.js";
+import { logger } from "#src/lib/logger.js";
 import { type DoiAttributes } from "#src/types/datacite.js";
 
 import { makeRepositories } from "#v1/db-repositories/index.js";
@@ -97,7 +98,7 @@ export async function getDoiHandler(
     doi = await dataciteRawGet(publicationRow.doi);
   } catch (e) {
     if (!(e instanceof DataciteRequestError)) throw e;
-    c.var.logger.error({ err: e, publicationId: id }, "DataCite GET failed");
+    logger.error({ err: e, publicationId: id }, "DataCite GET failed");
     return c.json(
       applicationError({ datacite: { message: "Failed to query Datacite" } }),
       502

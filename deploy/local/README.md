@@ -9,6 +9,7 @@ Running `docker compose up -d --build --wait` in this folder will bring up a ful
 - You can access the API at port 7001
 - You can access the admin UI at port 3003 (served behind an nginx proxy)
 - You can point a frontend deployment of The Stacks against this backend
+- You can see the backend's logs, traces and metrics in OpenObserve at port 5080, signing in with the `openobserve` root user in `docker-compose.yml`
 
 A site admin is automatically created for this deployment with the credentials defined in `docker-compose.yml`. Using those credentials, you can log in and create a new pub. You can also log into the admin UI.
 
@@ -29,6 +30,8 @@ To run against the dev services, in `backend-ts`, run
 ```
 pnpm run dev
 ```
+
+The dev services include OpenObserve, which collects logs, traces and metrics. To send the backend's data there, uncomment `OTLP_ENDPOINT` and `OTLP_HEADERS` in `backend-ts/raven.toml`. Then open http://localhost:5080, sign in with the `openobserve` root user in `docker-compose.dev.yml`, and look under Logs, Traces or Metrics.
 
 To shut everything down, run
 

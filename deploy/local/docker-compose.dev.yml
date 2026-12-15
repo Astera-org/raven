@@ -109,6 +109,34 @@ services:
         aws s3api put-bucket-cors --bucket raven-dev-media \
           --cors-configuration '{"CORSRules": [{"AllowedOrigins": ["*"], "AllowedMethods": ["GET", "HEAD", "PUT"], "AllowedHeaders": ["*"], "ExposeHeaders": ["ETag"]}]}'
 
+  # Receives logs, traces and metrics over OTLP/HTTP from a backend running on
+  # the host, when raven.toml's OTLP_* settings point here (see
+  # raven.example.toml).
+  # Its web UI is at http://localhost:5080. The root user below is created only
+  # on first start, with an empty volume; changing it later has no effect.
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v1.1.2
+    restart: unless-stopped
+    volumes:
+      - openobserve-dev-data:/data
+    environment:
+      ZO_DATA_DIR: /data
+      # Do not use these credentials in production! The password needs a
+      # lowercase and an uppercase letter, a digit and a symbol.
+      ZO_ROOT_USER_EMAIL: "admin@raven.local"
+      ZO_ROOT_USER_PASSWORD: "Raven-dev-password#1"
+      # Don't send OpenObserve anonymous usage statistics
+      ZO_TELEMETRY: "false"
+    ports:
+      - "5080:5080" # Web UI and OTLP/HTTP ingest
+    healthcheck:
+      # The image has no shell or curl, so the binary checks itself
+      test: ["CMD", "/openobserve", "node", "status"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
 configs:
   garage-config:
     content: |
@@ -138,3 +166,4 @@ volumes:
   pg-dev-data:
   garage-meta:
   garage-data:
+  openobserve-dev-data:

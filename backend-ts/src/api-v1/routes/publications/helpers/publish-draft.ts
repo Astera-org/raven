@@ -26,7 +26,6 @@ import { type AccessOption } from "#v1/lib/route-responses/access-option.js";
 import { type PublishedVersionResponse } from "#v1/routes/publications/route-responses/published-version.js";
 import { z } from "@hono/zod-openapi";
 import { containsMediaRef } from "@raven/core-import-format";
-import type pino from "pino";
 import { getReadiness } from "./get-readiness.js";
 import { triggerPdfGeneration } from "./trigger-pdf-generation.js";
 
@@ -68,12 +67,10 @@ export async function publishDraft({
   id,
   userId,
   note,
-  requestLogger,
 }: {
   id: string;
   userId: string;
   note: string | null | undefined;
-  requestLogger: pino.Logger;
 }): Promise<PublishDraftResult> {
   const repos = makeRepositories();
   const publication = await repos.publications.findById(id);
@@ -169,7 +166,7 @@ export async function publishDraft({
           repos,
         })) ?? uploadedBody;
     } catch (e) {
-      requestLogger.error({ err: e }, "Media upload failed");
+      logger.error({ err: e }, "Media upload failed");
       const message = e instanceof Error ? e.message : String(e);
       if (!permanentMediaImportFailure(e)) {
         return {
@@ -302,12 +299,12 @@ export async function publishDraft({
       });
     } catch (e) {
       if (e instanceof DoiLockTimeoutError) {
-        requestLogger.error(
+        logger.error(
           { err: e },
           "DOI mint lock timed out; skipping DOI minting for this publish"
         );
       } else {
-        requestLogger.error({ err: e }, "DOI minting error");
+        logger.error({ err: e }, "DOI minting error");
       }
     }
   }
@@ -323,7 +320,7 @@ export async function publishDraft({
       ).filter((doi) => doi !== versionDoi),
     ];
     if (hiddenDois.length > 0 && !(await setDoisFindable(hiddenDois, true))) {
-      requestLogger.error(
+      logger.error(
         { publicationId: publication.id, dois: hiddenDois },
         "Failed to make DOIs findable for a republished publication"
       );
@@ -337,7 +334,7 @@ export async function publishDraft({
     bibliography: version.bibliography,
     frontmatter: version.frontmatter,
   }).catch((e) =>
-    requestLogger.error({ err: e }, "Failed to extract and store references")
+    logger.error({ err: e }, "Failed to extract and store references")
   );
   // MyST versions get no PDF (see the initial-myst-support skill).
   if (!isMystContent(version.importDocumentFormat)) {

@@ -13,7 +13,7 @@ import {
 } from "#src/lib/google/drive-api.js";
 import { createGoogleAuthFetch } from "#src/lib/google/google-auth-fetch.js";
 import { getServiceAccountTokenProvider } from "#src/lib/google/service-account.js";
-import { logger } from "#src/lib/logger.js";
+import { logger, urlForLog } from "#src/lib/logger.js";
 import { _applyDevMediaOriginOverride } from "./apply-dev-media-origin-override.js";
 import { _downloadBase64Image } from "./download-base64-image.js";
 import { _extractGoogleDriveId } from "./extract-google-drive-id.js";
@@ -113,7 +113,7 @@ export async function _downloadMedia(
         }
       );
     } catch (e) {
-      logger.error({ url, error: e }, `Failed to download media`);
+      logger.error({ url: urlForLog(url), err: e }, `Failed to download media`);
       throw new Error(
         `Failed to download ${url}. The server could not be reached.`,
         { cause: e }
@@ -122,7 +122,7 @@ export async function _downloadMedia(
 
     if (!response.ok) {
       logger.error(
-        { url, status: response.status },
+        { url: urlForLog(url), status: response.status },
         `Failed to download media`
       );
       if (viaApi && driveAccess) {
@@ -238,7 +238,7 @@ export async function _downloadMedia(
       buffer = await readBodyWithLimit(response, maxBytes, url, controller);
     } catch (e) {
       if (e instanceof MediaTooLargeError) throw e;
-      logger.error({ url, error: e }, `Failed to read media`);
+      logger.error({ url: urlForLog(url), err: e }, `Failed to read media`);
       throw new Error(
         `Failed to download ${url}. The download timed out or was interrupted; very large files may need to be compressed or hosted elsewhere.`,
         { cause: e }

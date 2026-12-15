@@ -2,6 +2,7 @@ import { getConfig } from "#src/config.js";
 import { type VersionBibliography } from "#src/db/schema.js";
 import { parseBibliography } from "#src/lib/bibliography/parse-bibliography.js";
 import { isMystContent } from "#src/lib/importers/document-formats.js";
+import { logger } from "#src/lib/logger.js";
 import { mystBuildWarnings } from "#src/lib/myst/build-warnings.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
 import { isLockConflictError } from "#src/lib/utils/db-errors.js";
@@ -285,7 +286,7 @@ export async function putDraftBibliographyHandler(
     bibliography,
     frontmatter: draft.frontmatter,
   }).catch((e) =>
-    c.var.logger.error({ err: e }, "Failed to extract and store references")
+    logger.error({ err: e }, "Failed to extract and store references")
   );
   // Which citations resolve can change with the bibliography alone, so the
   // draft's AST is checked as a content push checks it. A draft that isn't

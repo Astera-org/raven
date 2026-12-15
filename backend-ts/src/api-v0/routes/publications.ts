@@ -656,7 +656,7 @@ app.post("/", async (c) => {
             tx
           );
         } catch (e) {
-          c.var.logger.error({ err: e }, "Media upload failed");
+          logger.error({ err: e }, "Media upload failed");
           throw new PutSlugTxError(400, String(e), { cause: e });
         }
       }
@@ -671,12 +671,11 @@ app.post("/", async (c) => {
     throw e;
   }
 
-  const log = c.var.logger;
   extractAndStoreReferencesFast(
     versionId,
     `${abstract ?? ""}\n${uploadedBody ?? ""}`
   ).catch((e) =>
-    log.error({ err: e }, "Failed to extract and store references")
+    logger.error({ err: e }, "Failed to extract and store references")
   );
 
   return c.json(
@@ -966,7 +965,7 @@ app.post("/:slug/draft", async (c) => {
     if (e instanceof Error && e.message.startsWith("No version ")) {
       return c.json({ error: "Latest version not found" }, 404);
     }
-    c.var.logger.error({ err: e }, "Failed to get/create draft");
+    logger.error({ err: e }, "Failed to get/create draft");
     return c.json({ error: "Draft could not be created" }, 500);
   }
 
@@ -1054,7 +1053,7 @@ app.post("/:slug/publish", async (c) => {
         repos: makeRepositories(),
       })) ?? uploadedBody;
   } catch (e) {
-    c.var.logger.error({ err: e }, "Media upload failed");
+    logger.error({ err: e }, "Media upload failed");
     return c.json({ error: String(e) }, 400);
   }
 
@@ -1087,7 +1086,6 @@ app.post("/:slug/publish", async (c) => {
   let canonicalDoi = pubRow["doi"] as string | null;
   let versionDoi = existingVersionDoi;
 
-  const log = c.var.logger;
   const {
     format: versionFormat,
     bibliography,
@@ -1102,7 +1100,7 @@ app.post("/:slug/publish", async (c) => {
       body: uploadedBody,
     });
   } catch (e) {
-    log.error({ err: e }, "Failed to extract and store references");
+    logger.error({ err: e }, "Failed to extract and store references");
   }
 
   if (await isDoiMintingEnabled(publicationId)) {
@@ -1192,14 +1190,14 @@ app.post("/:slug/publish", async (c) => {
         }
       }
     } catch (e) {
-      c.var.logger.error({ err: e }, "DOI minting error");
+      logger.error({ err: e }, "DOI minting error");
     }
   }
 
   // MyST versions get no PDF (see the initial-myst-support skill).
   if (!isMystContent(versionFormat)) triggerPdfGeneration(slug, versionNumber);
   newPublication(publicationId, versionId, title).catch((e) =>
-    log.error({ err: e }, "Failed to send new publication notifications")
+    logger.error({ err: e }, "Failed to send new publication notifications")
   );
 
   return c.json({
@@ -1504,7 +1502,7 @@ app.put("/:slug", async (c) => {
           tx
         );
       } catch (e) {
-        c.var.logger.error({ err: e }, "Failed to get/create draft");
+        logger.error({ err: e }, "Failed to get/create draft");
         throw new PutSlugTxError(500, "Draft could not be created", {
           cause: e,
         });
@@ -1525,7 +1523,7 @@ app.put("/:slug", async (c) => {
               repos: makeRepositories().withTx(tx),
             })) ?? uploadedBody;
         } catch (e) {
-          c.var.logger.error({ err: e }, "Media upload failed");
+          logger.error({ err: e }, "Media upload failed");
           throw new PutSlugTxError(400, String(e), { cause: e });
         }
       }
@@ -1576,7 +1574,7 @@ app.put("/:slug", async (c) => {
         db
       );
     } catch (e) {
-      c.var.logger.error({ err: e }, "DOI update error");
+      logger.error({ err: e }, "DOI update error");
       return c.json(
         { error: "Failed to update DOI (it may be a duplicate)" },
         400
@@ -1590,7 +1588,7 @@ app.put("/:slug", async (c) => {
         db
       );
     } catch (e) {
-      c.var.logger.error({ err: e }, "Slug update error");
+      logger.error({ err: e }, "Slug update error");
       return c.json(
         { error: "Failed to update slug (it may be a duplicate)" },
         400
@@ -1599,13 +1597,12 @@ app.put("/:slug", async (c) => {
   }
 
   if (abstract != null || bodyText != null) {
-    const log = c.var.logger;
     extractAndStoreVersionReferences(draftVersionId, {
       ...(await getVersionReferenceInput(draftVersionId, db)),
       abstract,
       body: uploadedBody,
     }).catch((e) =>
-      log.error({ err: e }, "Failed to extract and store references")
+      logger.error({ err: e }, "Failed to extract and store references")
     );
   }
 
@@ -1684,7 +1681,7 @@ app.put("/:slug", async (c) => {
         }
       }
     } catch (e) {
-      c.var.logger.error({ err: e }, "Draft DOI minting error");
+      logger.error({ err: e }, "Draft DOI minting error");
     }
   }
 

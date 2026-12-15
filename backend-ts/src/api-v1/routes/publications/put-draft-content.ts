@@ -1,6 +1,7 @@
 import { type Publication } from "#src/db/schema.js";
 import { createVersionImport } from "#src/lib/importers/create-version-import.js";
 import { runMystmdImport } from "#src/lib/importers/run-mystmd-import.js";
+import { logger } from "#src/lib/logger.js";
 import { type ValidationIssue } from "#src/lib/middleware/validation-errors.js";
 import { mystBuildWarnings } from "#src/lib/myst/build-warnings.js";
 import { extractAndStoreVersionReferences } from "#src/lib/references.js";
@@ -363,7 +364,7 @@ export async function putDraftContentHandler(
     bibliography: draft.bibliography,
     frontmatter: version.frontmatter,
   }).catch((e) =>
-    c.var.logger.error({ err: e }, "Failed to extract and store references")
+    logger.error({ err: e }, "Failed to extract and store references")
   );
   warnings.push(
     ...mystBuildWarnings({

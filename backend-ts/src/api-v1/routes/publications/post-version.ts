@@ -83,7 +83,6 @@ export async function postVersionHandler(
     id: c.req.valid("param").id,
     userId: user.id,
     note: c.req.valid("json")?.note,
-    requestLogger: c.var.logger,
   });
   if (result.status === "invalid") {
     return c.var.validationErrors(result.issues);

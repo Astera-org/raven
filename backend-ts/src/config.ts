@@ -1,3 +1,4 @@
+import { parseKeyPairsIntoRecord } from "@opentelemetry/core";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "smol-toml";
@@ -64,6 +65,11 @@ export interface Config {
   LOG_ROTATION: string;
   LOG_MAX_SIZE: string;
   LOG_TO_FILE: boolean | null;
+  LOG_SCRUB_SENSITIVE: boolean;
+  OTLP_ENDPOINT: string;
+  OTLP_HEADERS: Record<string, string>;
+  OTLP_SERVICE_NAME: string;
+  OTLP_SIGNALS: OtlpSignal[];
   MEDIA_MAX_BYTES: number;
   BIBLIOGRAPHY_MAX_BYTES: number;
   MYST_MDAST_ENABLED: boolean;
@@ -135,6 +141,76 @@ function positiveNum(name: string, v: unknown, fallback: number): number {
     `${name} must be a positive number, not ${JSON.stringify(v)}; using the default, ${fallback}.`
   );
   return fallback;
+}
+
+/** An http or https URL; unset or empty gives "", and anything else warns and gives "". */
+function httpUrl(name: string, v: unknown): string {
+  const value = str(v).trim();
+  if (value === "") return "";
+  if (URL.canParse(value) && /^https?:$/.test(new URL(value).protocol)) {
+    return value;
+  }
+  // The logger reads the config, so it isn't available here. The value isn't
+  // echoed, since a URL can carry credentials.
+  // eslint-disable-next-line no-console
+  console.warn(`${name} must be an http or https URL; ignoring it.`);
+  return "";
+}
+
+/**
+ * The base URL every OTLP signal is sent under, like OpenTelemetry's own
+ * OTEL_EXPORTER_OTLP_ENDPOINT: the exporters add /v1/traces and so on. A
+ * signal path left on the end is dropped with a warning.
+ */
+function otlpBaseUrl(name: string, v: unknown): string {
+  const url = httpUrl(name, v).replace(/\/+$/, "");
+  const base = url.replace(/\/v1\/(traces|logs|metrics)$/, "");
+  if (base !== url) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `${name} is a base URL, so the /v1/... at its end is ignored; the server adds it.`
+    );
+  }
+  return base;
+}
+
+export const OTLP_SIGNALS = ["traces", "logs", "metrics"] as const;
+export type OtlpSignal = (typeof OTLP_SIGNALS)[number];
+
+function isOtlpSignal(value: string): value is OtlpSignal {
+  return (OTLP_SIGNALS as readonly string[]).includes(value);
+}
+
+/** Which signals go to OTLP_ENDPOINT; unset sends all of them. */
+function otlpSignals(name: string, v: unknown): OtlpSignal[] {
+  const items = list(v, [...OTLP_SIGNALS]).map((item) => item.toLowerCase());
+  const unknown = items.filter((item) => !isOtlpSignal(item));
+  if (unknown.length > 0) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `${name} takes traces, logs and metrics; ignoring ${unknown.join(", ")}.`
+    );
+  }
+  return [...new Set(items.filter(isOtlpSignal))];
+}
+
+/**
+ * Headers in OpenTelemetry's `key=value,key2=value2` format, values
+ * optionally URL-encoded. Warns, without echoing the value, which usually
+ * holds a credential, when an entry can't be read.
+ */
+function otlpHeaders(name: string, v: unknown): Record<string, string> {
+  const value = str(v).trim();
+  const headers = parseKeyPairsIntoRecord(value);
+  const entries = value.split(",").filter((entry) => entry.trim() !== "");
+  if (Object.keys(headers).length < entries.length) {
+    // The logger reads the config, so it isn't available here.
+    // eslint-disable-next-line no-console
+    console.warn(
+      `${name} has entries that aren't key=value pairs; ignoring them.`
+    );
+  }
+  return headers;
 }
 
 /** Accepts a TOML array or a comma-separated string; unset or empty falls back. */
@@ -344,6 +420,17 @@ function fromRecord(data: Record<string, unknown>): Config {
       data["LOG_TO_FILE"] !== undefined
         ? bool(data["LOG_TO_FILE"], baseConfig.SERVER_DEBUG ? false : true)
         : null,
+    // On unless set otherwise: everywhere but local development, so staging
+    // with a copy of real data is covered, and always in production, even
+    // with SERVER_DEBUG on by mistake.
+    LOG_SCRUB_SENSITIVE: bool(
+      data["LOG_SCRUB_SENSITIVE"],
+      baseConfig.ENVIRONMENT === "production" || !baseConfig.SERVER_DEBUG
+    ),
+    OTLP_ENDPOINT: otlpBaseUrl("OTLP_ENDPOINT", data["OTLP_ENDPOINT"]),
+    OTLP_HEADERS: otlpHeaders("OTLP_HEADERS", data["OTLP_HEADERS"]),
+    OTLP_SERVICE_NAME: str(data["OTLP_SERVICE_NAME"], "raven-backend", true),
+    OTLP_SIGNALS: otlpSignals("OTLP_SIGNALS", data["OTLP_SIGNALS"]),
     MEDIA_MAX_BYTES: positiveNum(
       "MEDIA_MAX_BYTES",
       data["MEDIA_MAX_BYTES"],
