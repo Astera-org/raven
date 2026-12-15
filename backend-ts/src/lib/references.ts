@@ -82,9 +82,12 @@ export function extractRefUrls(content: string): string[] {
 // BibTeX formatting
 // ---------------------------------------------------------------------------
 
+// `\_` is BibTeX's literal underscore, and how the Google Docs import writes
+// every underscore, URLs included.
 function cleanBibtexText(value: string): string {
   return value
     .replace(/\\url\{([^}]*)\}/gi, "$1")
+    .replace(/\\_/g, "_")
     .replace(/[{}]/g, "")
     .replace(/\s+/g, " ")
     .trim();

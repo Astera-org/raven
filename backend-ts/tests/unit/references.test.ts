@@ -215,4 +215,31 @@ describe("buildBibtexUrlToFormattedTextMap", () => {
     expect(result.has("https://example.com/paper")).toBe(true);
     expect(result.has("https://Example.COM/Paper")).toBe(false);
   });
+
+  it("unescapes underscores, as the Google Docs import escapes them", () => {
+    const content = String.raw`
+::::::bibtex
+@book{iglewicz1993,
+
+title = {How to Detect and Handle Outliers},
+
+author = {Iglewicz, Boris and Hoaglin, David C.},
+
+year = {1993},
+
+url = {https://books.google.com/books/about/How\_to\_Detect\_and\_Handle\_Outliers.html?id=siInAQAAIAAJ}
+
+}
+::::::
+`;
+    const url =
+      "https://books.google.com/books/about/How_to_Detect_and_Handle_Outliers.html?id=siInAQAAIAAJ";
+    expect(extractRefUrls(`[](${url})\n${content}`)).toEqual([url]);
+    expect(
+      Object.fromEntries(buildBibtexUrlToFormattedTextMap(content))
+    ).toEqual({
+      [url.toLowerCase()]:
+        "Iglewicz B., Hoaglin D. C. (1993). How to Detect and Handle Outliers.",
+    });
+  });
 });
