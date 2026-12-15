@@ -466,9 +466,13 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/Link" },
             "description": "`edit`: where to edit and publish the draft in the web UI."
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "Whether the caller may edit the draft, by the same rule as `PATCH .../id/{id}/draft`."
           }
         },
-        "required": ["publication", "links"]
+        "required": ["publication", "links", "canEdit"]
       },
       "GoogleDocsImportFormat": {
         "type": "object",
@@ -2417,10 +2421,10 @@
               "Vary": {
                 "schema": {
                   "type": "string",
-                  "description": "Includes `Accept`: the representation depends on it."
+                  "description": "Includes `Accept`; `application/json` also includes `Cookie` and `Authorization`, since `canEdit` depends on the session."
                 },
                 "required": true,
-                "description": "Includes `Accept`: the representation depends on it."
+                "description": "Includes `Accept`; `application/json` also includes `Cookie` and `Authorization`, since `canEdit` depends on the session."
               }
             },
             "content": {
@@ -6410,10 +6414,10 @@
               "Vary": {
                 "schema": {
                   "type": "string",
-                  "description": "Includes `Accept`: the representation depends on it."
+                  "description": "Includes `Accept`; `application/json` also includes `Cookie` and `Authorization`, since `canEdit` depends on the session."
                 },
                 "required": true,
-                "description": "Includes `Accept`: the representation depends on it."
+                "description": "Includes `Accept`; `application/json` also includes `Cookie` and `Authorization`, since `canEdit` depends on the session."
               }
             },
             "content": {

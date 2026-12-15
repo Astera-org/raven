@@ -64,8 +64,6 @@ async function seedPublishedOrgPublication(slug: string) {
   return {
     pub,
     owner,
-    orgMember: orgMember.client,
-    reader: reader.client,
     callers: [
       { caller: "owner", client: owner, canEdit: true },
       { caller: "org admin", client: orgAdmin.client, canEdit: true },
@@ -302,16 +300,30 @@ describe("GET /api/v1/publications/{idOrSlug}/draft", () => {
     }
   });
 
-  it("lets an org member view the draft and forbids an unrelated reader", async () => {
-    const { pub, owner, orgMember, reader } =
-      await seedPublishedOrgPublication("member-draft");
+  it("lets org viewers see the draft with canEdit true for the owner and an org admin, false for an org member, and forbids an unrelated reader", async () => {
+    const { pub, owner, callers } =
+      await seedPublishedOrgPublication("org-draft");
     expect((await owner.post(deprecatedPath(pub.id))).status).toBe(201);
 
-    for (const key of [pub.id, "member-draft"]) {
-      expect((await orgMember.get(draftPath(key))).status, key).toBe(200);
-      const readerResp = await reader.get(draftPath(key));
-      expect(readerResp.status, key).toBe(403);
-      expect(readerResp.body, key).toEqual(PERMISSION_DENIED);
+    for (const { caller, client, canEdit } of callers) {
+      for (const path of [
+        draftPath(pub.id),
+        draftPath("org-draft"),
+        deprecatedPath(pub.id),
+      ]) {
+        const resp = await client.get(path);
+        const label = `${caller} ${path}`;
+        if (caller === "reader") {
+          expect(resp.status, label).toBe(403);
+          expect(resp.body, label).toEqual(PERMISSION_DENIED);
+          continue;
+        }
+        expect(resp.status, label).toBe(200);
+        expect(resp.body.canEdit, label).toBe(canEdit);
+        expect(varyFields(resp), label).toEqual(
+          expect.arrayContaining(["Accept", "Cookie", "Authorization"])
+        );
+      }
     }
   });
 

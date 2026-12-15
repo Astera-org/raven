@@ -11,6 +11,11 @@ export const GetDraftResponseSchema = z
     links: LinksSchema.openapi({
       description: "`edit`: where to edit and publish the draft in the web UI.",
     }),
+    canEdit: z.boolean().openapi({
+      description:
+        "Whether the caller may edit the draft, by the same rule as " +
+        "`PATCH .../id/{id}/draft`.",
+    }),
   })
   .openapi("GetDraftResponse");
 

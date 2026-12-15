@@ -89,7 +89,9 @@ export const getPublicationDraftRoute = createAuthedRoute({
             "`PUT .../id/{id}/draft/content`.",
         }),
         Vary: z.string().openapi({
-          description: "Includes `Accept`: the representation depends on it.",
+          description:
+            "Includes `Accept`; `application/json` also includes `Cookie` " +
+            "and `Authorization`, since `canEdit` depends on the session.",
         }),
       }),
       content: {
@@ -252,10 +254,14 @@ export async function respondWithDraft(
     });
   }
 
-  const { publication: pub, readiness } = await getDraftResponseAndReadiness(
-    publication,
-    draft
-  );
+  const [{ publication: pub, readiness }, canEdit] = await Promise.all([
+    getDraftResponseAndReadiness(publication, draft),
+    repos.publications.canEdit(
+      c.var.user.id,
+      publication.id,
+      publication.ownerId
+    ),
+  ]);
   const etag = draftEtag({
     ...draft,
     license: publication.license,
@@ -266,8 +272,9 @@ export async function respondWithDraft(
       publication: pub,
       validationErrors: readiness.success ? undefined : readiness.error.issues,
       links: draftLinks(publication.id),
+      canEdit,
     },
     200,
-    { ETag: etag, Vary: "Accept" }
+    { ETag: etag, Vary: "Accept, Cookie, Authorization" }
   );
 }
