@@ -49,6 +49,7 @@ import {
   eq,
   exists,
   gt,
+  gte,
   inArray,
   isNotNull,
   isNull,
@@ -124,6 +125,7 @@ const commentColumns = {
   preText: comments.preText,
   postText: comments.postText,
   createdAt: comments.createdAt,
+  updatedAt: comments.updatedAt,
   authorId: users.id,
   authorState: users.state,
   firstName: users.firstName,
@@ -143,6 +145,7 @@ type CommentRow = Pick<
   | "preText"
   | "postText"
   | "createdAt"
+  | "updatedAt"
 > & {
   authorId: User["id"];
   authorState: User["state"];
@@ -151,6 +154,10 @@ type CommentRow = Pick<
   avatar: User["image"];
   orcid: User["orcid"];
 };
+
+function sqlBoolean(condition: SQL | undefined) {
+  return sql<boolean>`${condition}`.mapWith((value) => Number(value) === 1);
+}
 
 /**
  * Withdrawn comments, and those of moderated or deleted authors, lose their
@@ -169,6 +176,7 @@ function toPublicationComment({
   const shared = {
     ...comment,
     createdAt: dbDateToIso8601(comment.createdAt),
+    updatedAt: dbDateToIso8601(comment.updatedAt),
   };
   const redacted = {
     anchorText: null,
@@ -875,7 +883,10 @@ export class PublicationsRepository<
   async listVisibleComments(
     publicationId: string,
     pagination: PaginationQueryRequest,
-    { includeUnpublishedVersions }: { includeUnpublishedVersions: boolean }
+    {
+      includeUnpublishedVersions,
+      callerId,
+    }: { includeUnpublishedVersions: boolean; callerId?: string }
   ): Promise<PublicationCommentListResponse> {
     const { page, perPage, offset } = getPagination(pagination);
     const ofPublication = eq(comments.publicationId, publicationId);
@@ -896,10 +907,14 @@ export class PublicationsRepository<
         )
       )
     );
+    const listedColumns = {
+      ...commentColumns,
+      ...this.commentPermissionColumns(callerId),
+    };
 
     const [pageRows, [totalRow]] = await Promise.all([
       this.db
-        .select(commentColumns)
+        .select(listedColumns)
         .from(comments)
         .innerJoin(users, eq(users.id, comments.userId))
         .where(and(ofPublication, isVisible))
@@ -912,7 +927,7 @@ export class PublicationsRepository<
         .where(and(ofPublication, isVisible)),
     ]);
 
-    const rows: CommentRow[] = [...pageRows];
+    const rows = [...pageRows];
     const loaded = new Map<string, LoadedComment>(
       pageRows.map(({ id, parentId }) => [id, { parentId, isVisible: true }])
     );
@@ -923,12 +938,7 @@ export class PublicationsRepository<
       depth++
     ) {
       const parents = await this.db
-        .select({
-          ...commentColumns,
-          isVisible: sql<boolean>`${isVisible}`.mapWith(
-            (value) => Number(value) === 1
-          ),
-        })
+        .select({ ...listedColumns, isVisible: sqlBoolean(isVisible) })
         .from(comments)
         .innerJoin(users, eq(users.id, comments.userId))
         .where(and(ofPublication, inArray(comments.id, parentIds)));
@@ -944,12 +954,46 @@ export class PublicationsRepository<
 
     return {
       pagination: { total: totalRow?.total ?? 0, page, perPage },
-      items: rows.map(({ parentId, ...row }) =>
-        toPublicationComment({
+      items: rows.map(({ parentId, canEdit, canWithdraw, ...row }) => ({
+        ...toPublicationComment({
           ...row,
           parentId: nearestVisibleAncestor(parentId, loaded),
-        })
+        }),
+        ...(callerId && { canEdit, canWithdraw }),
+      })),
+    };
+  }
+
+  /**
+   * Mirrors v0's `PATCH /comments/:id` (`api-v0/routes/comments.ts`): the
+   * hour is cut off at `NOW()` in whole seconds, and hidden replies count.
+   */
+  private commentPermissionColumns(callerId: string | undefined) {
+    if (!callerId) {
+      return {
+        canEdit: sqlBoolean(sql`FALSE`),
+        canWithdraw: sqlBoolean(sql`FALSE`),
+      };
+    }
+    const replies = alias(comments, "replies");
+    const isOwnPublished = and(
+      eq(comments.userId, callerId),
+      eq(comments.state, "PUBLISHED")
+    );
+    return {
+      canEdit: sqlBoolean(
+        sql`COALESCE(${and(
+          isOwnPublished,
+          gte(comments.createdAt, sql`NOW() - INTERVAL 1 HOUR`),
+          notExists(
+            this.db
+              .select({ one: sql<number>`1` })
+              .from(replies)
+              .where(eq(replies.parentId, comments.id))
+          )
+        )}, FALSE)`
       ),
+      canWithdraw: sqlBoolean(isOwnPublished),
     };
   }
 

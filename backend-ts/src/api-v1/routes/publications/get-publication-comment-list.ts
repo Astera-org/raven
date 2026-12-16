@@ -96,8 +96,8 @@ export const getPublicationCommentListHandler: RouteHandler<
   );
   // A never-published publication still points at its discarded first draft.
   if (version.state === "DELETED") c.header("Cache-Control", "no-store");
-  // What a draft viewer sees includes comments on unpublished versions.
-  else if (isDraft || canViewDrafts)
+  // A signed-in caller sees their permissions; a draft viewer, more comments.
+  else if (isDraft || c.var.user)
     c.header("Cache-Control", "private, no-cache");
   if (isDraft && !canViewDrafts) {
     return c.json(
@@ -118,7 +118,7 @@ export const getPublicationCommentListHandler: RouteHandler<
     await repos.publications.listVisibleComments(
       publication.id,
       c.req.valid("query"),
-      { includeUnpublishedVersions: canViewDrafts }
+      { includeUnpublishedVersions: canViewDrafts, callerId: c.var.user?.id }
     ),
     200,
     // Which comments are listed depends on the caller's session.

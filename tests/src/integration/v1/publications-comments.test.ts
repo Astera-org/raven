@@ -44,7 +44,7 @@ async function seedComment(
     anchor,
     version = { id: pub.versionId, idInt: pub.versionIdInt },
   }: {
-    createdAt: string;
+    createdAt: string | null;
     body?: string;
     state?: string;
     parent?: SeededRow;
@@ -84,13 +84,22 @@ async function seedVersion(
 }
 
 async function publishedPublication(slug: string) {
-  const { userId } = await registerUserWithId();
+  const { client, userId } = await registerUserWithId();
   const pub = await seedPublication({
     slug,
     ownerId: userId,
     state: "PUBLISHED",
   });
-  return { pub, ownerIdInt: userId };
+  return { pub, owner: client, ownerIdInt: userId };
+}
+
+/** A `created_at` by the database's clock, which the edit window uses. */
+async function minutesAgo(minutes: number): Promise<string> {
+  const [row] = await query<{ at: string }>(
+    `SELECT DATE_FORMAT(NOW(3) - INTERVAL ${minutes} MINUTE, '%Y-%m-%d %H:%i:%s.%f') AS at`
+  );
+  if (!row) throw new Error("The database returned no time");
+  return row.at;
 }
 
 describe("GET /api/v1/publications/{idOrSlug}/comments", () => {
@@ -387,7 +396,6 @@ describe("GET /api/v1/publications/{idOrSlug}/comments", () => {
       expect(itemIds(resp)).toEqual([replyToDraft.id, onPublished.id]);
       expect(parentIds(resp)).toEqual([null, null]);
       expect(resp.body.pagination.total).toBe(2);
-      expect(resp.headers["cache-control"] ?? "").not.toContain("private");
     }
 
     const ownerResp = await owner.get(commentsPath("versioned"));
@@ -466,11 +474,13 @@ describe("GET /api/v1/publications/{idOrSlug}/comments", () => {
       preText: null,
       postText: null,
       createdAt: `2026-01-01T00:00:${second}.000Z`,
+      updatedAt: null,
       author: null,
     });
 
     const resp = await anonymous.get(commentsPath("masked"));
     expect(resp.status).toBe(200);
+    expect(resp.headers).not.toHaveProperty("cache-control");
     expect(resp.body.items).toEqual([
       {
         id: visible.id,
@@ -480,6 +490,7 @@ describe("GET /api/v1/publications/{idOrSlug}/comments", () => {
         state: "PUBLISHED",
         ...anchor,
         createdAt: "2026-01-01T00:00:04.000Z",
+        updatedAt: null,
         author: {
           id: commenter.userIds.id,
           firstName: commenter.user.firstName,
@@ -507,5 +518,106 @@ describe("GET /api/v1/publications/{idOrSlug}/comments", () => {
       expect(resp.text).not.toContain(hidden);
     }
     expect(resp.text).not.toContain("@example.com");
+  });
+});
+
+describe("canEdit and canWithdraw on GET /api/v1/publications/{idOrSlug}/comments", () => {
+  const permissions = (resp: {
+    body: { items: { id: string; canEdit?: boolean; canWithdraw?: boolean }[] };
+  }) =>
+    resp.body.items.map(({ id, canEdit, canWithdraw }) => ({
+      id,
+      canEdit,
+      canWithdraw,
+    }));
+
+  it("lets the author edit and withdraw a published comment under an hour old with no replies", async () => {
+    const { pub, owner, ownerIdInt } =
+      await publishedPublication("perms-author");
+    const fresh = await seedComment(pub, ownerIdInt, {
+      createdAt: await minutesAgo(5),
+    });
+    await execute(
+      `UPDATE comments SET updated_at = '2026-01-01 00:00:05.123' WHERE id = ${escape(fresh.id)}`
+    );
+
+    const resp = await owner.get(commentsPath("perms-author"));
+    expect(resp.status).toBe(200);
+    expect(permissions(resp)).toEqual([
+      { id: fresh.id, canEdit: true, canWithdraw: true },
+    ]);
+    expect(resp.body.items[0].updatedAt).toBe("2026-01-01T00:00:05.123Z");
+  });
+
+  it("lets the author withdraw but not edit a comment over an hour old or without created_at", async () => {
+    const { pub, owner, ownerIdInt } =
+      await publishedPublication("perms-expired");
+    const expired = await seedComment(pub, ownerIdInt, {
+      createdAt: await minutesAgo(61),
+    });
+    const undated = await seedComment(pub, ownerIdInt, { createdAt: null });
+
+    const resp = await owner.get(commentsPath("perms-expired"));
+    expect(resp.status).toBe(200);
+    expect(permissions(resp)).toEqual([
+      { id: expired.id, canEdit: false, canWithdraw: true },
+      { id: undated.id, canEdit: false, canWithdraw: true },
+    ]);
+  });
+
+  it("lets the author withdraw but not edit a comment with a reply, even a hidden one", async () => {
+    const { pub, owner, ownerIdInt } =
+      await publishedPublication("perms-replied");
+    const replied = await seedComment(pub, ownerIdInt, {
+      createdAt: await minutesAgo(10),
+    });
+    const hiddenReplied = await seedComment(pub, ownerIdInt, {
+      createdAt: await minutesAgo(8),
+    });
+    const replier = await loggedInUser("replier");
+    const reply = await seedComment(pub, replier.userId, {
+      createdAt: await minutesAgo(5),
+      parent: replied,
+    });
+    await seedComment(pub, replier.userId, {
+      createdAt: await minutesAgo(3),
+      state: "MODERATED",
+      parent: hiddenReplied,
+    });
+
+    const resp = await owner.get(commentsPath("perms-replied"));
+    expect(resp.status).toBe(200);
+    expect(permissions(resp)).toEqual([
+      { id: reply.id, canEdit: false, canWithdraw: false },
+      { id: hiddenReplied.id, canEdit: false, canWithdraw: true },
+      { id: replied.id, canEdit: false, canWithdraw: true },
+    ]);
+  });
+
+  it("denies both on another user's comment and on the author's own withdrawn comment", async () => {
+    const { pub, owner, ownerIdInt } =
+      await publishedPublication("perms-others");
+    const fresh = await seedComment(pub, ownerIdInt, {
+      createdAt: await minutesAgo(5),
+    });
+    const withdrawn = await seedComment(pub, ownerIdInt, {
+      createdAt: await minutesAgo(4),
+      state: "WITHDRAWN",
+    });
+    const { client: reader } = await loggedInUser("reader");
+
+    const readerResp = await reader.get(commentsPath("perms-others"));
+    expect(readerResp.status).toBe(200);
+    expect(permissions(readerResp)).toEqual([
+      { id: withdrawn.id, canEdit: false, canWithdraw: false },
+      { id: fresh.id, canEdit: false, canWithdraw: false },
+    ]);
+    expect(readerResp.headers["cache-control"]).toBe("private, no-cache");
+
+    const ownerResp = await owner.get(commentsPath("perms-others"));
+    expect(permissions(ownerResp)).toEqual([
+      { id: withdrawn.id, canEdit: false, canWithdraw: false },
+      { id: fresh.id, canEdit: true, canWithdraw: true },
+    ]);
   });
 });

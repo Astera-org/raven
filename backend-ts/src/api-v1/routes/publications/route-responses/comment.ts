@@ -34,10 +34,21 @@ export const PublicationCommentResponseSchema = z
     preText: z.string().nullable(),
     postText: z.string().nullable(),
     createdAt: UtcDateTimeSchema.nullable(),
+    updatedAt: UtcDateTimeSchema.nullable().openapi({
+      description: "When the comment was last edited, or null if never.",
+    }),
     author: CommentAuthorResponseSchema.nullable().openapi({
       description:
         "Null, with `body` redacted, when the comment is withdrawn or its " +
         "author is moderated or deleted.",
+    }),
+    canEdit: z.boolean().optional().openapi({
+      description:
+        "Whether the caller may edit the comment. Only included if there is a session.",
+    }),
+    canWithdraw: z.boolean().optional().openapi({
+      description:
+        "Whether the caller may withdraw the comment. Only included if there is a session.",
     }),
   })
   .openapi("PublicationComment");
