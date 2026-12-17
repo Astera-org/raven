@@ -13,7 +13,7 @@ ENV PATH=/opt/venv/bin:$PATH
 WORKDIR /app
 COPY . .
 # The sites' configs and pages name the production docs host; swap in the one this image serves.
-RUN grep -rlF docs.thestacks.org docs/raven docs/thestacks docs/robots.txt \
+RUN grep -rlF docs.thestacks.org docs/raven docs/thestacks docs/robots.txt docs/llms.txt \
   | xargs -r sed -i "s/docs\.thestacks\.org/${DOCS_HOST}/g"
 # Only production should be crawled; other hosts would be indexed as copies of it.
 RUN if [ "${DOCS_HOST}" != docs.thestacks.org ]; then \
@@ -36,6 +36,7 @@ FROM nginx:1.31-alpine
 COPY docs/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docs/404.html /usr/share/nginx/html/404.html
 COPY --from=build /app/docs/robots.txt /usr/share/nginx/html/robots.txt
+COPY --from=build /app/docs/llms.txt /usr/share/nginx/html/llms.txt
 COPY docs/brand-guidelines/assets/stacks-logo.svg docs/brand-guidelines/assets/stacks-favicon.svg /usr/share/nginx/html/assets/
 COPY --from=build /app/docs/raven/_build/html /usr/share/nginx/html/raven
 COPY --from=build /app/docs/thestacks/_build/html /usr/share/nginx/html/thestacks

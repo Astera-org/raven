@@ -1,0 +1,74 @@
+# The Stacks docs
+
+> Documentation for The Stacks, an open-access platform for sharing scientific work run by the Astera Institute, and for Raven, the open source software it runs on. The Stacks docs explain how to read, publish and reuse publications. The Raven docs explain how to run a Raven server, administer one, and work on its code.
+
+There are two doc sets on this site. The Stacks docs are at `https://docs.thestacks.org/thestacks/` and the Raven docs are at `https://docs.thestacks.org/raven/`. Every page is HTML; there are no Markdown versions of these pages. Each set has a sitemap: `https://docs.thestacks.org/thestacks/sitemap.xml` and `https://docs.thestacks.org/raven/sitemap.xml`.
+
+### Read, search and cite publications
+
+For working with publications themselves, use the website's own llms.txt at `https://thestacks.org/llms.txt`. It covers getting a publication as Markdown or JSON, searching, describing publication types accurately, citing, and helping an author publish with `raven`. This file doesn't repeat it.
+
+### Which doc set to use
+
+Use The Stacks docs for anything a reader, author or API user does on thestacks.org. Use the Raven docs only for running a separate Raven deployment or changing Raven's code. Raven's admin guide describes tools for site admins; don't present those steps as something a reader or author of The Stacks can do.
+
+### Help an author publish
+
+Leave logging in and releasing to the author, and don't post comments on anyone's behalf. Login is approved in the author's browser, and release happens on the draft's web page, where they confirm that every byline author consents.
+
+## The Stacks: read
+
+- [Reader guide](https://docs.thestacks.org/thestacks/read/): find, read, cite and discuss publications on The Stacks
+- [Find publications](https://docs.thestacks.org/thestacks/read/find-publications/): search The Stacks and browse by tag
+- [Reading a publication](https://docs.thestacks.org/thestacks/read/reading-a-publication/): versions, citations, PDFs, references and reuse rights
+- [Commenting](https://docs.thestacks.org/thestacks/read/commenting/): comment on a publication or a passage, and edit or withdraw comments
+
+## The Stacks: publish
+
+- [Author guide](https://docs.thestacks.org/thestacks/publish/): who can publish, who can edit your publication, what you agree to, and how to choose a path
+- [Quickstart with MyST](https://docs.thestacks.org/thestacks/publish/quickstart-myst/): publish a MyST document with the `raven` command line tool
+- [Quickstart with Google Docs](https://docs.thestacks.org/thestacks/publish/quickstart-google-docs/): get a publication on The Stacks from a Google Doc
+- [Write in MyST](https://docs.thestacks.org/thestacks/publish/write-myst/): which MyST features The Stacks supports, and how to work with `raven`
+- [Formatting your Google Doc](https://docs.thestacks.org/thestacks/publish/formatting/): format a Google Doc so it imports cleanly, including figures, tables, math and callouts
+- [Citations](https://docs.thestacks.org/thestacks/publish/citations/): cite papers and software in a publication
+- [Publication details and release](https://docs.thestacks.org/thestacks/publish/create-and-release/): fill in each field, credit contributors, tag the work and release
+- [Versions and DOIs](https://docs.thestacks.org/thestacks/publish/versions-and-dois/): update a published publication, and choose how it gets a DOI
+- [Publication types](https://docs.thestacks.org/thestacks/publish/publication-types/): the kinds of work you can publish, with examples of each
+- [Author troubleshooting](https://docs.thestacks.org/thestacks/publish/troubleshooting/): fixes for common problems with importing, formatting, figures, citations, releasing and DOIs
+
+## The Stacks: reuse
+
+- [API guide](https://docs.thestacks.org/thestacks/reuse/): read publications from code, and know which parts of the API are stable
+- [Get a publication in other formats](https://docs.thestacks.org/thestacks/reuse/formats/): Markdown, JSON or a MyST AST instead of a web page
+- [API reference](https://api.thestacks.org/api/v1/docs): every endpoint ([OpenAPI JSON](https://api.thestacks.org/api/v1/openapi.json))
+
+## Raven
+
+- [Raven docs](https://docs.thestacks.org/raven/): what Raven does, and how it relates to The Stacks
+- [About Raven](https://docs.thestacks.org/raven/about/): what Raven is for, the principles behind it, and how we expect it to change
+- [Content model and permissions](https://docs.thestacks.org/raven/concepts/content-model/): publications, versions, organizations, roles, and who can do what
+- [Deployer guide](https://docs.thestacks.org/raven/deployers/): run a Raven server
+- [Administrator guide](https://docs.thestacks.org/raven/admins/): manage organizations, users, publications and DOI metadata
+- [Developer guide](https://docs.thestacks.org/raven/developers/): work on the code
+- [Command-line interface](https://docs.thestacks.org/raven/developers/cli/): use and develop the `raven` command line tool
+
+## Contact
+
+For questions about The Stacks, email support@thestacks.org.
+
+- [Report a website bug](https://github.com/Astera-org/thestacks/issues): GitHub issues for the website
+- [Report a Raven bug](https://github.com/Astera-org/raven/issues): GitHub issues for the API, the admin UI or the `raven` CLI
+
+## Optional
+
+- [Product decisions](https://docs.thestacks.org/thestacks/decisions/): why The Stacks works the way it does
+- [Your account](https://docs.thestacks.org/thestacks/read/accounts/): sign up, log in, reset your password, and manage settings and notifications
+- [Things to try](https://docs.thestacks.org/thestacks/publish/things-to-try/): features you can use in a publication, with examples of each
+- [The draft page](https://docs.thestacks.org/thestacks/publish/edit-page/): check an import, edit content and manage a draft before release
+- [Communities and organizations](https://docs.thestacks.org/thestacks/publish/communities-and-organizations/): what communities and organizations are, and how they relate
+- [Architecture](https://docs.thestacks.org/raven/deployers/architecture/): how publications move from authors, through Raven, to readers
+- [Configure a deployment](https://docs.thestacks.org/raven/deployers/configuration/): configure the backend and admin UI, decide who can publish, and create the first site admin
+- [Behavior specific to The Stacks](https://docs.thestacks.org/raven/deployers/stacks-specific/): what's built in for The Stacks, and what to change for another deployment
+- [MyST publications](https://docs.thestacks.org/raven/developers/myst-publications/): how a MyST document becomes the page a reader sees
+- [Design and brand guidelines](https://docs.thestacks.org/thestacks/about/brand/): colors, fonts and logos for The Stacks
+- [The Stacks website](https://thestacks.org/llms.txt): the website's llms.txt, for publications themselves
