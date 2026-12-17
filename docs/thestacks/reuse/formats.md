@@ -128,7 +128,7 @@ Access each feed at:
 api.thestacks.org/api/publications/rss/<organization>
 ```
 
-Where `<organization>` is the organization's name with hyphens for spaces.
+Where `<organization>` is the organization's slug, the last part of its profile URL.
 For example, [Arcadia Science's feed](https://api.thestacks.org/api/publications/rss/arcadia-science) is the following:
 
 ```

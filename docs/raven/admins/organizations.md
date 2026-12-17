@@ -75,7 +75,8 @@ Each organization gets an RSS feed of its publications at an endpoint like:
 <your-api>/api/publications/rss/<organization>
 ```
 
-Where `<organization>` is the organization's name with hyphens for spaces.
+Where `<organization>` is the organization's slug, the last part of its profile URL.
+For older links, the organization's name with hyphens for spaces also works.
 
 For example, The Stacks deployment serves [Arcadia Science's feed](https://api.thestacks.org/api/publications/rss/arcadia-science) and documents it for readers in [RSS feeds](xref:thestacks#api:rss-feed).
 

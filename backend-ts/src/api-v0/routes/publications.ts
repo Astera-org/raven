@@ -514,7 +514,7 @@ app.get("/rss/:org_slug", async (c) => {
   const domain = c.req.query("domain") ?? "thestacks.org";
   const db = getDb();
   const orgRows = await dbSelect(
-    sql`SELECT id_int, name FROM organizations WHERE LOWER(name) = LOWER(${orgSlug}) OR LOWER(REPLACE(name, ' ', '-')) = LOWER(${orgSlug})`,
+    sql`SELECT id_int, name FROM organizations WHERE state = 'ACTIVE' AND (slug = ${orgSlug} OR LOWER(name) = LOWER(${orgSlug}) OR LOWER(REPLACE(name, ' ', '-')) = LOWER(${orgSlug})) ORDER BY slug = ${orgSlug} DESC, id_int LIMIT 1`,
     db
   );
   if (orgRows.length === 0)

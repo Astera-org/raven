@@ -1238,6 +1238,58 @@ describe("GET /api/publications/rss/:org_slug", () => {
     );
   }
 
+  it("finds an organization by a slug that differs from its name", async () => {
+    const { userId } = await registerUserWithId();
+    const { orgIdInt: orgId } = await seedOrg("Feed Org", "custom-feed-slug");
+    const { pubId } = await seedPublishedV1({
+      slug: "rss-custom-slug",
+      ownerId: userId,
+    });
+    await execute(
+      `INSERT INTO org_publication_map (org_id_int, publication_id_int) VALUES (${orgId}, ${pubId})`
+    );
+
+    const resp = await new TestApiClient().get(
+      "/api/publications/rss/custom-feed-slug"
+    );
+    expect(resp.status).toBe(200);
+    expect(resp.text).toContain("<title>Feed Org Publications</title>");
+    expect(resp.text).toContain(
+      "<link>https://thestacks.org/publications/rss-custom-slug</link>"
+    );
+  });
+
+  it("still finds an organization by its name with hyphens for spaces", async () => {
+    await seedOrg("Feed Org", "custom-feed-slug");
+
+    const resp = await new TestApiClient().get(
+      "/api/publications/rss/feed-org"
+    );
+    expect(resp.status).toBe(200);
+    expect(resp.text).toContain("<title>Feed Org Publications</title>");
+  });
+
+  it("prefers the organization whose slug matches over one whose name matches", async () => {
+    await seedOrg("Shared", "other-org");
+    await seedOrg("Slug Owner", "shared");
+
+    const resp = await new TestApiClient().get("/api/publications/rss/shared");
+    expect(resp.status).toBe(200);
+    expect(resp.text).toContain("<title>Slug Owner Publications</title>");
+  });
+
+  it("falls back to an active organization by name when the slug owner is deleted", async () => {
+    await seedOrg("Shared", "other-org");
+    const { orgIdInt } = await seedOrg("Slug Owner", "shared");
+    await execute(
+      `UPDATE organizations SET state = 'DELETED' WHERE id_int = ${orgIdInt}`
+    );
+
+    const resp = await new TestApiClient().get("/api/publications/rss/shared");
+    expect(resp.status).toBe(200);
+    expect(resp.text).toContain("<title>Shared Publications</title>");
+  });
+
   it("includes a publication with no comments", async () => {
     await seedOrgPublication("rss-no-comments");
 
